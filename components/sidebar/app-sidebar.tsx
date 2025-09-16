@@ -1,25 +1,12 @@
 'use client'
 
+import { ArchiveX, Command, File, Send, Trash2, Users } from 'lucide-react'
 import * as React from 'react'
-import {
-	ArchiveX,
-	Command,
-	File,
-	Frame,
-	Inbox,
-	Map,
-	PieChart,
-	Send,
-	SquareTerminal,
-	Trash2,
-	Users,
-} from 'lucide-react'
 
 import { NavUser } from '@/components/sidebar/nav-user'
 import {
 	Sidebar,
 	SidebarContent,
-	SidebarFooter,
 	SidebarGroup,
 	SidebarGroupContent,
 	SidebarHeader,
@@ -28,9 +15,8 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from '@/components/ui/sidebar'
-import { NavMain } from './nav-main'
-import { NavProjects } from './nav-projects'
 import { useRouter } from 'next/navigation'
+import { NavProjects } from './nav-projects'
 
 // This is sample data
 const data = {

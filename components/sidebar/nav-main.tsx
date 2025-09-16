@@ -17,7 +17,6 @@ import {
 	SidebarMenuSubButton,
 	SidebarMenuSubItem,
 } from '@/components/ui/sidebar'
-import NextLink from 'next/link'
 export function NavMain({
 	items,
 }: {
