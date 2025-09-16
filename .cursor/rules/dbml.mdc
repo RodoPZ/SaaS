@@ -1,0 +1,453 @@
+---
+alwaysApply: true
+---
+
+this is the urrent db model
+
+//////////////////////////////////////////////////////
+// Enums
+//////////////////////////////////////////////////////
+
+Enum PartyKind {
+PERSON
+ORGANIZATION
+}
+
+Enum ContactKind {
+PHONE
+EMAIL
+ADDRESS
+}
+
+Enum PermissionScope {
+ORG
+LOCATION
+}
+
+Enum LocationKind {
+STORE
+WAREHOUSE
+OFFICE
+KIOSK
+}
+
+Enum DiscountType {
+PERCENT
+AMOUNT
+}
+
+Enum DiscountTargetKind {
+ORG
+CATEGORY
+PRODUCT
+VARIANT
+}
+
+//////////////////////////////////////////////////////
+// Core Identity & Auth
+//////////////////////////////////////////////////////
+
+Table users {
+id uuid [pk, ref: > auth.users.id, note: "Links to Supabase auth.users.id"]
+slug varchar [unique, not null]
+username varchar
+
+can_create_organizations boolean [not null, default: true]
+is_super_admin boolean [not null, default: false]
+
+party_id uuid [unique, not null, ref: > party.id] // 1 user -> 1 party
+created_at timestamp [default: `now()`]
+updated_at timestamp [default: `now()`]
+
+Indexes { (party_id) }
+}
+
+//////////////////////////////////////////////////////
+// Party / Person / Organization
+//////////////////////////////////////////////////////
+
+Table party {
+id uuid [pk, default: `gen_random_uuid()`]
+kind PartyKind [not null] // PERSON | ORGANIZATION
+slug text [unique, not null]
+created_at timestamp [default: `now()`]
+updated_at timestamp [default: `now()`]
+}
+
+Table persons {
+party_id uuid [pk, ref: > party.id] // strict 1:1 subtype (PERSON)
+first_name text
+middle_name text
+last_name text
+gender text
+birthdate date
+avatar_url text
+}
+
+Table organizations {
+party_id uuid [pk, ref: > party.id] // strict 1:1 subtype (ORGANIZATION)
+legal_name text [not null]
+trade_name text
+tax_id text
+website text
+founded_on date
+notes text
+
+// Added operational settings
+default_currency char(3) [not null, default: 'USD']
+timezone text
+locale text
+metadata jsonb
+}
+
+//////////////////////////////////////////////////////
+// Locations (stores, warehouses, offices, etc.)
+//////////////////////////////////////////////////////
+
+Table locations {
+id uuid [pk, default: `gen_random_uuid()`]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+kind LocationKind [not null, default: 'STORE']
+slug text [not null] // unique per org
+name text [not null]
+address_note text
+is_public boolean [not null, default: true]
+
+// Added convenience fields
+timezone text
+external_ref text
+
+created_at timestamp [default: `now()`]
+updated_at timestamp [default: `now()`]
+
+Indexes {
+(organization_party_id)
+(organization_party_id, slug) [unique]
+(external_ref)
+}
+}
+
+//////////////////////////////////////////////////////
+// Permissions, Roles, Memberships (tenant-scoped)
+//////////////////////////////////////////////////////
+
+Table permissions {
+id uuid [pk, default: `gen_random_uuid()`]
+slug text [unique, not null] // e.g. 'org.update','org.roles.manage','location.orders.write'
+resource text
+action text
+description text
+scope PermissionScope [not null, default: 'ORG'] // 'ORG' | 'LOCATION'
+}
+
+Table organization_roles {
+id uuid [pk, default: `gen_random_uuid()`]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+slug text [not null] // unique within org: 'owner','admin','manager',...
+name text
+description text
+is_system boolean [not null, default: false]
+
+Indexes {
+(organization_party_id)
+(organization_party_id, slug) [unique]
+}
+}
+
+Table organization_role_permissions {
+role_id uuid [not null, ref: > organization_roles.id]
+permission_id uuid [not null, ref: > permissions.id]
+
+Indexes {
+(role_id, permission_id) [pk]
+(role_id)
+(permission_id)
+}
+}
+
+Table user_organization_memberships {
+id uuid [pk, default: `gen_random_uuid()`]
+user_id uuid [not null, ref: > users.id]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+organization_role_id uuid [not null, ref: > organization_roles.id]
+location_scope_all boolean [not null, default: false]
+joined_at timestamp [default: `now()`]
+
+Indexes {
+(user_id)
+(organization_party_id)
+(organization_role_id)
+(user_id, organization_party_id) [unique]
+}
+}
+
+/_ Specific location assignments (employees, scoped admins) _/
+Table user_location_assignments {
+id uuid [pk, default: `gen_random_uuid()`]
+membership_id uuid [not null, ref: > user_organization_memberships.id]
+location_id uuid [not null, ref: > locations.id]
+title text
+started_at timestamp
+ended_at timestamp
+
+Indexes {
+(membership_id)
+(location_id)
+(membership_id, location_id) [unique]
+}
+}
+
+//////////////////////////////////////////////////////
+// Catalog (Products & Categories)
+//////////////////////////////////////////////////////
+
+Table products {
+id uuid [pk, default: `gen_random_uuid()`]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+slug text [not null]
+name text [not null]
+description text
+
+// Added commerce-friendly fields
+brand text
+tags jsonb
+metadata jsonb
+
+is_active boolean [not null, default: true]
+created_at timestamp [default: `now()`]
+updated_at timestamp [default: `now()`]
+
+Indexes {
+(organization_party_id)
+(organization_party_id, slug) [unique]
+(brand)
+}
+}
+
+Table product_variants {
+id uuid [pk, default: `gen_random_uuid()`]
+product_id uuid [not null, ref: > products.id]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+sku text [not null]
+name text [not null, default: 'Default']
+attributes jsonb
+barcode text
+metadata jsonb
+unit text [not null, default: 'unit']
+is_active boolean [not null, default: true]
+created_at timestamp [default: `now()`]
+updated_at timestamp [default: `now()`]
+
+Indexes {
+(product_id) [unique]
+(organization_party_id, sku) [unique]
+(organization_party_id)
+(barcode)
+}
+}
+
+Table product_categories {
+id uuid [pk, default: `gen_random_uuid()`]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+parent_id uuid [ref: > product_categories.id] // null = root
+slug text [not null] // unique per org
+name text [not null]
+description text
+is_active boolean [not null, default: true]
+sort_order int [default: 0]
+created_at timestamp [default: `now()`]
+updated_at timestamp [default: `now()`]
+
+Indexes {
+(organization_party_id)
+(organization_party_id, slug) [unique]
+(parent_id)
+}
+}
+
+/_ Products ↔ Categories (many-to-many) _/
+Table product_category_map {
+product_id uuid [not null, ref: > products.id]
+category_id uuid [not null, ref: > product_categories.id]
+
+Indexes {
+(product_id, category_id) [pk]
+(product_id)
+(category_id)
+}
+}
+
+//////////////////////////////////////////////////////
+// Pricing
+//////////////////////////////////////////////////////
+
+Table product_variant_prices {
+id uuid [pk, default: `gen_random_uuid()`]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+variant_id uuid [not null, ref: > product_variants.id]
+currency char(3) [not null, default: 'USD'] // ISO currency code
+amount_cents int [not null] // e.g., 1299 = $12.99
+tax_included boolean [not null, default: false]
+effective_at timestamp [default: `now()`]
+
+Indexes {
+(organization_party_id)
+(variant_id)
+(organization_party_id, variant_id, currency) [unique]
+(variant_id, currency, effective_at)
+}
+}
+
+/_ Optional per-location overrides _/
+Table location_price_overrides {
+id uuid [pk, default: `gen_random_uuid()`]
+location_id uuid [not null, ref: > locations.id]
+variant_id uuid [not null, ref: > product_variants.id]
+currency char(3) [not null, default: 'USD']
+amount_cents int [not null]
+effective_at timestamp [default: `now()`]
+
+Indexes {
+(location_id)
+(variant_id)
+(location_id, variant_id, currency) [unique]
+}
+}
+
+//////////////////////////////////////////////////////
+// Discounts
+//////////////////////////////////////////////////////
+
+Table discounts {
+id uuid [pk, default: `gen_random_uuid()`]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+name text [not null]
+description text
+type DiscountType [not null]
+value numeric(12,3) [not null]
+currency char(3)
+starts_at timestamp [default: `now()`]
+ends_at timestamp
+is_active boolean [not null, default: true]
+stackable boolean [not null, default: false]
+max_uses int
+max_uses_per_user int
+created_at timestamp [default: `now()`]
+updated_at timestamp [default: `now()`]
+
+Indexes {
+(organization_party_id)
+(is_active, starts_at, ends_at)
+}
+}
+
+Table discount_targets {
+id uuid [pk, default: `gen_random_uuid()`]
+discount_id uuid [not null, ref: > discounts.id]
+kind DiscountTargetKind [not null]
+category_id uuid [ref: > product_categories.id]
+product_id uuid [ref: > products.id]
+variant_id uuid [ref: > product_variants.id]
+
+Indexes {
+(discount_id)
+(kind)
+(category_id)
+(product_id)
+(variant_id)
+}
+}
+
+Table discount_locations {
+id uuid [pk, default: `gen_random_uuid()`]
+discount_id uuid [not null, ref: > discounts.id]
+location_id uuid [not null, ref: > locations.id]
+
+Indexes {
+(discount_id)
+(location_id)
+(discount_id, location_id) [unique]
+}
+}
+
+Table discount_codes {
+id uuid [pk, default: `gen_random_uuid()`]
+discount_id uuid [not null, ref: > discounts.id]
+code text [not null]
+is_case_sensitive boolean [not null, default: false]
+
+Indexes {
+(discount_id, code) [unique]
+(code)
+}
+}
+
+Table discount_redemptions {
+id uuid [pk, default: `gen_random_uuid()`]
+discount_id uuid [not null, ref: > discounts.id]
+code_id uuid [ref: > discount_codes.id]
+organization_party_id uuid [not null, ref: > organizations.party_id]
+location_id uuid [ref: > locations.id]
+user_id uuid
+order_id uuid
+amount_off numeric(12,3) [not null]
+currency char(3)
+created_at timestamp [default: `now()`]
+
+Indexes {
+(discount_id)
+(code_id)
+(user_id)
+(created_at)
+}
+}
+
+//////////////////////////////////////////////////////
+// Shared Contacts (for persons & organizations)
+//////////////////////////////////////////////////////
+
+Table contact_mechanism {
+id uuid [pk, default: `gen_random_uuid()`]
+kind ContactKind [not null]
+}
+
+Table party_contact {
+id uuid [pk, default: `gen_random_uuid()`]
+party_id uuid [not null, ref: > party.id]
+contact_mechanism_id uuid [not null, ref: > contact_mechanism.id]
+label text
+is_primary boolean [default: false]
+created_at timestamp [default: `now()`]
+updated_at timestamp [default: `now()`]
+
+Indexes {
+(party_id)
+(contact_mechanism_id)
+(party_id, is_primary)
+(party_id, contact_mechanism_id) [unique]
+}
+}
+
+Table phones {
+contact_mechanism_id uuid [pk, ref: > contact_mechanism.id]
+country_code text
+number text [not null]
+ext text
+is_verified boolean [default: false]
+}
+
+Table emails {
+contact_mechanism_id uuid [pk, ref: > contact_mechanism.id]
+address text [not null, unique]
+is_verified boolean [default: false]
+}
+
+Table addresses {
+contact_mechanism_id uuid [pk, ref: > contact_mechanism.id]
+line1 text [not null]
+line2 text
+city text
+region text
+postal_code text
+country_code text
+}
