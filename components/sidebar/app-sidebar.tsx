@@ -73,15 +73,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const { setOpen } = useSidebar()
 	const router = useRouter()
 	return (
-		<Sidebar
-			collapsible="icon"
-			className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
-			{...props}
-		>
-			<Sidebar
-				collapsible="none"
-				className="w-[calc(var(--sidebar-width-icon)+1px)]! border-r"
-			>
+		<Sidebar collapsible="icon" className="overflow-hidden *:data-[sidebar=sidebar]:flex-row" {...props}>
+			<Sidebar collapsible="none" className="w-[calc(var(--sidebar-width-icon)+1px)]! border-r">
 				<SidebarHeader>
 					<SidebarMenu>
 						<SidebarMenuItem>

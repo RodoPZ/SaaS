@@ -1,7 +1,3 @@
-import type { Metadata } from 'next'
-import React from 'react'
-import { Geist, Geist_Mono } from 'next/font/google'
-import { NextIntlClientProvider } from 'next-intl'
 import { AppSidebar } from '@/components/sidebar/app-sidebar'
 import {
 	Breadcrumb,
@@ -12,11 +8,11 @@ import {
 	BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Separator } from '@/components/ui/separator'
-import {
-	SidebarInset,
-	SidebarProvider,
-	SidebarTrigger,
-} from '@/components/ui/sidebar'
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
+import type { Metadata } from 'next'
+import { NextIntlClientProvider } from 'next-intl'
+import { Geist, Geist_Mono } from 'next/font/google'
+import React from 'react'
 import './globals.css'
 
 const geistSans = Geist({
@@ -41,9 +37,7 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-			>
+			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
 				<NextIntlClientProvider>
 					<SidebarProvider
 						style={
@@ -56,10 +50,7 @@ export default function RootLayout({
 						<SidebarInset>
 							<header className="bg-background sticky top-0 flex shrink-0 items-center gap-2 border-b p-4">
 								<SidebarTrigger className="-ml-1" />
-								<Separator
-									orientation="vertical"
-									className="mr-2 data-[orientation=vertical]:h-4"
-								/>
+								<Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
 								<Breadcrumb>
 									<BreadcrumbList>
 										<BreadcrumbItem className="hidden md:block">
