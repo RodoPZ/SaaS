@@ -15,7 +15,7 @@ import {
 	Users,
 } from 'lucide-react'
 
-import { NavUser } from '@/components/nav-user'
+import { NavUser } from '@/components/sidebar/nav-user'
 import {
 	Sidebar,
 	SidebarContent,
@@ -30,7 +30,6 @@ import {
 } from '@/components/ui/sidebar'
 import { NavMain } from './nav-main'
 import { NavProjects } from './nav-projects'
-import { NavSecondary } from './nav-secondary'
 import { useRouter } from 'next/navigation'
 
 // This is sample data

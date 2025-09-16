@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import React from 'react'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
-import { AppSidebar } from '@/components/app-sidebar'
+import { AppSidebar } from '@/components/sidebar/app-sidebar'
 import {
 	Breadcrumb,
 	BreadcrumbItem,
