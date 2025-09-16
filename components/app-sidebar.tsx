@@ -1,9 +1,21 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { ArchiveX, Command, File, Frame, Inbox, Map, PieChart, Send, SquareTerminal, Trash2, Users } from "lucide-react"
+import * as React from "react";
+import {
+  ArchiveX,
+  Command,
+  File,
+  Frame,
+  Inbox,
+  Map,
+  PieChart,
+  Send,
+  SquareTerminal,
+  Trash2,
+  Users,
+} from "lucide-react";
 
-import { NavUser } from "@/components/nav-user"
+import { NavUser } from "@/components/nav-user";
 import {
   Sidebar,
   SidebarContent,
@@ -15,11 +27,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { NavMain } from "./nav-main"
-import { NavProjects } from "./nav-projects"
-import { NavSecondary } from "./nav-secondary"
-import { useRouter } from "next/navigation"
+} from "@/components/ui/sidebar";
+import { NavMain } from "./nav-main";
+import { NavProjects } from "./nav-projects";
+import { NavSecondary } from "./nav-secondary";
+import { useRouter } from "next/navigation";
 
 // This is sample data
 const data = {
@@ -65,16 +77,16 @@ const data = {
       name: "Listado de usuarios",
       url: "/users",
       icon: Users,
-    }
+    },
   ],
-}
+};
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   // Note: I'm using state to show active item.
   // IRL you should use the url/router.
-  const [activeItem, setActiveItem] = React.useState(data.navMain[0])
-  const { setOpen } = useSidebar()
-  const router = useRouter()
+  const [activeItem, setActiveItem] = React.useState(data.navMain[0]);
+  const { setOpen } = useSidebar();
+  const router = useRouter();
   return (
     <Sidebar
       collapsible="icon"
@@ -112,15 +124,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {data.navMain.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
-                      
                       tooltip={{
                         children: item.title,
                         hidden: false,
                       }}
                       onClick={() => {
-                        setActiveItem(item)
-                        router.push(item.url)
-                        setOpen(true)
+                        setActiveItem(item);
+                        router.push(item.url);
+                        setOpen(true);
                       }}
                       isActive={activeItem?.title === item.title}
                       className="px-2.5 md:px-2"
@@ -136,11 +147,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarContent>
       </Sidebar>
 
-      <Sidebar collapsible="none" className="hidden flex-1 md:flex">        
+      <Sidebar collapsible="none" className="hidden flex-1 md:flex">
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
-            <NavUser user={data.user} />
+              <NavUser user={data.user} />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
@@ -149,5 +160,5 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarContent>
       </Sidebar>
     </Sidebar>
-  )
+  );
 }

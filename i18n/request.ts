@@ -1,11 +1,11 @@
-import {getRequestConfig} from 'next-intl/server';
- 
+import { getRequestConfig } from "next-intl/server";
+
 export default getRequestConfig(async () => {
   // Static for now, we'll change this later
-  const locale = 'es';
- 
+  const locale = "es";
+
   return {
     locale,
-    messages: (await import(`../messages/${locale}.json`)).default
+    messages: (await import(`../messages/${locale}.json`)).default,
   };
 });
