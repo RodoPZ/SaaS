@@ -15,3 +15,26 @@ export const OrganizationOut = z.object({
 
 export const ListUserOrganizationsOutput = z.array(OrganizationOut)
 export type OrganizationOut = z.infer<typeof OrganizationOut>
+
+// Create Organization DTOs
+export const CreateOrganizationInput = z.object({
+	legal_name: z.string().min(2, {
+		message: 'Legal name must be at least 2 characters.',
+	}),
+	trade_name: z.string().optional(),
+	description: z.string().optional(),
+})
+
+export type CreateOrganizationInput = z.infer<typeof CreateOrganizationInput>
+
+export const CreateOrganizationOutput = z.object({
+	party_id: z.string().uuid(),
+	legal_name: z.string(),
+	trade_name: z.string().nullable(),
+	notes: z.string().nullable(),
+	created_at: z.string(),
+	slug: z.string(),
+	role_slug: z.string(),
+})
+
+export type CreateOrganizationOutput = z.infer<typeof CreateOrganizationOutput>

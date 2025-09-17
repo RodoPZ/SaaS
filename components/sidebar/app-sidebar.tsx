@@ -1,6 +1,6 @@
 'use client'
 
-import { ArchiveX, Command, File, Send, Trash2, Users } from 'lucide-react'
+import { ArchiveX, Building, Command, File, Send, Trash2, Users } from 'lucide-react'
 import * as React from 'react'
 
 import { NavUser } from '@/components/sidebar/nav-user'
@@ -27,9 +27,9 @@ const data = {
 	},
 	navMain: [
 		{
-			title: 'Usuarios',
-			url: '/users',
-			icon: Users,
+			title: 'Organizations',
+			url: '/organizations',
+			icon: Building,
 			isActive: true,
 		},
 		{
@@ -60,7 +60,7 @@ const data = {
 	projects: [
 		{
 			name: 'Listado de usuarios',
-			url: '/users',
+			url: '/organizations',
 			icon: Users,
 		},
 	],

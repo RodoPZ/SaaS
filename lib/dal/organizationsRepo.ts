@@ -38,3 +38,40 @@ export async function getOrganizationsForUser(userId: string): Promise<Membershi
 	if (error) throw error
 	return (data as unknown as MembershipRow[]) ?? []
 }
+
+type CreateOrganizationData = {
+	legal_name: string
+	trade_name?: string
+	description?: string
+}
+
+export async function createOrganization(data: CreateOrganizationData, userId: string) {
+	const supabase = await createClient()
+
+	// Generate slug
+	const partySlug = `org-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+
+	// Use a database function to ensure atomic transaction
+	const { data: result, error } = await supabase.rpc('create_organization_with_owner', {
+		p_legal_name: data.legal_name,
+		p_party_slug: partySlug,
+		p_user_id: userId,
+		p_trade_name: data.trade_name || null,
+		p_notes: data.description || null,
+	})
+
+	if (error) throw error
+
+	// The function returns an array, so we need the first result
+	const orgData = result[0]
+
+	return {
+		party_id: orgData.party_id,
+		legal_name: orgData.legal_name,
+		trade_name: orgData.trade_name,
+		notes: orgData.notes,
+		created_at: orgData.created_at,
+		slug: orgData.party_slug,
+		role_slug: orgData.role_slug,
+	}
+}

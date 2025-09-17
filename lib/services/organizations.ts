@@ -1,6 +1,11 @@
 // lib/services/organizations.ts
-import { getOrganizationsForUser } from '@/lib/dal/organizationsRepo'
-import { ListUserOrganizationsInput, ListUserOrganizationsOutput } from '@/lib/dtos/organizations'
+import { createOrganization, getOrganizationsForUser } from '@/lib/dal/organizationsRepo'
+import {
+	CreateOrganizationInput,
+	CreateOrganizationOutput,
+	ListUserOrganizationsInput,
+	ListUserOrganizationsOutput,
+} from '@/lib/dtos/organizations'
 
 export async function listUserOrganizationsService(input: ListUserOrganizationsInput) {
 	// (If you have CASL checks, do them here; RLS should also protect the table.)
@@ -17,4 +22,23 @@ export async function listUserOrganizationsService(input: ListUserOrganizationsI
 
 	// Validate output against DTO to guarantee shape
 	return ListUserOrganizationsOutput.parse(mapped)
+}
+
+export async function createOrganizationService(input: CreateOrganizationInput, userId: string) {
+	// (If you have CASL checks, do them here)
+	const orgData = await createOrganization(input, userId)
+
+	// Map to output format
+	const mapped = {
+		party_id: orgData.party_id,
+		legal_name: orgData.legal_name,
+		trade_name: orgData.trade_name,
+		notes: orgData.notes,
+		created_at: orgData.created_at,
+		slug: orgData.slug,
+		role_slug: orgData.role_slug,
+	}
+
+	// Validate output against DTO to guarantee shape
+	return CreateOrganizationOutput.parse(mapped)
 }
