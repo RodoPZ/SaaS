@@ -1,3 +1,6 @@
+-- Drop and recreate the function to ensure the search_path is applied
+drop function if exists public.create_organization_with_owner(text, text, uuid, text, text);
+
 create or replace function public.create_organization_with_owner(
   p_legal_name text,
   p_party_slug text,
@@ -16,7 +19,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_party_id uuid;
@@ -24,7 +27,7 @@ declare
 begin
   -- Create PARTY (ORGANIZATION)
   insert into public.party (kind, slug)
-  values ('ORGANIZATION'::"PartyKind", p_party_slug)
+  values ('ORGANIZATION'::public."PartyKind", p_party_slug)
   returning id into v_party_id;
 
   -- Create ORGANIZATION

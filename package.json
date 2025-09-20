@@ -5,7 +5,9 @@
 	"scripts": {
 		"dev": "next dev --turbopack",
 		"build": "next build --turbopack",
-		"start": "next start"
+		"start": "next start",
+		"db:seed": "node scripts/seed-auth.mjs",
+		"db:reset:seed": "npx supabase db reset && npm run db:seed"
 	},
 	"dependencies": {
 		"@hookform/resolvers": "^5.2.2",
@@ -37,6 +39,7 @@
 		"@types/node": "^20",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
+		"dotenv": "^17.2.2",
 		"eslint": "^9.35.0",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-react": "^7.37.5",
