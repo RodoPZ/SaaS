@@ -15,6 +15,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { Geist, Geist_Mono } from 'next/font/google'
 import React from 'react'
 import './globals.css'
+import { getMyOrganizations } from './organizations/actions'
 
 const geistSans = Geist({
 	variable: '--font-geist-sans',
@@ -38,9 +39,15 @@ export default async function RootLayout({
 }>) {
 	const supabase = await createClient()
 	const { data, error } = await supabase.auth.getUser()
+	const orgs = await getMyOrganizations()
+	const org = orgs[0]
 
 	if (error || !data?.user) {
-		return children
+		return (
+			<html lang="en">
+				<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>{children}</body>
+			</html>
+		)
 	}
 
 	return (
@@ -54,7 +61,7 @@ export default async function RootLayout({
 							} as React.CSSProperties
 						}
 					>
-						<AppSidebar />
+						<AppSidebar organization={org} />
 						<SidebarInset>
 							<header className="bg-background sticky top-0 flex shrink-0 items-center gap-2 border-b p-4">
 								<SidebarTrigger className="-ml-1" />
@@ -71,7 +78,7 @@ export default async function RootLayout({
 									</BreadcrumbList>
 								</Breadcrumb>
 							</header>
-							<div className="flex flex-1 flex-col gap-4 p-4 w-full max-w-7xl mx-auto">{children}</div>
+							<div className="flex flex-1 flex-col gap-4 p-4 pt-12 w-full max-w-7xl mx-auto">{children}</div>
 						</SidebarInset>
 					</SidebarProvider>
 				</NextIntlClientProvider>

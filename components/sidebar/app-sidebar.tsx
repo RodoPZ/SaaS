@@ -3,7 +3,7 @@
 import { ArchiveX, Building, Command, File, Send, Trash2, Users } from 'lucide-react'
 import * as React from 'react'
 
-import { NavUser } from '@/components/sidebar/nav-user'
+import { NavOrg } from '@/components/sidebar/nav-org'
 import {
 	Sidebar,
 	SidebarContent,
@@ -15,16 +15,12 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from '@/components/ui/sidebar'
+import { OrganizationOut } from '@/lib/dtos/organizations'
 import { useRouter } from 'next/navigation'
 import { NavProjects } from './nav-projects'
 
 // This is sample data
 const data = {
-	user: {
-		name: 'shadcn',
-		email: 'm@example.com',
-		avatar: '/avatars/shadcn.jpg',
-	},
 	navMain: [
 		{
 			title: 'Organizations',
@@ -66,7 +62,10 @@ const data = {
 	],
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+	organization,
+	...props
+}: React.ComponentProps<typeof Sidebar> & { organization: OrganizationOut }) {
 	// Note: I'm using state to show active item.
 	// IRL you should use the url/router.
 	const [activeItem, setActiveItem] = React.useState(data.navMain[0])
@@ -126,7 +125,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 				<SidebarHeader>
 					<SidebarMenu>
 						<SidebarMenuItem>
-							<NavUser user={data.user} />
+							<NavOrg organization={organization} />
 						</SidebarMenuItem>
 					</SidebarMenu>
 				</SidebarHeader>
