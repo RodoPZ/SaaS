@@ -59,7 +59,9 @@ CREATE TABLE "persons" (
   "last_name" text,
   "gender" text,
   "birthdate" date,
-  "avatar_url" text
+  "avatar_url" text,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "organizations" (
@@ -73,7 +75,9 @@ CREATE TABLE "organizations" (
   "default_currency" char(3) NOT NULL DEFAULT 'USD',
   "timezone" text,
   "locale" text,
-  "metadata" jsonb
+  "metadata" jsonb,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "locations" (
@@ -105,12 +109,15 @@ CREATE TABLE "organization_roles" (
   "slug" text NOT NULL,
   "name" text,
   "description" text,
-  "is_system" boolean NOT NULL DEFAULT false
+  "is_system" boolean NOT NULL DEFAULT false,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "organization_role_permissions" (
   "role_id" uuid NOT NULL,
   "permission_id" uuid NOT NULL,
+  "created_at" timestamp DEFAULT (now()),
   PRIMARY KEY ("role_id", "permission_id")
 );
 
@@ -120,7 +127,9 @@ CREATE TABLE "user_organization_memberships" (
   "organization_party_id" uuid NOT NULL,
   "organization_role_id" uuid NOT NULL,
   "location_scope_all" boolean NOT NULL DEFAULT false,
-  "joined_at" timestamp DEFAULT (now())
+  "joined_at" timestamp DEFAULT (now()),
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "user_location_assignments" (
@@ -129,7 +138,9 @@ CREATE TABLE "user_location_assignments" (
   "location_id" uuid NOT NULL,
   "title" text,
   "started_at" timestamp,
-  "ended_at" timestamp
+  "ended_at" timestamp,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "products" (
@@ -177,6 +188,7 @@ CREATE TABLE "product_categories" (
 CREATE TABLE "product_category_map" (
   "product_id" uuid NOT NULL,
   "category_id" uuid NOT NULL,
+  "created_at" timestamp DEFAULT (now()),
   PRIMARY KEY ("product_id", "category_id")
 );
 
@@ -187,7 +199,9 @@ CREATE TABLE "product_variant_prices" (
   "currency" char(3) NOT NULL DEFAULT 'USD',
   "amount_cents" int NOT NULL,
   "tax_included" boolean NOT NULL DEFAULT false,
-  "effective_at" timestamp DEFAULT (now())
+  "effective_at" timestamp DEFAULT (now()),
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "location_price_overrides" (
@@ -196,7 +210,9 @@ CREATE TABLE "location_price_overrides" (
   "variant_id" uuid NOT NULL,
   "currency" char(3) NOT NULL DEFAULT 'USD',
   "amount_cents" int NOT NULL,
-  "effective_at" timestamp DEFAULT (now())
+  "effective_at" timestamp DEFAULT (now()),
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "discounts" (
@@ -223,20 +239,24 @@ CREATE TABLE "discount_targets" (
   "kind" "DiscountTargetKind" NOT NULL,
   "category_id" uuid,
   "product_id" uuid,
-  "variant_id" uuid
+  "variant_id" uuid,
+  "created_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "discount_locations" (
   "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
   "discount_id" uuid NOT NULL,
-  "location_id" uuid NOT NULL
+  "location_id" uuid NOT NULL,
+  "created_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "discount_codes" (
   "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
   "discount_id" uuid NOT NULL,
   "code" text NOT NULL,
-  "is_case_sensitive" boolean NOT NULL DEFAULT false
+  "is_case_sensitive" boolean NOT NULL DEFAULT false,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "discount_redemptions" (
@@ -249,12 +269,15 @@ CREATE TABLE "discount_redemptions" (
   "order_id" uuid,
   "amount_off" numeric(12,3) NOT NULL,
   "currency" char(3),
-  "created_at" timestamp DEFAULT (now())
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "contact_mechanism" (
   "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
-  "kind" "ContactKind" NOT NULL
+  "kind" "ContactKind" NOT NULL,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "party_contact" (
@@ -272,13 +295,17 @@ CREATE TABLE "phones" (
   "country_code" text,
   "number" text NOT NULL,
   "ext" text,
-  "is_verified" boolean DEFAULT false
+  "is_verified" boolean DEFAULT false,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "emails" (
   "contact_mechanism_id" uuid PRIMARY KEY,
   "address" text UNIQUE NOT NULL,
-  "is_verified" boolean DEFAULT false
+  "is_verified" boolean DEFAULT false,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE TABLE "addresses" (
@@ -288,7 +315,9 @@ CREATE TABLE "addresses" (
   "city" text,
   "region" text,
   "postal_code" text,
-  "country_code" text
+  "country_code" text,
+  "created_at" timestamp DEFAULT (now()),
+  "updated_at" timestamp DEFAULT (now())
 );
 
 CREATE INDEX ON "users" ("party_id");
