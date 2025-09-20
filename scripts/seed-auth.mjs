@@ -54,13 +54,17 @@ async function ensureUser({ email, password, metadata }) {
 ;(async () => {
 	await waitForAuthReady()
 
-	await ensureUser({
+	const user = await ensureUser({
 		email: 'dev@example.com',
 		password: 'dev-password-123',
 		metadata: { display_name: 'Dev User' },
 	})
 
 	console.log('✅ Seed complete')
+	console.log(`User ID: ${user.id}`)
+
+	// Output the user ID to stdout for the setup script to capture
+	process.stdout.write(`USER_ID:${user.id}\n`)
 })().catch((err) => {
 	console.error('Seed failed:', err)
 	process.exit(1)
