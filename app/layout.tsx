@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/breadcrumb'
 import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { Geist, Geist_Mono } from 'next/font/google'
@@ -39,8 +39,6 @@ export default async function RootLayout({
 }>) {
 	const supabase = await createClient()
 	const { data, error } = await supabase.auth.getUser()
-	const orgs = await getMyOrganizations()
-	const org = orgs[0]
 
 	if (error || !data?.user) {
 		return (
@@ -49,6 +47,9 @@ export default async function RootLayout({
 			</html>
 		)
 	}
+
+	const orgs = await getMyOrganizations()
+	const org = orgs[0]
 
 	return (
 		<html lang="en">

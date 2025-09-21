@@ -1,5 +1,5 @@
 // lib/dal/usersRepo.ts
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 
 // Raw database row type - matches what Supabase returns
 type UserMembershipRow = {

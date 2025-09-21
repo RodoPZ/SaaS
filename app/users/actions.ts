@@ -3,14 +3,14 @@
 
 import { ListUsersInputSchema } from '@/lib/dtos/users'
 import { listUsersService } from '@/lib/services/users'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 
 export async function getUsers(organizationId: string) {
 	const supabase = await createClient()
 	const { data, error } = await supabase.auth.getUser()
 	if (error || !data?.user) {
-		redirect('/login')
+		redirect('/auth/login')
 	}
 
 	const input = ListUsersInputSchema.parse({ organizationId })
