@@ -131,6 +131,7 @@ async function setup() {
 		console.log('• Default user: dev@example.com / dev-password-123')
 		console.log(`• User ID: ${userId}`)
 		console.log('• Test organization: Test Company LLC')
+		runCommand('pnpm', ['dev'])
 	} catch (error) {
 		console.error('\n💥 Setup failed:', error.message)
 		process.exit(1)

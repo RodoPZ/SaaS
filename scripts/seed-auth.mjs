@@ -25,6 +25,45 @@ async function waitForAuthReady(retries = 20, delayMs = 500) {
 	throw new Error('Supabase Auth not ready')
 }
 
+async function updatePersonRecord(userId) {
+	// Get the party_id from the users table
+	const { data: userData, error: userError } = await supabase.from('users').select('party_id').eq('id', userId).single()
+
+	if (userError) {
+		console.error('Error fetching user party_id:', userError)
+		throw userError
+	}
+
+	if (!userData?.party_id) {
+		console.error('No party_id found for user:', userId)
+		return
+	}
+
+	// Update the persons record with fake data
+	const { error: updateError } = await supabase
+		.from('persons')
+		.update({
+			first_name: 'John',
+			last_name: 'Doe',
+			gender: 'MALE',
+			birthdate: '1990-01-15',
+			avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=john-doe',
+		})
+		.eq('party_id', userData.party_id)
+
+	if (updateError) {
+		console.error('Error updating persons record:', updateError)
+		throw updateError
+	}
+
+	console.log('✅ Updated persons record with fake data')
+	console.log('   First Name: John')
+	console.log('   Last Name: Doe')
+	console.log('   Gender: MALE')
+	console.log('   Birthdate: 1990-01-15')
+	console.log('   Avatar URL: https://api.dicebear.com/7.x/avataaars/svg?seed=john-doe')
+}
+
 async function ensureUser({ email, password, metadata }) {
 	// Check if user exists
 	const { data: list, error: listErr } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
@@ -59,6 +98,9 @@ async function ensureUser({ email, password, metadata }) {
 		password: 'dev-password-123',
 		metadata: { display_name: 'Dev User' },
 	})
+
+	// Update the persons record with fake data
+	await updatePersonRecord(user.id)
 
 	console.log('✅ Seed complete')
 	console.log(`User ID: ${user.id}`)
