@@ -1,23 +1,24 @@
 // lib/dtos/organizations.ts
 import { z } from 'zod'
 
-export const ListUserOrganizationsInput = z.object({
+export const ListUserOrganizationsInputSchema = z.object({
 	userId: z.string().uuid(),
 })
 
-export type ListUserOrganizationsInput = z.infer<typeof ListUserOrganizationsInput>
+export type ListUserOrganizationsInput = z.infer<typeof ListUserOrganizationsInputSchema>
 
-export const OrganizationOut = z.object({
-	organizationId: z.string().uuid(),
+export const OrganizationOutSchema = z.object({
+	id: z.string().uuid(),
 	name: z.string(),
 	role: z.string().nullable(), // role slug or null
 })
 
-export const ListUserOrganizationsOutput = z.array(OrganizationOut)
-export type OrganizationOut = z.infer<typeof OrganizationOut>
+export const ListUserOrganizationsOutputSchema = z.array(OrganizationOutSchema)
+export type OrganizationOut = z.infer<typeof OrganizationOutSchema>
+export type ListUserOrganizationsOutput = z.infer<typeof ListUserOrganizationsOutputSchema>
 
 // Create Organization DTOs
-export const CreateOrganizationInput = z.object({
+export const CreateOrganizationInputSchema = z.object({
 	legal_name: z.string().min(2, {
 		message: 'Legal name must be at least 2 characters.',
 	}),
@@ -25,9 +26,9 @@ export const CreateOrganizationInput = z.object({
 	description: z.string().optional(),
 })
 
-export type CreateOrganizationInput = z.infer<typeof CreateOrganizationInput>
+export type CreateOrganizationInput = z.infer<typeof CreateOrganizationInputSchema>
 
-export const CreateOrganizationOutput = z.object({
+export const CreateOrganizationOutputSchema = z.object({
 	party_id: z.string().uuid(),
 	legal_name: z.string(),
 	trade_name: z.string().nullable(),
@@ -37,4 +38,4 @@ export const CreateOrganizationOutput = z.object({
 	role_slug: z.string(),
 })
 
-export type CreateOrganizationOutput = z.infer<typeof CreateOrganizationOutput>
+export type CreateOrganizationOutput = z.infer<typeof CreateOrganizationOutputSchema>

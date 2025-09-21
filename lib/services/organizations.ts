@@ -2,9 +2,9 @@
 import { createOrganization, getOrganizationsForUser } from '@/lib/dal/organizationsRepo'
 import {
 	CreateOrganizationInput,
-	CreateOrganizationOutput,
+	CreateOrganizationOutputSchema,
 	ListUserOrganizationsInput,
-	ListUserOrganizationsOutput,
+	ListUserOrganizationsOutputSchema,
 } from '@/lib/dtos/organizations'
 
 export async function listUserOrganizationsService(input: ListUserOrganizationsInput) {
@@ -14,14 +14,14 @@ export async function listUserOrganizationsService(input: ListUserOrganizationsI
 	const mapped = rows.map((m) => {
 		const org = m.organization!
 		return {
-			organizationId: org.party_id,
+			id: org.party_id,
 			name: org.trade_name ?? org.legal_name ?? 'Unnamed Organization',
 			role: m.role?.slug ?? null,
 		}
 	})
 
 	// Validate output against DTO to guarantee shape
-	return ListUserOrganizationsOutput.parse(mapped)
+	return ListUserOrganizationsOutputSchema.parse(mapped)
 }
 
 export async function createOrganizationService(input: CreateOrganizationInput, userId: string) {
@@ -40,5 +40,5 @@ export async function createOrganizationService(input: CreateOrganizationInput, 
 	}
 
 	// Validate output against DTO to guarantee shape
-	return CreateOrganizationOutput.parse(mapped)
+	return CreateOrganizationOutputSchema.parse(mapped)
 }
