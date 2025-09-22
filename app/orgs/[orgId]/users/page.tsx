@@ -1,5 +1,5 @@
 import { UsersTable } from '@/components/users/table'
-import { getMyOrganizations } from '../organizations/actions'
+import { getMyOrganizations } from '../../actions'
 import { getUsers } from './actions'
 
 export default async function Page() {

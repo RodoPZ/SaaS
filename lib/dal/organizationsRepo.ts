@@ -6,6 +6,9 @@ type MembershipRow = {
 		party_id: string
 		legal_name: string | null
 		trade_name: string | null
+		party: {
+			slug: string | null
+		} | null
 	} | null
 	role: {
 		id: string
@@ -24,13 +27,16 @@ export async function getOrganizationsForUser(userId: string): Promise<Membershi
       organization:organizations (
         party_id,
         legal_name,
-        trade_name
+        trade_name,
+				party:party (
+					slug
+				)
       ),
       role:organization_roles (
         id,
         slug,
         name
-      )
+			)
     `
 		)
 		.eq('user_id', userId)
@@ -43,6 +49,40 @@ type CreateOrganizationData = {
 	legal_name: string
 	trade_name?: string
 	description?: string
+}
+
+type OrganizationBySlugRow = {
+	party_id: string
+	legal_name: string
+	trade_name: string | null
+	created_at: string
+	party: {
+		slug: string | null
+	} | null
+}
+
+export async function getOrganizationBySlug(slug: string): Promise<OrganizationBySlugRow | null> {
+	const supabase = await createClient()
+
+	const { data, error } = await supabase
+		.from('organizations')
+		.select(
+			`
+			party_id,
+			legal_name,
+			trade_name,
+			created_at,
+			party:party (
+				slug
+			)
+		`
+		)
+		.eq('party.slug', slug)
+		.eq('party.kind', 'ORGANIZATION')
+		.single()
+
+	if (error) throw error
+	return data as unknown as OrganizationBySlugRow
 }
 
 export async function createOrganization(data: CreateOrganizationData, userId: string) {
