@@ -1,16 +1,12 @@
 import { UsersTable } from '@/components/users/table'
-import { getMyOrganizations } from '../../actions'
+import { getOrganizationBySlug } from '../../actions'
 import { getUsers } from './actions'
 
-export default async function Page() {
-	const organizations = await getMyOrganizations()
-	const currentOrg = organizations[0] // Use the first organization
+export default async function Page({ params }: { params: { orgId: string } }) {
+	const { orgId } = await params
+	const org = await getOrganizationBySlug(orgId)
 
-	if (!currentOrg) {
-		throw new Error('No organization found for user. This should never happen - please contact support.')
-	}
-
-	const users = await getUsers(currentOrg.id)
+	const users = await getUsers(org.id)
 	return (
 		<div className="space-y-4">
 			<div className="space-y-2">

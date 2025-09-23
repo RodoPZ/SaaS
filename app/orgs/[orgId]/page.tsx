@@ -1,3 +1,3 @@
 export default function OrgsPage() {
-	return <div>Orgs</div>
+	return <div>Dashboard Here goes the dashboard</div>
 }

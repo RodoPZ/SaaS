@@ -28,7 +28,7 @@ export default async function RootLayout({
 		redirect('/auth/login')
 	}
 
-	const orgId = await params.orgId
+	const { orgId } = await params
 	const org = await getOrganizationBySlug(orgId)
 
 	return (

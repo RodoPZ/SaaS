@@ -16,7 +16,7 @@ import {
 	useSidebar,
 } from '@/components/ui/sidebar'
 import { OrganizationOut } from '@/lib/dtos/organizations'
-import { useRouter } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { NavProjects } from './nav-projects'
 
 // This is sample data
@@ -24,7 +24,7 @@ const data = {
 	navMain: [
 		{
 			title: 'Users',
-			url: '/users',
+			url: 'users',
 			icon: Users,
 			isActive: true,
 		},
@@ -56,7 +56,7 @@ const data = {
 	projects: [
 		{
 			name: 'Listado de usuarios',
-			url: '/users',
+			url: 'users',
 			icon: Users,
 		},
 	],
@@ -71,6 +71,21 @@ export function AppSidebar({
 	const [activeItem, setActiveItem] = React.useState(data.navMain[0])
 	const { setOpen } = useSidebar()
 	const router = useRouter()
+	const params = useParams()
+	const orgId = params.orgId as string
+
+	const navData = {
+		...data,
+		navMain: data.navMain.map((item) => ({
+			...item,
+			url: `/orgs/${orgId}/${item.url}`,
+		})),
+		projects: data.projects.map((item) => ({
+			...item,
+			url: `/orgs/${orgId}/${item.url}`,
+		})),
+	}
+
 	return (
 		<Sidebar collapsible="icon" className="overflow-hidden *:data-[sidebar=sidebar]:flex-row" {...props}>
 			<Sidebar collapsible="none" className="w-[calc(var(--sidebar-width-icon)+1px)]! border-r">
@@ -83,7 +98,7 @@ export function AppSidebar({
 										<Command className="size-4" />
 									</div>
 									<div className="grid flex-1 text-left text-sm leading-tight">
-										<span className="truncate font-medium">Acme Inc</span>
+										<span className="truncate font-medium">{organization.name}</span>
 										<span className="truncate text-xs">Enterprise</span>
 									</div>
 								</a>
@@ -95,7 +110,7 @@ export function AppSidebar({
 					<SidebarGroup>
 						<SidebarGroupContent className="px-1.5 md:px-0">
 							<SidebarMenu>
-								{data.navMain.map((item) => (
+								{navData.navMain.map((item) => (
 									<SidebarMenuItem key={item.title}>
 										<SidebarMenuButton
 											tooltip={{
@@ -130,7 +145,7 @@ export function AppSidebar({
 					</SidebarMenu>
 				</SidebarHeader>
 				<SidebarContent>
-					<NavProjects projects={data.projects} />
+					<NavProjects projects={navData.projects} />
 				</SidebarContent>
 			</Sidebar>
 		</Sidebar>
