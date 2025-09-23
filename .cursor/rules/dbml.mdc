@@ -50,7 +50,6 @@ VARIANT
 Table users {
 id uuid [pk, ref: > auth.users.id, note: "Links to Supabase auth.users.id"]
 slug varchar [unique, not null]
-username varchar
 
 can_create_organizations boolean [not null, default: true]
 is_super_admin boolean [not null, default: false]

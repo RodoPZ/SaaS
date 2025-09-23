@@ -44,8 +44,8 @@ begin
   values (v_party_id, 'PERSON'::public."PartyKind", v_unique_slug)
   on conflict (id) do nothing;
 
-  insert into public.users (id, username, can_create_organizations, is_super_admin, party_id, created_at, updated_at)
-  values (NEW.id, v_base_handle, true, false, v_party_id, now(), now())
+  insert into public.users (id, can_create_organizations, is_super_admin, party_id, created_at, updated_at)
+  values (NEW.id, true, false, v_party_id, now(), now())
   on conflict (id) do nothing;
 
   insert into public.persons (party_id)

@@ -35,7 +35,6 @@ CREATE TYPE "DiscountTargetKind" AS ENUM (
 
 CREATE TABLE "users" (
   "id" uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  "username" varchar,
   "can_create_organizations" boolean NOT NULL DEFAULT true,
   "is_super_admin" boolean NOT NULL DEFAULT false,
   "party_id" uuid UNIQUE NOT NULL,
