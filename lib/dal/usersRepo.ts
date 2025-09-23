@@ -9,7 +9,6 @@ type UserMembershipRow = {
 			persons?: { first_name: string | null; last_name: string | null } | null
 			slug: string | null
 		} | null
-		username: string | null
 		email: string | null
 	}
 }
@@ -31,8 +30,7 @@ export async function getUsersByOrganization(organizationId: string): Promise<Us
 						last_name
 					),
 					slug
-				),
-				username
+				)
 			)
 		`
 		)
@@ -63,7 +61,6 @@ export async function getUsersByOrganization(organizationId: string): Promise<Us
 			user: {
 				id: user.id,
 				party: user.party,
-				username: user.username,
 				email: user.id ? emailMap.get(user.id) : null,
 				slug: user.party?.slug ?? '',
 			},

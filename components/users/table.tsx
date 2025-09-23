@@ -9,7 +9,6 @@ export function UsersTable({ users }: { users: UserOut[] }) {
 			<TableHeader>
 				<TableRow>
 					<TableHead>Name</TableHead>
-					<TableHead>Username</TableHead>
 					<TableHead>Email</TableHead>
 					<TableHead>Actions</TableHead>
 				</TableRow>

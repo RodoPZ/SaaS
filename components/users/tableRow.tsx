@@ -17,7 +17,6 @@ export function UsersTableRow({ user }: { user: UserOut }) {
 			className="cursor-pointer hover:bg-muted/50"
 		>
 			<TableCell className="font-medium">{user.name}</TableCell>
-			<TableCell>{user.username}</TableCell>
 			<TableCell>{user.email}</TableCell>
 			<TableCell className="flex gap-2">
 				<Tooltip>
