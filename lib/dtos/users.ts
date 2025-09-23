@@ -10,6 +10,9 @@ export type ListUsersInput = z.infer<typeof ListUsersInputSchema>
 export const UserOutSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
+	username: z.string(),
+	email: z.string(),
+	slug: z.string(),
 })
 
 export const ListUsersOutputSchema = z.array(UserOutSchema)

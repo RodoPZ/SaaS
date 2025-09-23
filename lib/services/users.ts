@@ -19,6 +19,9 @@ export async function listUsersService(input: ListUsersInput) {
 			return {
 				id: user.id,
 				name: displayName,
+				username: user.username,
+				email: user.email ?? '',
+				slug: user.party?.slug ?? '',
 			}
 		})
 		.filter((user) => user !== null)

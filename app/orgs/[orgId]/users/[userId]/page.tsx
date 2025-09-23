@@ -1,5 +1,5 @@
-import { getMyOrganizations } from '../../actions'
-import { getUsers } from '../actions'
+import { getUsers } from '@/app/orgs/[orgId]/users/actions'
+import { getMyOrganizations } from '@/app/orgs/actions'
 
 export default async function UserPage({ params }: { params: { slug: string } }) {
 	const organizations = await getMyOrganizations()
