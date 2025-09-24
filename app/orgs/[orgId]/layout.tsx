@@ -9,9 +9,7 @@ import {
 } from '@/components/ui/breadcrumb'
 import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
-import { createClient } from '@/lib/supabase/server'
 import { NextIntlClientProvider } from 'next-intl'
-import { redirect } from 'next/navigation'
 import { getOrganizationBySlug } from '../actions'
 
 export default async function RootLayout({
@@ -21,13 +19,6 @@ export default async function RootLayout({
 	children: React.ReactNode
 	params: { orgId: string }
 }>) {
-	const supabase = await createClient()
-	const { data, error } = await supabase.auth.getUser()
-
-	if (error || !data?.user) {
-		redirect('/auth/login')
-	}
-
 	const { orgId } = await params
 	const org = await getOrganizationBySlug(orgId)
 
