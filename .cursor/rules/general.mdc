@@ -1,5 +1,5 @@
 ---
-alwaysApply: false
+alwaysApply: true
 ---
 
 I’m building a full-stack web app with Next.js (App Router) + Supabase.
