@@ -7,6 +7,7 @@ export default async function Page({ params }: { params: { orgId: string } }) {
 	const org = await getOrganizationBySlug(orgId)
 
 	const users = await getUsers(org.id)
+
 	return (
 		<div className="space-y-4">
 			<div className="space-y-2">

@@ -27,7 +27,7 @@ export function UsersTableRow({ user }: { user: UserOut }) {
 							className="size-8 hover:bg-gray-200 cursor-pointer"
 							onClick={(e) => {
 								e.stopPropagation()
-								router.push(`./users/${user.id}/permissions`)
+								router.push(`./users/${user.slug}/permissions`)
 							}}
 						>
 							<Shield className="size-4" />

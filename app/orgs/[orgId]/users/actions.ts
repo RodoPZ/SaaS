@@ -1,14 +1,30 @@
 // app/users/actions.ts
 'use server'
 
-import { ListUsersInputSchema } from '@/lib/dtos/users'
-import { listUsersService } from '@/lib/services/users'
-import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
+import { GetUserBySlugInputSchema, ListUsersInputSchema, UpdateUserInputSchema } from '@/lib/dtos/users'
+import { getUserBySlugService, listUsersService, updateUserService } from '@/lib/services/users'
 
 export async function getUsers(organizationId: string) {
 	const input = ListUsersInputSchema.parse({ organizationId })
 
-	// Returns data validated against ListUsersOutput
 	return listUsersService(input)
+}
+
+export async function getUserBySlug(userSlug: string) {
+	const input = GetUserBySlugInputSchema.parse({ userSlug })
+
+	return getUserBySlugService(input)
+}
+
+export async function updateUser(userData: {
+	userId: string
+	firstName: string
+	lastName: string
+	middleName?: string
+	gender?: string
+	birthdate?: string
+}) {
+	const input = UpdateUserInputSchema.parse(userData)
+
+	return updateUserService(input)
 }

@@ -1,72 +1,128 @@
 // lib/dal/usersRepo.ts
-import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/supabase/server'
+import type { Database } from '@/lib/types/database'
 
-// Raw database row type - matches what Supabase returns
-type UserMembershipRow = {
-	user?: {
-		id?: string
-		party?: {
-			persons?: { first_name: string | null; last_name: string | null } | null
-			slug: string | null
-		} | null
-		email: string | null
+type UserRow = Database['public']['Tables']['users']['Row']
+type PartyRow = Database['public']['Tables']['party']['Row']
+type PersonRow = Database['public']['Tables']['persons']['Row']
+type PersonUpdate = Database['public']['Tables']['persons']['Update']
+type MembershipRow = Database['public']['Tables']['user_organization_memberships']['Row']
+
+export type UserWithPartyPerson = Pick<UserRow, 'id' | 'email'> & {
+	party: Pick<PartyRow, 'slug'> & {
+		persons: Pick<PersonRow, 'first_name' | 'last_name' | 'middle_name' | 'gender' | 'birthdate'>
 	}
 }
 
-export async function getUsersByOrganization(organizationId: string): Promise<UserMembershipRow[]> {
+export type MembershipWithUser = Pick<MembershipRow, 'id'> & {
+	user: UserWithPartyPerson
+}
+
+export async function getUsersByOrganization(organizationId: string): Promise<MembershipWithUser[] | null> {
 	const supabase = await createClient()
-	const adminSupabase = await createAdminClient()
 
 	// First, get the user memberships
 	const { data: memberships, error: membershipsError } = await supabase
 		.from('user_organization_memberships')
 		.select(
 			`
-			user:users (
-				id,
-				party:party (
-					persons (
-						first_name,
-						last_name
-					),
-					slug
+			id,
+      user:users!user_id (
+        id,
+				email,
+        party:party!party_id (
+          slug,
+          persons:persons!party_id (
+            first_name,
+            middle_name,
+            last_name,
+            gender,
+            birthdate
+          )
+        )
+      )
+    `
+		)
+		.eq('organization_party_id', organizationId)
+		.overrideTypes<MembershipWithUser[]>()
+
+	if (membershipsError) throw membershipsError
+	if (!memberships) return null
+
+	return memberships
+}
+
+export async function getUserBySlug(userSlug: string): Promise<UserWithPartyPerson | null> {
+	const supabase = await createClient()
+
+	// First get the party by slug (globally unique)
+	const { data: party, error: partyError } = await supabase.from('party').select('id').eq('slug', userSlug).single()
+
+	if (partyError) throw partyError
+	if (!party) return null
+
+	// Get the user by party_id including email
+	const { data: user, error: userError } = await supabase
+		.from('users')
+		.select(
+			`
+			id,
+			email,
+			party:party!party_id (
+				slug,
+				persons:persons!party_id (
+					first_name,
+					last_name,
+					middle_name,
+					gender,
+					birthdate
 				)
 			)
 		`
 		)
-		.eq('organization_party_id', organizationId)
+		.eq('party_id', party.id)
+		.single()
+		.overrideTypes<UserWithPartyPerson>()
 
-	if (membershipsError) throw membershipsError
+	if (userError) throw userError
+	if (!user) return null
 
-	// Get user IDs (filter out null users and get their IDs)
-	const validMemberships = (memberships as unknown as UserMembershipRow[])?.filter((m) => m.user !== null) ?? []
-	const userIds = validMemberships.map((m) => m.user!.id)
+	return user
+}
 
-	if (userIds.length === 0) {
-		return []
+// Function to update user information
+export async function updateUser(
+	userId: string,
+	firstName: string,
+	middleName: string,
+	lastName: string,
+	gender?: string,
+	birthdate?: string
+): Promise<PersonRow> {
+	const supabase = await createClient()
+
+	// Get the user to find their party_id
+	const { data: user, error: userError } = await supabase.from('users').select('party_id').eq('id', userId).single()
+
+	if (userError) throw userError
+
+	// Prepare the update data
+	const updateData: PersonUpdate = {
+		first_name: firstName,
+		last_name: lastName,
+		...(middleName !== undefined && middleName !== null ? { middle_name: middleName } : {}),
+		...(gender !== undefined && gender !== null ? { gender } : {}),
+		...(birthdate !== undefined && birthdate !== null ? { birthdate } : {}),
 	}
 
-	// Fetch user emails using admin API
-	const { data: authUsers, error: authError } = await adminSupabase.auth.admin.listUsers()
+	// Update the person's information
+	const { data: updatedPerson, error: personError } = await supabase
+		.from('persons')
+		.update(updateData)
+		.eq('party_id', user.party_id)
+		.single()
 
-	if (authError) throw authError
+	if (personError) throw personError
 
-	// Create a map of user ID to email
-	const emailMap = new Map(authUsers.users.map((user) => [user.id, user.email]))
-
-	// Combine membership data with email data
-	const result = validMemberships.map((membership) => {
-		const user = membership.user!
-		return {
-			user: {
-				id: user.id,
-				party: user.party,
-				email: user.id ? emailMap.get(user.id) : null,
-				slug: user.party?.slug ?? '',
-			},
-		}
-	})
-
-	// Return raw data - no transformation here
-	return result as UserMembershipRow[]
+	return updatedPerson
 }
