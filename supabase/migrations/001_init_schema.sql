@@ -35,6 +35,7 @@ CREATE TYPE "DiscountTargetKind" AS ENUM (
 
 CREATE TABLE "users" (
   "id" uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  "email" text NOT NULL,                           -- duplicated from auth.users
   "can_create_organizations" boolean NOT NULL DEFAULT true,
   "is_super_admin" boolean NOT NULL DEFAULT false,
   "party_id" uuid UNIQUE NOT NULL,
@@ -506,6 +507,8 @@ ALTER TABLE "emails" ADD FOREIGN KEY ("contact_mechanism_id") REFERENCES "contac
 
 ALTER TABLE "addresses" ADD FOREIGN KEY ("contact_mechanism_id") REFERENCES "contact_mechanism" ("id");
 
--- Partial unique indexes for slugs within each PartyKind
 CREATE UNIQUE INDEX ON "party" ("slug") WHERE "kind" = 'PERSON';
+
 CREATE UNIQUE INDEX ON "party" ("slug") WHERE "kind" = 'ORGANIZATION';
+
+CREATE UNIQUE INDEX users_email_key ON "users" ("email");
