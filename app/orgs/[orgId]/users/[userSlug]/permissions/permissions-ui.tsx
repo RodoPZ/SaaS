@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { LocationOut } from '@/lib/dtos/locations'
 import { Edit, Trash2 } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
@@ -21,18 +22,11 @@ const ALL_SLUGS = [
 	'inventory.write',
 ] as const
 
-const DUMMY_LOCATIONS = [
-	{ id: 'loc_1', name: 'Main Store' },
-	{ id: 'loc_2', name: 'Warehouse A' },
-	{ id: 'loc_3', name: 'Kiosk 12' },
-]
-
-const PREASSIGNED = ['users.read', 'products.read', 'inventory.read'] // starter
 // ----------------------------------------------------
 
 const toResources = (slugs: readonly string[]) => Array.from(new Set(slugs.map((s) => s.split('.')[0]))).sort()
 
-export function PermissionsUI() {
+export function PermissionsUI({ locations }: { locations: LocationOut[] }) {
 	const search = useSearchParams()
 
 	// Check if we're viewing a specific location or the list
@@ -40,14 +34,14 @@ export function PermissionsUI() {
 
 	// If no locationId, show list view
 	if (!locationId) {
-		return <LocationsList />
+		return <LocationsList locations={locations} />
 	}
 
 	// If locationId exists, show permissions for that location
-	return <LocationPermissions locationId={locationId} />
+	return <LocationPermissions locationId={locationId} locations={locations} />
 }
 
-function LocationsList() {
+function LocationsList({ locations }: { locations: LocationOut[] }) {
 	const router = useRouter()
 	const pathname = usePathname()
 
@@ -77,13 +71,15 @@ function LocationsList() {
 						<TableHeader>
 							<TableRow>
 								<TableHead>Location Name</TableHead>
+								<TableHead>Type</TableHead>
 								<TableHead className="w-[120px] text-center">Actions</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
-							{DUMMY_LOCATIONS.map((loc) => (
+							{locations.map((loc) => (
 								<TableRow key={loc.id}>
 									<TableCell className="font-medium">{loc.name}</TableCell>
+									<TableCell className="text-muted-foreground capitalize">{loc.kind.toLowerCase()}</TableCell>
 									<TableCell className="text-center">
 										<div className="flex items-center justify-center gap-1">
 											<Button variant="ghost" size="sm" onClick={() => editLocation(loc.id)} className="h-8 w-8 p-0">
@@ -111,14 +107,14 @@ function LocationsList() {
 	)
 }
 
-function LocationPermissions({ locationId }: { locationId: string }) {
+function LocationPermissions({ locationId, locations }: { locationId: string; locations: LocationOut[] }) {
 	const router = useRouter()
 	const pathname = usePathname()
 
 	const resources = useMemo(() => toResources(ALL_SLUGS), [])
 
-	// selection state
-	const [selected, setSelected] = useState<Set<string>>(new Set(PREASSIGNED))
+	// selection state - start empty, will be populated from user permissions later
+	const [selected, setSelected] = useState<Set<string>>(new Set())
 	const [preset, setPreset] = useState<string>('custom')
 
 	// Preset is only set explicitly by user via dropdown, not auto-detected
@@ -204,7 +200,7 @@ function LocationPermissions({ locationId }: { locationId: string }) {
 		router.push(pathname)
 	}
 
-	const locationName = DUMMY_LOCATIONS.find((loc) => loc.id === locationId)?.name || 'Unknown Location'
+	const locationName = locations.find((loc) => loc.id === locationId)?.name || 'Unknown Location'
 
 	return (
 		<div className="space-y-6 p-6">

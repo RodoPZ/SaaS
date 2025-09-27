@@ -1,11 +1,11 @@
-import { Suspense } from 'react'
+import { getLocationsByOrgSlug } from './actions'
 import { PermissionsUI } from './permissions-ui'
 
-export default function Page() {
-	// You can fetch server data here later and pass as props.
-	return (
-		<Suspense fallback={<div className="p-6">Loading…</div>}>
-			<PermissionsUI />
-		</Suspense>
-	)
+export default async function Page({ params }: { params: Promise<{ orgId: string; userSlug: string }> }) {
+	const { orgId } = await params
+
+	// Fetch locations for the organization
+	const locations = await getLocationsByOrgSlug(orgId)
+
+	return <PermissionsUI locations={locations} />
 }

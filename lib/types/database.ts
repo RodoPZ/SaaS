@@ -140,18 +140,21 @@ export type Database = {
           discount_id: string
           id: string
           location_id: string
+          updated_at: string | null
         }
         Insert: {
           created_at?: string | null
           discount_id: string
           id?: string
           location_id: string
+          updated_at?: string | null
         }
         Update: {
           created_at?: string | null
           discount_id?: string
           id?: string
           location_id?: string
+          updated_at?: string | null
         }
         Relationships: [
           {
@@ -166,7 +169,7 @@ export type Database = {
             columns: ["location_id"]
             isOneToOne: false
             referencedRelation: "locations"
-            referencedColumns: ["id"]
+            referencedColumns: ["party_id"]
           },
         ]
       }
@@ -230,7 +233,7 @@ export type Database = {
             columns: ["location_id"]
             isOneToOne: false
             referencedRelation: "locations"
-            referencedColumns: ["id"]
+            referencedColumns: ["party_id"]
           },
           {
             foreignKeyName: "discount_redemptions_organization_party_id_fkey"
@@ -431,7 +434,7 @@ export type Database = {
             columns: ["location_id"]
             isOneToOne: false
             referencedRelation: "locations"
-            referencedColumns: ["id"]
+            referencedColumns: ["party_id"]
           },
           {
             foreignKeyName: "location_price_overrides_variant_id_fkey"
@@ -444,41 +447,35 @@ export type Database = {
       }
       locations: {
         Row: {
-          address_note: string | null
+          code: string | null
           created_at: string | null
-          external_ref: string | null
-          id: string
           is_public: boolean
           kind: Database["public"]["Enums"]["LocationKind"]
           name: string
           organization_party_id: string
-          slug: string
+          party_id: string
           timezone: string | null
           updated_at: string | null
         }
         Insert: {
-          address_note?: string | null
+          code?: string | null
           created_at?: string | null
-          external_ref?: string | null
-          id?: string
           is_public?: boolean
           kind?: Database["public"]["Enums"]["LocationKind"]
           name: string
           organization_party_id: string
-          slug: string
+          party_id: string
           timezone?: string | null
           updated_at?: string | null
         }
         Update: {
-          address_note?: string | null
+          code?: string | null
           created_at?: string | null
-          external_ref?: string | null
-          id?: string
           is_public?: boolean
           kind?: Database["public"]["Enums"]["LocationKind"]
           name?: string
           organization_party_id?: string
-          slug?: string
+          party_id?: string
           timezone?: string | null
           updated_at?: string | null
         }
@@ -489,6 +486,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["party_id"]
+          },
+          {
+            foreignKeyName: "locations_party_id_fkey"
+            columns: ["party_id"]
+            isOneToOne: true
+            referencedRelation: "party"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -992,7 +996,7 @@ export type Database = {
           {
             foreignKeyName: "product_variants_product_id_fkey"
             columns: ["product_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
@@ -1109,7 +1113,7 @@ export type Database = {
             columns: ["location_id"]
             isOneToOne: false
             referencedRelation: "locations"
-            referencedColumns: ["id"]
+            referencedColumns: ["party_id"]
           },
           {
             foreignKeyName: "user_location_assignments_membership_id_fkey"
@@ -1268,7 +1272,7 @@ export type Database = {
       DiscountTargetKind: "ORG" | "CATEGORY" | "PRODUCT" | "VARIANT"
       DiscountType: "PERCENT" | "AMOUNT"
       LocationKind: "STORE" | "WAREHOUSE" | "OFFICE" | "KIOSK"
-      PartyKind: "PERSON" | "ORGANIZATION"
+      PartyKind: "PERSON" | "ORGANIZATION" | "LOCATION"
       PermissionScope: "ORG" | "LOCATION"
     }
     CompositeTypes: {
@@ -1404,7 +1408,7 @@ export const Constants = {
       DiscountTargetKind: ["ORG", "CATEGORY", "PRODUCT", "VARIANT"],
       DiscountType: ["PERCENT", "AMOUNT"],
       LocationKind: ["STORE", "WAREHOUSE", "OFFICE", "KIOSK"],
-      PartyKind: ["PERSON", "ORGANIZATION"],
+      PartyKind: ["PERSON", "ORGANIZATION", "LOCATION"],
       PermissionScope: ["ORG", "LOCATION"],
     },
   },
