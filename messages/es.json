@@ -1,5 +1,10 @@
 {
 	"UserMenu": {
 		"logout": "Cerrar sesión"
+	},
+	"permissions": {
+		"read": "Leer",
+		"write": "Escribir",
+		"assigned": "Asignado"
 	}
 }
