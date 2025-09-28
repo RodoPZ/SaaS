@@ -1,23 +1,29 @@
 // lib/dal/organizationsRepo.ts
 import { createClient } from '@/lib/supabase/server'
+import { Database } from '../types/database'
 
-type MembershipRow = {
-	organization: {
-		party_id: string
-		legal_name: string | null
-		trade_name: string | null
-		party: {
-			slug: string | null
-		} | null
-	} | null
-	role: {
-		id: string
-		slug: string | null
-		name: string | null
-	} | null
+type MembershipRow = Database['public']['Tables']['user_organization_memberships']['Row']
+type OrganizationRow = Database['public']['Tables']['organizations']['Row']
+type OrganizationInsert = Database['public']['Tables']['organizations']['Insert']
+type PartyRow = Database['public']['Tables']['party']['Row']
+type RoleRow = Database['public']['Tables']['organization_roles']['Row']
+
+type MembershipWithOrganizationAndRole = Pick<MembershipRow, 'id'> & {
+	organization:
+		| (Pick<OrganizationRow, 'party_id' | 'legal_name' | 'trade_name'> & {
+				party: (Pick<PartyRow, 'slug'> & {}) | null
+		  })
+		| null
+	role: (Pick<RoleRow, 'id' | 'slug' | 'name'> & {}) | null
 }
 
-export async function getOrganizationsForUser(userId: string): Promise<MembershipRow[]> {
+type OrganizationWithParty = Pick<OrganizationRow, 'party_id' | 'legal_name' | 'trade_name' | 'created_at'> & {
+	party: Pick<PartyRow, 'slug'> | null
+}
+
+type organizationCreateData = Pick<OrganizationInsert, 'legal_name' | 'trade_name' | 'notes'>
+
+export async function getOrganizationsForUser(userId: string): Promise<MembershipWithOrganizationAndRole[]> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase
@@ -42,26 +48,11 @@ export async function getOrganizationsForUser(userId: string): Promise<Membershi
 		.eq('user_id', userId)
 
 	if (error) throw error
-	return (data as unknown as MembershipRow[]) ?? []
+	if (!data) return []
+	return data as unknown as MembershipWithOrganizationAndRole[]
 }
 
-type CreateOrganizationData = {
-	legal_name: string
-	trade_name?: string
-	description?: string
-}
-
-type OrganizationBySlugRow = {
-	party_id: string
-	legal_name: string
-	trade_name: string | null
-	created_at: string
-	party: {
-		slug: string | null
-	} | null
-}
-
-export async function getOrganizationById(orgId: string): Promise<OrganizationBySlugRow | null> {
+export async function getOrganizationById(orgId: string): Promise<OrganizationWithParty | null> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase
@@ -81,10 +72,11 @@ export async function getOrganizationById(orgId: string): Promise<OrganizationBy
 		.single()
 
 	if (error) throw error
-	return data as unknown as OrganizationBySlugRow
+	if (!data) return null
+	return data as unknown as OrganizationWithParty
 }
 
-export async function createOrganization(data: CreateOrganizationData, userId: string) {
+export async function createOrganization(data: organizationCreateData, userId: string) {
 	const supabase = await createClient()
 
 	// Generate slug
@@ -96,21 +88,11 @@ export async function createOrganization(data: CreateOrganizationData, userId: s
 		p_party_slug: partySlug,
 		p_user_id: userId,
 		p_trade_name: data.trade_name || null,
-		p_notes: data.description || null,
+		p_notes: data.notes || null,
 	})
 
 	if (error) throw error
 
 	// The function returns an array, so we need the first result
-	const orgData = result[0]
-
-	return {
-		party_id: orgData.party_id,
-		legal_name: orgData.legal_name,
-		trade_name: orgData.trade_name,
-		notes: orgData.notes,
-		created_at: orgData.created_at,
-		slug: orgData.party_slug,
-		role_slug: orgData.role_slug,
-	}
+	return result[0]
 }

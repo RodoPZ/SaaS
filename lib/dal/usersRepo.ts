@@ -92,13 +92,14 @@ export async function updateUser(
 	lastName: string,
 	gender?: string,
 	birthdate?: string
-): Promise<PersonRow> {
+): Promise<PersonRow | null> {
 	const supabase = await createClient()
 
 	// Get the user to find their party_id
 	const { data: user, error: userError } = await supabase.from('users').select('party_id').eq('id', userId).single()
 
 	if (userError) throw userError
+	if (!user) return null
 
 	// Prepare the update data
 	const updateData: PersonUpdate = {
