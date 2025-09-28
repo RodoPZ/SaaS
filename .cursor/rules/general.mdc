@@ -209,3 +209,8 @@ Use this prompt to always get answers that match this architecture:
 
 FORMS:
 For forms always take inspiration from https://ui.shadcn.com/docs/components/form
+
+
+Backend auth check: Do not check if user is logged, the middleware already does that
+
+DO NOT USE COMMAND "cd"
