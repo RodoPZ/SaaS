@@ -30,26 +30,26 @@ export function PermissionsUI({ locations }: { locations: LocationOut[] }) {
 	const search = useSearchParams()
 
 	// Check if we're viewing a specific location or the list
-	const locationId = search.get('locationId')
+	const locationSlug = search.get('location')
 
-	// If no locationId, show list view
-	if (!locationId) {
+	// If no locationSlug, show list view
+	if (!locationSlug) {
 		return <LocationsList locations={locations} />
 	}
 
-	// If locationId exists, show permissions for that location
-	return <LocationPermissions locationId={locationId} locations={locations} />
+	// If locationSlug exists, show permissions for that location
+	return <LocationPermissions locationSlug={locationSlug} locations={locations} />
 }
 
 function LocationsList({ locations }: { locations: LocationOut[] }) {
 	const router = useRouter()
 	const pathname = usePathname()
 
-	const editLocation = (locationId: string) => {
-		router.push(`${pathname}?locationId=${locationId}`)
+	const editLocation = (locationSlug: string) => {
+		router.push(`${pathname}?location=${locationSlug}`)
 	}
 
-	const clearPermissions = (locationId: string, locationName: string) => {
+	const clearPermissions = (locationSlug: string, locationName: string) => {
 		alert(`⚠️ WARNING: This will remove ALL permissions for ${locationName}!\n\nThis action cannot be undone.`)
 	}
 
@@ -82,14 +82,14 @@ function LocationsList({ locations }: { locations: LocationOut[] }) {
 									<TableCell className="text-muted-foreground capitalize">{loc.kind.toLowerCase()}</TableCell>
 									<TableCell className="text-center">
 										<div className="flex items-center justify-center gap-1">
-											<Button variant="ghost" size="sm" onClick={() => editLocation(loc.id)} className="h-8 w-8 p-0">
+											<Button variant="ghost" size="sm" onClick={() => editLocation(loc.slug)} className="h-8 w-8 p-0">
 												<Edit className="h-4 w-4" />
 												<span className="sr-only">Edit permissions for {loc.name}</span>
 											</Button>
 											<Button
 												variant="ghost"
 												size="sm"
-												onClick={() => clearPermissions(loc.id, loc.name)}
+												onClick={() => clearPermissions(loc.slug, loc.name)}
 												className="h-8 w-8 p-0 text-destructive hover:text-destructive"
 											>
 												<Trash2 className="h-4 w-4" />
@@ -107,7 +107,7 @@ function LocationsList({ locations }: { locations: LocationOut[] }) {
 	)
 }
 
-function LocationPermissions({ locationId, locations }: { locationId: string; locations: LocationOut[] }) {
+function LocationPermissions({ locationSlug, locations }: { locationSlug: string; locations: LocationOut[] }) {
 	const router = useRouter()
 	const pathname = usePathname()
 
@@ -190,7 +190,7 @@ function LocationPermissions({ locationId, locations }: { locationId: string; lo
 		const payload = {
 			slugs: Array.from(selected),
 			scope: 'SINGLE_LOCATION',
-			locationId: locationId,
+			locationSlug: locationSlug,
 		}
 
 		alert(`Saving...\n${JSON.stringify(payload, null, 2)}`)
@@ -200,7 +200,7 @@ function LocationPermissions({ locationId, locations }: { locationId: string; lo
 		router.push(pathname)
 	}
 
-	const locationName = locations.find((loc) => loc.id === locationId)?.name || 'Unknown Location'
+	const locationName = locations.find((loc) => loc.slug === locationSlug)?.name || 'Unknown Location'
 
 	return (
 		<div className="space-y-6 p-6">
