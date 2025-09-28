@@ -8,9 +8,9 @@ type UsersRow = Database['public']['Tables']['users']['Row']
 /** Generic party resolver by slug (+ optional kind filter) */
 async function resolvePartyIdBySlug(slug: string, kind?: PartyRow['kind']): Promise<string | null> {
 	const supabase = await createClient()
-	let q = supabase.from('party').select('id, kind').eq('slug', slug).limit(1)
-	if (kind) q = q.eq('kind', kind)
-	const { data, error } = await q.maybeSingle()
+	let partyQuery = supabase.from('party').select('id, kind').eq('slug', slug).limit(1)
+	if (kind) partyQuery = partyQuery.eq('kind', kind)
+	const { data, error } = await partyQuery.maybeSingle()
 	if (error) throw error
 	return data?.id ?? null
 }
