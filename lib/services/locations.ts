@@ -1,6 +1,11 @@
 // lib/services/locations.ts
-import { getLocationsByOrgSlug } from '@/lib/dal/locationsRepo'
-import { GetLocationsByOrgSlugInput, GetLocationsByOrgSlugOutputSchema } from '@/lib/dtos/locations'
+import { createLocation, getLocationsByOrgSlug } from '@/lib/dal/locationsRepo'
+import {
+	CreateLocationInput,
+	CreateLocationOutputSchema,
+	GetLocationsByOrgSlugInput,
+	GetLocationsByOrgSlugOutputSchema,
+} from '@/lib/dtos/locations'
 
 export async function getLocationsByOrgSlugService(input: GetLocationsByOrgSlugInput) {
 	// Get raw data from repository (now includes party info)
@@ -19,4 +24,31 @@ export async function getLocationsByOrgSlugService(input: GetLocationsByOrgSlugI
 
 	// Validate output against DTO to guarantee shape
 	return GetLocationsByOrgSlugOutputSchema.parse(mappedLocations)
+}
+
+export async function createLocationService(input: CreateLocationInput) {
+	// (If you have CASL checks, do them here)
+	const locationData = await createLocation(
+		{
+			name: input.name,
+			kind: input.kind,
+			timezone: input.timezone,
+			code: input.code,
+		},
+		input.orgSlug
+	)
+
+	// Map to output format
+	const mapped = {
+		id: locationData.party_id,
+		name: locationData.name,
+		slug: locationData.slug,
+		kind: locationData.kind,
+		code: locationData.code,
+		timezone: input.timezone, // Use the input timezone
+		is_public: locationData.is_public,
+	}
+
+	// Validate output against DTO to guarantee shape
+	return CreateLocationOutputSchema.parse(mapped)
 }

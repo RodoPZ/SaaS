@@ -1,6 +1,6 @@
 'use client'
 
-import { ArchiveX, Command, File, Send, Trash2, Users } from 'lucide-react'
+import { ArchiveX, Building, Command, Send, Trash2, Users } from 'lucide-react'
 import * as React from 'react'
 
 import { NavOrg } from '@/components/sidebar/nav-org'
@@ -29,9 +29,9 @@ const data = {
 			isActive: true,
 		},
 		{
-			title: 'Drafts',
-			url: '#',
-			icon: File,
+			title: 'Locations',
+			url: 'locations',
+			icon: Building,
 			isActive: false,
 		},
 		{
@@ -72,17 +72,17 @@ export function AppSidebar({
 	const { setOpen } = useSidebar()
 	const router = useRouter()
 	const params = useParams()
-	const orgId = params.orgId as string
+	const orgSlug = params.orgSlug as string
 
 	const navData = {
 		...data,
 		navMain: data.navMain.map((item) => ({
 			...item,
-			url: `/orgs/${orgId}/${item.url}`,
+			url: `/orgs/${orgSlug}/${item.url}`,
 		})),
 		projects: data.projects.map((item) => ({
 			...item,
-			url: `/orgs/${orgId}/${item.url}`,
+			url: `/orgs/${orgSlug}/${item.url}`,
 		})),
 	}
 

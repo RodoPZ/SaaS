@@ -1230,6 +1230,25 @@ export type Database = {
         Args: { name: string }
         Returns: string
       }
+      create_location: {
+        Args: {
+          p_code?: string
+          p_is_public?: boolean
+          p_kind?: Database["public"]["Enums"]["LocationKind"]
+          p_name: string
+          p_org_party_id: string
+          p_slug?: string
+          p_timezone?: string
+        }
+        Returns: {
+          created_at: string
+          kind: Database["public"]["Enums"]["LocationKind"]
+          location_party_id: string
+          name: string
+          organization_party_id: string
+          slug: string
+        }[]
+      }
       create_organization_with_owner: {
         Args: {
           p_legal_name: string
