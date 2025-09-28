@@ -12,8 +12,11 @@ returns table (
   organization_party_id uuid,
   name text,
   kind "LocationKind",
+  code text,
+  timezone text,
   slug text,
-  created_at timestamp
+  created_at timestamp,
+  is_public boolean
 )
 language plpgsql
 security definer
@@ -58,8 +61,11 @@ begin
     l.organization_party_id,
     l.name,
     l.kind,
+    l.code,
+    l.timezone,
     p.slug,
-    l.created_at
+    l.created_at,
+    l.is_public
   from locations l
   join party p on p.id = l.party_id
   where l.party_id = v_party_id;

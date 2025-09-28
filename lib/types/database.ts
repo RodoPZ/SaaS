@@ -1241,12 +1241,15 @@ export type Database = {
           p_timezone?: string
         }
         Returns: {
+          code: string
           created_at: string
+          is_public: boolean
           kind: Database["public"]["Enums"]["LocationKind"]
           location_party_id: string
           name: string
           organization_party_id: string
           slug: string
+          timezone: string
         }[]
       }
       create_organization_with_owner: {

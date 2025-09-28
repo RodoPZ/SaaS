@@ -40,12 +40,12 @@ export async function createLocationService(input: CreateLocationInput) {
 
 	// Map to output format
 	const mapped = {
-		id: locationData.party_id,
+		id: locationData.location_party_id,
 		name: locationData.name,
 		slug: locationData.slug,
 		kind: locationData.kind,
 		code: locationData.code,
-		timezone: input.timezone, // Use the input timezone
+		timezone: locationData.timezone,
 		is_public: locationData.is_public,
 	}
 

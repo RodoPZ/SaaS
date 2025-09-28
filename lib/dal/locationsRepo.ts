@@ -51,15 +51,5 @@ export async function createLocation(data: CreateLocationData, orgId: string) {
 	if (rpcError) throw rpcError
 
 	// The RPC returns an array, get the first result
-	const locationData = result[0]
-
-	return {
-		party_id: locationData.location_party_id,
-		slug: locationData.slug,
-		name: locationData.name,
-		kind: locationData.kind,
-		code: data.code || null,
-		timezone: null,
-		is_public: true,
-	}
+	return result[0]
 }
