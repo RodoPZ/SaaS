@@ -2,9 +2,9 @@ import { UsersTable } from '@/components/users/table'
 import { getOrganizationBySlug } from '../../actions'
 import { getUsers } from './actions'
 
-export default async function Page({ params }: { params: { orgId: string } }) {
-	const { orgId } = await params
-	const org = await getOrganizationBySlug(orgId)
+export default async function Page({ params }: { params: { orgSlug: string } }) {
+	const { orgSlug } = await params
+	const org = await getOrganizationBySlug(orgSlug)
 
 	const users = await getUsers(org.id)
 

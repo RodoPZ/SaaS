@@ -17,10 +17,10 @@ export default async function RootLayout({
 	params,
 }: Readonly<{
 	children: React.ReactNode
-	params: { orgId: string }
+	params: { orgSlug: string }
 }>) {
-	const { orgId } = await params
-	const org = await getOrganizationBySlug(orgId)
+	const { orgSlug } = await params
+	const org = await getOrganizationBySlug(orgSlug)
 
 	return (
 		<NextIntlClientProvider>

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { updateUser } from '@/app/orgs/[orgId]/users/actions'
+import { updateUser } from '@/app/orgs/[orgSlug]/users/actions'
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
@@ -25,7 +25,7 @@ const formSchema = z.object({
 	birthdate: z.string().optional(),
 })
 
-export function EditUserForm({ user, orgId, userSlug }: { user: UserOut; orgId: string; userSlug: string }) {
+export function EditUserForm({ user, orgSlug, userSlug }: { user: UserOut; orgSlug: string; userSlug: string }) {
 	const router = useRouter()
 
 	const form = useForm<z.infer<typeof formSchema>>({
@@ -51,7 +51,7 @@ export function EditUserForm({ user, orgId, userSlug }: { user: UserOut; orgId: 
 			})
 
 			// Redirect back to the user page
-			router.push(`/orgs/${orgId}/users/${userSlug}`)
+			router.push(`/orgs/${orgSlug}/users/${userSlug}`)
 		} catch (error) {
 			console.error('Failed to update user:', error)
 			// TODO: Add error modal

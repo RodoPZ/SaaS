@@ -1,9 +1,9 @@
-import { getUserBySlug } from '@/app/orgs/[orgId]/users/actions'
+import { getUserBySlug } from '@/app/orgs/[orgSlug]/users/actions'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { UserCardActions } from '@/components/users/user-card-actions'
 
-export default async function UserPage({ params }: { params: Promise<{ orgId: string; userSlug: string }> }) {
+export default async function UserPage({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {
 	const { userSlug } = await params
 	const user = await getUserBySlug(userSlug)
 
