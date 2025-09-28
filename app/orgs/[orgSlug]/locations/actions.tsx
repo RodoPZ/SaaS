@@ -1,19 +1,19 @@
 // app/orgs/[orgSlug]/locations/actions.ts
 'use server'
 
-import { CreateLocationInputSchema, GetLocationsByOrgSlugInputSchema } from '@/lib/dtos/locations'
-import { createLocationService, getLocationsByOrgSlugService } from '@/lib/services/locations'
+import { CreateLocationInputSchema, GetLocationsByOrgIdInputSchema } from '@/lib/dtos/locations'
+import { createLocationService, getLocationsByOrgIdService } from '@/lib/services/locations'
 
-export async function getLocationsByOrgSlug(orgSlug: string) {
+export async function getLocationsByOrgId(orgId: string) {
 	// Parse and validate input
-	const input = GetLocationsByOrgSlugInputSchema.parse({ orgSlug })
+	const input = GetLocationsByOrgIdInputSchema.parse({ orgId })
 
 	// Call service
-	return getLocationsByOrgSlugService(input)
+	return getLocationsByOrgIdService(input)
 }
 
 export async function createLocation(locationData: {
-	orgSlug: string
+	orgId: string
 	name: string
 	kind: 'STORE' | 'WAREHOUSE' | 'OFFICE' | 'KIOSK'
 	timezone?: string

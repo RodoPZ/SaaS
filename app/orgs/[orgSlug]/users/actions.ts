@@ -1,8 +1,8 @@
 // app/users/actions.ts
 'use server'
 
-import { GetUserBySlugInputSchema, ListUsersInputSchema, UpdateUserInputSchema } from '@/lib/dtos/users'
-import { getUserBySlugService, listUsersService, updateUserService } from '@/lib/services/users'
+import { GetUserByIdInputSchema, ListUsersInputSchema, UpdateUserInputSchema } from '@/lib/dtos/users'
+import { getUserByIdService, listUsersService, updateUserService } from '@/lib/services/users'
 
 export async function getUsers(organizationId: string) {
 	const input = ListUsersInputSchema.parse({ organizationId })
@@ -10,10 +10,10 @@ export async function getUsers(organizationId: string) {
 	return listUsersService(input)
 }
 
-export async function getUserBySlug(userSlug: string) {
-	const input = GetUserBySlugInputSchema.parse({ userSlug })
+export async function getUserById(userId: string) {
+	const input = GetUserByIdInputSchema.parse({ userId })
 
-	return getUserBySlugService(input)
+	return getUserByIdService(input)
 }
 
 export async function updateUser(userData: {

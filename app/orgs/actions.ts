@@ -1,8 +1,8 @@
 // app/orgs/actions.ts
 'use server'
 
-import { GetOrganizationBySlugInputSchema, ListUserOrganizationsInputSchema } from '@/lib/dtos/organizations'
-import { getOrganizationBySlugService, listUserOrganizationsService } from '@/lib/services/organizations'
+import { GetOrganizationByIdInputSchema, ListUserOrganizationsInputSchema } from '@/lib/dtos/organizations'
+import { getOrganizationByIdService, listUserOrganizationsService } from '@/lib/services/organizations'
 import { createClient } from '@/lib/supabase/server'
 
 export async function getMyOrganizations() {
@@ -16,9 +16,9 @@ export async function getMyOrganizations() {
 	return listUserOrganizationsService(input)
 }
 
-export async function getOrganizationBySlug(slug: string) {
-	const input = GetOrganizationBySlugInputSchema.parse({ slug })
+export async function getOrganizationById(orgId: string) {
+	const input = GetOrganizationByIdInputSchema.parse({ orgId })
 
 	// Returns data validated against OrganizationDetailSchema (extends OrganizationOutSchema)
-	return getOrganizationBySlugService(input)
+	return getOrganizationByIdService(input)
 }

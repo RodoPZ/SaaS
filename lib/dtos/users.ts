@@ -6,8 +6,8 @@ export const ListUsersInputSchema = z.object({
 	organizationId: z.string().uuid(),
 })
 
-export const GetUserBySlugInputSchema = z.object({
-	userSlug: z.string().min(1),
+export const GetUserByIdInputSchema = z.object({
+	userId: z.string().uuid(),
 })
 
 export const UpdateUserInputSchema = z.object({
@@ -20,7 +20,7 @@ export const UpdateUserInputSchema = z.object({
 })
 
 export type ListUsersInput = z.infer<typeof ListUsersInputSchema>
-export type GetUserBySlugInput = z.infer<typeof GetUserBySlugInputSchema>
+export type GetUserByIdInput = z.infer<typeof GetUserByIdInputSchema>
 export type UpdateUserInput = z.infer<typeof UpdateUserInputSchema>
 
 // Output DTOs

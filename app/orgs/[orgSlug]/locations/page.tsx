@@ -1,13 +1,17 @@
 import { LocationsTable } from '@/components/locations/table'
 import { Button } from '@/components/ui/button'
+import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
-import { getLocationsByOrgSlug } from './actions'
+import { getLocationsByOrgId } from './actions'
 
 export default async function LocationsPage({ params }: { params: { orgSlug: string } }) {
 	const { orgSlug } = await params
 
-	const locations = await getLocationsByOrgSlug(orgSlug)
+	// Resolve org slug to org ID on server side
+	const orgId = await resolveOrgIdBySlug(orgSlug)
+
+	const locations = await getLocationsByOrgId(orgId)
 
 	return (
 		<div className="space-y-4">

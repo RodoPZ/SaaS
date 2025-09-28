@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -20,10 +20,8 @@ const formSchema = z.object({
 	code: z.string().optional(),
 })
 
-export function AddLocationForm() {
+export function AddLocationForm({ orgId, orgSlug }: { orgId: string; orgSlug: string }) {
 	const router = useRouter()
-	const params = useParams()
-	const orgSlug = params.orgSlug as string
 
 	// Get user's timezone
 	const getUserTimezone = () => {
@@ -46,7 +44,7 @@ export function AddLocationForm() {
 	async function onSubmit(values: z.infer<typeof formSchema>) {
 		try {
 			await createLocation({
-				orgSlug,
+				orgId,
 				name: values.name,
 				kind: values.kind,
 				timezone: getUserTimezone(),

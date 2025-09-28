@@ -52,16 +52,10 @@ export async function getUsersByOrganization(organizationId: string): Promise<Me
 	return memberships
 }
 
-export async function getUserBySlug(userSlug: string): Promise<UserWithPartyPerson | null> {
+export async function getUserById(userId: string): Promise<UserWithPartyPerson | null> {
 	const supabase = await createClient()
 
-	// First get the party by slug (globally unique)
-	const { data: party, error: partyError } = await supabase.from('party').select('id').eq('slug', userSlug).single()
-
-	if (partyError) throw partyError
-	if (!party) return null
-
-	// Get the user by party_id including email
+	// Get the user by ID including email and party info
 	const { data: user, error: userError } = await supabase
 		.from('users')
 		.select(
@@ -80,7 +74,7 @@ export async function getUserBySlug(userSlug: string): Promise<UserWithPartyPers
 			)
 		`
 		)
-		.eq('party_id', party.id)
+		.eq('id', userId)
 		.single()
 		.overrideTypes<UserWithPartyPerson>()
 

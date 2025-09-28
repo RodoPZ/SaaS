@@ -61,7 +61,7 @@ type OrganizationBySlugRow = {
 	} | null
 }
 
-export async function getOrganizationBySlug(slug: string): Promise<OrganizationBySlugRow | null> {
+export async function getOrganizationById(orgId: string): Promise<OrganizationBySlugRow | null> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase
@@ -77,8 +77,7 @@ export async function getOrganizationBySlug(slug: string): Promise<OrganizationB
 			)
 		`
 		)
-		.eq('party.slug', slug)
-		.eq('party.kind', 'ORGANIZATION')
+		.eq('party_id', orgId)
 		.single()
 
 	if (error) throw error

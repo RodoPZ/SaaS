@@ -2,19 +2,19 @@ import { z } from 'zod'
 
 // Input DTOs
 
-export const GetLocationsByOrgSlugInputSchema = z.object({
-	orgSlug: z.string().min(1),
+export const GetLocationsByOrgIdInputSchema = z.object({
+	orgId: z.string().uuid(),
 })
 
 export const CreateLocationInputSchema = z.object({
-	orgSlug: z.string().min(1),
+	orgId: z.string().uuid(),
 	name: z.string().min(1),
 	kind: z.enum(['STORE', 'WAREHOUSE', 'OFFICE', 'KIOSK']),
 	timezone: z.string().optional(),
 	code: z.string().optional(),
 })
 
-export type GetLocationsByOrgSlugInput = z.infer<typeof GetLocationsByOrgSlugInputSchema>
+export type GetLocationsByOrgIdInput = z.infer<typeof GetLocationsByOrgIdInputSchema>
 export type CreateLocationInput = z.infer<typeof CreateLocationInputSchema>
 
 // Output DTOs

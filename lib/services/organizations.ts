@@ -1,9 +1,9 @@
 // lib/services/organizations.ts
-import { createOrganization, getOrganizationBySlug, getOrganizationsForUser } from '@/lib/dal/organizationsRepo'
+import { createOrganization, getOrganizationById, getOrganizationsForUser } from '@/lib/dal/organizationsRepo'
 import {
 	CreateOrganizationInput,
 	CreateOrganizationOutputSchema,
-	GetOrganizationBySlugInput,
+	GetOrganizationByIdInput,
 	ListUserOrganizationsInput,
 	ListUserOrganizationsOutputSchema,
 	OrganizationOutSchema,
@@ -46,9 +46,9 @@ export async function createOrganizationService(input: CreateOrganizationInput, 
 	return CreateOrganizationOutputSchema.parse(mapped)
 }
 
-export async function getOrganizationBySlugService(input: GetOrganizationBySlugInput) {
+export async function getOrganizationByIdService(input: GetOrganizationByIdInput) {
 	// (If you have CASL checks, do them here; RLS should also protect the table.)
-	const rawData = await getOrganizationBySlug(input.slug)
+	const rawData = await getOrganizationById(input.orgId)
 
 	if (!rawData) {
 		throw new Error('Organization not found')

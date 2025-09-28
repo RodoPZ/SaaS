@@ -1,15 +1,15 @@
 // lib/services/locations.ts
-import { createLocation, getLocationsByOrgSlug } from '@/lib/dal/locationsRepo'
+import { createLocation, getLocationsByOrgId } from '@/lib/dal/locationsRepo'
 import {
 	CreateLocationInput,
 	CreateLocationOutputSchema,
-	GetLocationsByOrgSlugInput,
+	GetLocationsByOrgIdInput,
 	GetLocationsByOrgSlugOutputSchema,
 } from '@/lib/dtos/locations'
 
-export async function getLocationsByOrgSlugService(input: GetLocationsByOrgSlugInput) {
+export async function getLocationsByOrgIdService(input: GetLocationsByOrgIdInput) {
 	// Get raw data from repository (now includes party info)
-	const rawLocations = await getLocationsByOrgSlug(input.orgSlug)
+	const rawLocations = await getLocationsByOrgId(input.orgId)
 
 	// Transform raw database structure to business objects
 	const mappedLocations = rawLocations.map((location) => ({
@@ -35,7 +35,7 @@ export async function createLocationService(input: CreateLocationInput) {
 			timezone: input.timezone,
 			code: input.code,
 		},
-		input.orgSlug
+		input.orgId
 	)
 
 	// Map to output format

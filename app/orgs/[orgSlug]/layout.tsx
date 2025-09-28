@@ -9,8 +9,9 @@ import {
 } from '@/components/ui/breadcrumb'
 import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
+import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { NextIntlClientProvider } from 'next-intl'
-import { getOrganizationBySlug } from '../actions'
+import { getOrganizationById } from '../actions'
 
 export default async function RootLayout({
 	children,
@@ -20,7 +21,11 @@ export default async function RootLayout({
 	params: { orgSlug: string }
 }>) {
 	const { orgSlug } = await params
-	const org = await getOrganizationBySlug(orgSlug)
+
+	// Resolve org slug to org ID on server side
+	const orgId = await resolveOrgIdBySlug(orgSlug)
+
+	const org = await getOrganizationById(orgId)
 
 	return (
 		<NextIntlClientProvider>

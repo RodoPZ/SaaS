@@ -1,12 +1,14 @@
 import { UsersTable } from '@/components/users/table'
-import { getOrganizationBySlug } from '../../actions'
+import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { getUsers } from './actions'
 
 export default async function Page({ params }: { params: { orgSlug: string } }) {
 	const { orgSlug } = await params
-	const org = await getOrganizationBySlug(orgSlug)
 
-	const users = await getUsers(org.id)
+	// Resolve org slug to org ID on server side
+	const orgId = await resolveOrgIdBySlug(orgSlug)
+
+	const users = await getUsers(orgId)
 
 	return (
 		<div className="space-y-4">

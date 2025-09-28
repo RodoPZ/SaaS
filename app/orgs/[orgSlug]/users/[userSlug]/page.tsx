@@ -1,11 +1,16 @@
-import { getUserBySlug } from '@/app/orgs/[orgSlug]/users/actions'
+import { getUserById } from '@/app/orgs/[orgSlug]/users/actions'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { UserCardActions } from '@/components/users/user-card-actions'
+import { resolveUserIdBySlug } from '@/lib/resolvers'
 
 export default async function UserPage({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {
 	const { userSlug } = await params
-	const user = await getUserBySlug(userSlug)
+
+	// Resolve user slug to user ID on server side
+	const userId = await resolveUserIdBySlug(userSlug)
+
+	const user = await getUserById(userId)
 
 	if (!user) {
 		return <div>User not found</div>

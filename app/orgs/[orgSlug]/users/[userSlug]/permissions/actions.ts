@@ -1,13 +1,13 @@
 // app/orgs/[orgId]/users/[userSlug]/permissions/actions.ts
 'use server'
 
-import { GetLocationsByOrgSlugInputSchema } from '@/lib/dtos/locations'
-import { getLocationsByOrgSlugService } from '@/lib/services/locations'
+import { GetLocationsByOrgIdInputSchema } from '@/lib/dtos/locations'
+import { getLocationsByOrgIdService } from '@/lib/services/locations'
 
-export async function getLocationsByOrgSlug(orgSlug: string) {
+export async function getLocationsByOrgId(orgId: string) {
 	// Parse and validate input
-	const input = GetLocationsByOrgSlugInputSchema.parse({ orgSlug })
+	const input = GetLocationsByOrgIdInputSchema.parse({ orgId })
 
 	// Call service
-	return getLocationsByOrgSlugService(input)
+	return getLocationsByOrgIdService(input)
 }

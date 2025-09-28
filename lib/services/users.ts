@@ -1,7 +1,7 @@
 // lib/services/users.ts
-import { getUserBySlug, getUsersByOrganization, updateUser } from '@/lib/dal/usersRepo'
+import { getUserById, getUsersByOrganization, updateUser } from '@/lib/dal/usersRepo'
 import {
-	GetUserBySlugInput,
+	GetUserByIdInput,
 	ListUsersInput,
 	ListUsersOutputSchema,
 	UpdateUserInput,
@@ -42,10 +42,10 @@ export async function listUsersService(input: ListUsersInput) {
 	return ListUsersOutputSchema.parse(mappedUsers)
 }
 
-// New service function to get a specific user by slug (global lookup)
-export async function getUserBySlugService(input: GetUserBySlugInput) {
+// New service function to get a specific user by ID
+export async function getUserByIdService(input: GetUserByIdInput) {
 	// Get raw data from repository
-	const user = await getUserBySlug(input.userSlug)
+	const user = await getUserById(input.userId)
 
 	// If no user found, return null
 	if (!user || !user.party || !user.party.persons) return null

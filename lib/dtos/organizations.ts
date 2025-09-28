@@ -18,14 +18,12 @@ export const ListUserOrganizationsOutputSchema = z.array(OrganizationOutSchema)
 export type OrganizationOut = z.infer<typeof OrganizationOutSchema>
 export type ListUserOrganizationsOutput = z.infer<typeof ListUserOrganizationsOutputSchema>
 
-// Get Organization by Slug DTOs
-export const GetOrganizationBySlugInputSchema = z.object({
-	slug: z.string().min(1, {
-		message: 'Organization slug is required.',
-	}),
+// Get Organization by Id DTOs
+export const GetOrganizationByIdInputSchema = z.object({
+	orgId: z.string().uuid(),
 })
 
-export type GetOrganizationBySlugInput = z.infer<typeof GetOrganizationBySlugInputSchema>
+export type GetOrganizationByIdInput = z.infer<typeof GetOrganizationByIdInputSchema>
 
 // Create Organization DTOs
 export const CreateOrganizationInputSchema = z.object({
