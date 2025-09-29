@@ -6,7 +6,7 @@ type MembershipRow = Database['public']['Tables']['user_organization_memberships
 type OrganizationRow = Database['public']['Tables']['organizations']['Row']
 type OrganizationInsert = Database['public']['Tables']['organizations']['Insert']
 type PartyRow = Database['public']['Tables']['party']['Row']
-type RoleRow = Database['public']['Tables']['organization_roles']['Row']
+type RoleRow = Database['public']['Tables']['roles']['Row']
 
 type MembershipWithOrganizationAndRole = Pick<MembershipRow, 'id'> & {
 	organization:
@@ -38,7 +38,7 @@ export async function getOrganizationsForUser(userId: string): Promise<Membershi
 					slug
 				)
       ),
-      role:organization_roles (
+      role:roles (
         id,
         slug,
         name

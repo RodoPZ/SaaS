@@ -524,49 +524,8 @@ export type Database = {
             foreignKeyName: "organization_role_permissions_role_id_fkey"
             columns: ["role_id"]
             isOneToOne: false
-            referencedRelation: "organization_roles"
+            referencedRelation: "roles"
             referencedColumns: ["id"]
-          },
-        ]
-      }
-      organization_roles: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          id: string
-          is_system: boolean
-          name: string | null
-          organization_party_id: string
-          slug: string
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          is_system?: boolean
-          name?: string | null
-          organization_party_id: string
-          slug: string
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          is_system?: boolean
-          name?: string | null
-          organization_party_id?: string
-          slug?: string
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "organization_roles_organization_party_id_fkey"
-            columns: ["organization_party_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["party_id"]
           },
         ]
       }
@@ -698,7 +657,6 @@ export type Database = {
       permissions: {
         Row: {
           action: string | null
-          description: string | null
           id: string
           resource: string | null
           scope: Database["public"]["Enums"]["PermissionScope"]
@@ -706,7 +664,6 @@ export type Database = {
         }
         Insert: {
           action?: string | null
-          description?: string | null
           id?: string
           resource?: string | null
           scope?: Database["public"]["Enums"]["PermissionScope"]
@@ -714,7 +671,6 @@ export type Database = {
         }
         Update: {
           action?: string | null
-          description?: string | null
           id?: string
           resource?: string | null
           scope?: Database["public"]["Enums"]["PermissionScope"]
@@ -1052,6 +1008,47 @@ export type Database = {
           },
         ]
       }
+      roles: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_system: boolean
+          name: string | null
+          organization_party_id: string
+          slug: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_system?: boolean
+          name?: string | null
+          organization_party_id: string
+          slug: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_system?: boolean
+          name?: string | null
+          organization_party_id?: string
+          slug?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roles_organization_party_id_fkey"
+            columns: ["organization_party_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["party_id"]
+          },
+        ]
+      }
       trigger_logs: {
         Row: {
           auth_email: string | null
@@ -1083,6 +1080,7 @@ export type Database = {
           id: string
           location_id: string
           membership_id: string
+          role_id: string | null
           started_at: string | null
           title: string | null
           updated_at: string | null
@@ -1093,6 +1091,7 @@ export type Database = {
           id?: string
           location_id: string
           membership_id: string
+          role_id?: string | null
           started_at?: string | null
           title?: string | null
           updated_at?: string | null
@@ -1103,6 +1102,7 @@ export type Database = {
           id?: string
           location_id?: string
           membership_id?: string
+          role_id?: string | null
           started_at?: string | null
           title?: string | null
           updated_at?: string | null
@@ -1120,6 +1120,13 @@ export type Database = {
             columns: ["membership_id"]
             isOneToOne: false
             referencedRelation: "user_organization_memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_location_assignments_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
             referencedColumns: ["id"]
           },
         ]
@@ -1167,7 +1174,7 @@ export type Database = {
             foreignKeyName: "user_organization_memberships_organization_role_id_fkey"
             columns: ["organization_role_id"]
             isOneToOne: false
-            referencedRelation: "organization_roles"
+            referencedRelation: "roles"
             referencedColumns: ["id"]
           },
           {
