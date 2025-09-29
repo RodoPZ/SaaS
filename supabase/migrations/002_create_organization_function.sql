@@ -35,7 +35,7 @@ begin
   values (v_party_id, p_legal_name, p_trade_name, p_notes);
 
   -- Create OWNER role (unique per org by (organization_party_id, slug))
-  insert into public.organization_roles (
+  insert into public.roles (
     organization_party_id, slug, name, description, is_system
   )
   values (v_party_id, 'owner', 'Owner', 'Full access to the organization', true)

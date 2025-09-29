@@ -42,7 +42,7 @@ begin
   select exists (
     select 1
     from public.user_organization_memberships m
-    join public.organization_roles r on r.id = m.organization_role_id
+    join public.roles r on r.id = m.organization_role_id
     where m.user_id = p_user_id
       and r.slug = 'owner'
   ) into v_already_owner;
@@ -62,7 +62,7 @@ begin
   values (v_party_id, p_legal_name, p_trade_name, p_notes, now(), now());
 
   -- 4) OWNER role (idempotent per org)
-  insert into public.organization_roles (
+  insert into public.roles (
     organization_party_id, slug, name, description, is_system, created_at, updated_at
   )
   values (v_party_id, 'owner', 'Owner', 'Full access to the organization', true, now(), now())

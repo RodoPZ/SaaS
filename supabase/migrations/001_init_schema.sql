@@ -69,11 +69,10 @@ CREATE TABLE "permissions" (
   "slug" text UNIQUE NOT NULL,
   "resource" text,
   "action" text,
-  "description" text,
   "scope" "PermissionScope" NOT NULL DEFAULT 'ORG'
 );
 
-CREATE TABLE "organization_roles" (
+CREATE TABLE "roles" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
   "slug" text NOT NULL,
@@ -82,11 +81,11 @@ CREATE TABLE "organization_roles" (
   "is_system" boolean NOT NULL DEFAULT false,
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
-  CONSTRAINT organization_roles_org_slug_unique UNIQUE ("organization_party_id","slug")
+  CONSTRAINT roles_org_slug_unique UNIQUE ("organization_party_id","slug")
 );
 
 CREATE TABLE "organization_role_permissions" (
-  "role_id" uuid NOT NULL REFERENCES "organization_roles"("id") ON DELETE CASCADE,
+  "role_id" uuid NOT NULL REFERENCES "roles"("id") ON DELETE CASCADE,
   "permission_id" uuid NOT NULL REFERENCES "permissions"("id") ON DELETE CASCADE,
   "created_at" timestamp DEFAULT now(),
   PRIMARY KEY ("role_id","permission_id")
@@ -96,7 +95,7 @@ CREATE TABLE "user_organization_memberships" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
   "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
-  "organization_role_id" uuid NOT NULL REFERENCES "organization_roles"("id") ON DELETE RESTRICT,
+  "organization_role_id" uuid NOT NULL REFERENCES "roles"("id") ON DELETE RESTRICT,
   "location_scope_all" boolean NOT NULL DEFAULT false,
   "joined_at" timestamp DEFAULT now(),
   "created_at" timestamp DEFAULT now(),
@@ -108,6 +107,7 @@ CREATE TABLE "user_location_assignments" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "membership_id" uuid NOT NULL REFERENCES "user_organization_memberships"("id") ON DELETE CASCADE,
   "location_id" uuid NOT NULL REFERENCES "locations"("party_id") ON DELETE CASCADE,
+	"role_id" uuid REFERENCES "roles"("id"),
   "title" text,
   "started_at" timestamp,
   "ended_at" timestamp,
@@ -308,7 +308,7 @@ CREATE INDEX ON "users" ("party_id");
 
 CREATE INDEX ON "locations" ("organization_party_id");
 
-CREATE INDEX ON "organization_roles" ("organization_party_id");
+CREATE INDEX ON "roles" ("organization_party_id");
 
 CREATE INDEX ON "organization_role_permissions" ("role_id");
 CREATE INDEX ON "organization_role_permissions" ("permission_id");
