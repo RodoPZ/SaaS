@@ -496,39 +496,6 @@ export type Database = {
           },
         ]
       }
-      organization_role_permissions: {
-        Row: {
-          created_at: string | null
-          permission_id: string
-          role_id: string
-        }
-        Insert: {
-          created_at?: string | null
-          permission_id: string
-          role_id: string
-        }
-        Update: {
-          created_at?: string | null
-          permission_id?: string
-          role_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "organization_role_permissions_permission_id_fkey"
-            columns: ["permission_id"]
-            isOneToOne: false
-            referencedRelation: "permissions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "organization_role_permissions_role_id_fkey"
-            columns: ["role_id"]
-            isOneToOne: false
-            referencedRelation: "roles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       organizations: {
         Row: {
           created_at: string | null
@@ -1008,6 +975,39 @@ export type Database = {
           },
         ]
       }
+      role_permissions: {
+        Row: {
+          created_at: string | null
+          permission_id: string
+          role_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          permission_id: string
+          role_id: string
+        }
+        Update: {
+          created_at?: string | null
+          permission_id?: string
+          role_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permissions_permission_id_fkey"
+            columns: ["permission_id"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_permissions_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       roles: {
         Row: {
           created_at: string | null
@@ -1015,7 +1015,7 @@ export type Database = {
           id: string
           is_system: boolean
           name: string | null
-          organization_party_id: string
+          organization_party_id: string | null
           slug: string
           updated_at: string | null
         }
@@ -1025,7 +1025,7 @@ export type Database = {
           id?: string
           is_system?: boolean
           name?: string | null
-          organization_party_id: string
+          organization_party_id?: string | null
           slug: string
           updated_at?: string | null
         }
@@ -1035,7 +1035,7 @@ export type Database = {
           id?: string
           is_system?: boolean
           name?: string | null
-          organization_party_id?: string
+          organization_party_id?: string | null
           slug?: string
           updated_at?: string | null
         }

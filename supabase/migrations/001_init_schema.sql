@@ -74,7 +74,7 @@ CREATE TABLE "permissions" (
 
 CREATE TABLE "roles" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
+  "organization_party_id" uuid REFERENCES "organizations"("party_id") ON DELETE CASCADE,
   "slug" text NOT NULL,
   "name" text,
   "description" text,
@@ -84,7 +84,7 @@ CREATE TABLE "roles" (
   CONSTRAINT roles_org_slug_unique UNIQUE ("organization_party_id","slug")
 );
 
-CREATE TABLE "organization_role_permissions" (
+CREATE TABLE "role_permissions" (
   "role_id" uuid NOT NULL REFERENCES "roles"("id") ON DELETE CASCADE,
   "permission_id" uuid NOT NULL REFERENCES "permissions"("id") ON DELETE CASCADE,
   "created_at" timestamp DEFAULT now(),
@@ -310,8 +310,8 @@ CREATE INDEX ON "locations" ("organization_party_id");
 
 CREATE INDEX ON "roles" ("organization_party_id");
 
-CREATE INDEX ON "organization_role_permissions" ("role_id");
-CREATE INDEX ON "organization_role_permissions" ("permission_id");
+CREATE INDEX ON "role_permissions" ("role_id");
+CREATE INDEX ON "role_permissions" ("permission_id");
 
 CREATE INDEX ON "user_organization_memberships" ("user_id");
 CREATE INDEX ON "user_organization_memberships" ("organization_party_id");

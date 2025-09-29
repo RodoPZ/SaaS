@@ -1,0 +1,31 @@
+-- Create basic permissions for users and locations
+
+INSERT INTO permissions (id, slug, resource, action, scope)
+VALUES
+	(gen_random_uuid(), 'user.read',     'users',     'read',  'ORG'),
+	(gen_random_uuid(), 'user.write',    'users',     'write', 'ORG'),
+	(gen_random_uuid(), 'location.read', 'locations', 'read',  'LOCATION'),
+	(gen_random_uuid(), 'location.write','locations', 'write', 'LOCATION')
+ON CONFLICT (slug) DO NOTHING;
+
+insert into roles (organization_party_id, slug, name, is_system, created_at, updated_at)
+values
+  (null, 'admin', 'Admin', true, now(), now()),
+  (null, 'read_only', 'Read Only', true, now(), now())
+on conflict do nothing;
+insert into role_permissions (role_id, permission_id, created_at)
+
+select r.id, p.id, now()
+from roles r
+join permissions p on true
+where r.organization_party_id is null
+	and r.slug = 'admin'
+on conflict do nothing;
+
+insert into role_permissions (role_id, permission_id, created_at)
+select r.id, p.id, now()
+from roles r
+join permissions p on p.action = 'read'
+where r.organization_party_id is null
+	and r.slug = 'read_only'
+on conflict do nothing;
