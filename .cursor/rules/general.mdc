@@ -18,6 +18,8 @@ I’m building a full-stack web app with Next.js (App Router) + Supabase.
 
 ⸻
 
+NEVER USE COMMAND "cd"
+
 ✅ What I want from you
 
 When I ask questions, assume I want production-ready advice, detailed explanations, and working examples.
