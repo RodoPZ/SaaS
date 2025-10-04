@@ -94,12 +94,12 @@ CREATE TABLE "user_organization_memberships" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
   "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
-  "organization_role_id" uuid NOT NULL REFERENCES "roles"("id") ON DELETE RESTRICT,
+  "role_id" uuid NOT NULL REFERENCES "roles"("id") ON DELETE RESTRICT,
   "location_scope_all" boolean NOT NULL DEFAULT false,
   "joined_at" timestamp DEFAULT now(),
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
-  CONSTRAINT uom_unique UNIQUE ("user_id","organization_party_id","organization_role_id")
+  CONSTRAINT uom_unique UNIQUE ("user_id","organization_party_id","role_id")
 );
 
 CREATE TABLE "user_location_assignments" (
@@ -314,7 +314,7 @@ CREATE INDEX ON "role_permissions" ("permission_id");
 
 CREATE INDEX ON "user_organization_memberships" ("user_id");
 CREATE INDEX ON "user_organization_memberships" ("organization_party_id");
-CREATE INDEX ON "user_organization_memberships" ("organization_role_id");
+CREATE INDEX ON "user_organization_memberships" ("role_id");
 
 CREATE INDEX ON "user_location_assignments" ("membership_id");
 CREATE INDEX ON "user_location_assignments" ("location_id");

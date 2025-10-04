@@ -42,7 +42,7 @@ begin
   select exists (
     select 1
     from public.user_organization_memberships m
-    join public.roles r on r.id = m.organization_role_id
+    join public.roles r on r.id = m.role_id
     where m.user_id = p_user_id
       and r.slug = 'owner'
   ) into v_already_owner;
@@ -72,7 +72,7 @@ begin
 
   -- 5) Membership for user as OWNER
   insert into public.user_organization_memberships (
-    user_id, organization_party_id, organization_role_id, location_scope_all, joined_at, created_at, updated_at
+    user_id, organization_party_id, role_id, location_scope_all, joined_at, created_at, updated_at
   )
   values (p_user_id, v_party_id, v_role_id, true, now(), now(), now());
 

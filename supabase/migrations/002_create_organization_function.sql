@@ -43,7 +43,7 @@ begin
 
   -- Create membership as OWNER (scope all locations)
   insert into public.user_organization_memberships (
-    user_id, organization_party_id, organization_role_id, location_scope_all
+    user_id, organization_party_id, role_id, location_scope_all
   )
   values (p_user_id, v_party_id, v_role_id, true);
 
