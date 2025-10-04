@@ -1149,7 +1149,7 @@ export type Database = {
           joined_at: string | null
           location_scope_all: boolean
           organization_party_id: string
-          organization_role_id: string
+          role_id: string
           updated_at: string | null
           user_id: string
         }
@@ -1159,7 +1159,7 @@ export type Database = {
           joined_at?: string | null
           location_scope_all?: boolean
           organization_party_id: string
-          organization_role_id: string
+          role_id: string
           updated_at?: string | null
           user_id: string
         }
@@ -1169,7 +1169,7 @@ export type Database = {
           joined_at?: string | null
           location_scope_all?: boolean
           organization_party_id?: string
-          organization_role_id?: string
+          role_id?: string
           updated_at?: string | null
           user_id?: string
         }
@@ -1182,15 +1182,15 @@ export type Database = {
             referencedColumns: ["party_id"]
           },
           {
-            foreignKeyName: "user_organization_memberships_organization_role_id_fkey"
-            columns: ["organization_role_id"]
+            foreignKeyName: "user_organization_memberships_role_id_fkey"
+            columns: ["role_id"]
             isOneToOne: false
             referencedRelation: "roles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "user_organization_memberships_organization_role_id_fkey"
-            columns: ["organization_role_id"]
+            foreignKeyName: "user_organization_memberships_role_id_fkey"
+            columns: ["role_id"]
             isOneToOne: false
             referencedRelation: "v_assignable_roles"
             referencedColumns: ["id"]
