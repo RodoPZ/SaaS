@@ -11,7 +11,8 @@ ON CONFLICT (slug) DO NOTHING;
 insert into roles (organization_party_id, slug, name, is_system, created_at, updated_at)
 values
   (null, 'admin', 'Admin', true, now(), now()),
-  (null, 'read_only', 'Read Only', true, now(), now())
+  (null, 'read_only', 'Read Only', true, now(), now()),
+  (null, 'custom', 'Custom Role', true, now(), now())
 on conflict do nothing;
 insert into role_permissions (role_id, permission_id, created_at)
 
@@ -29,3 +30,25 @@ join permissions p on p.action = 'read'
 where r.organization_party_id is null
 	and r.slug = 'read_only'
 on conflict do nothing;
+
+create or replace view v_assignable_roles as
+select
+  id,
+  slug,
+  name,
+  is_system,
+  organization_party_id,
+  case
+    when is_system then
+      case slug
+        when 'admin' then 1
+        when 'read_only' then 2
+        when 'custom' then 3
+        else 50
+      end
+    else 100 + row_number() over (
+           partition by organization_party_id
+           order by lower(name), slug
+         )
+  end as sort_key
+from roles;

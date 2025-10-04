@@ -77,7 +77,6 @@ CREATE TABLE "roles" (
   "organization_party_id" uuid REFERENCES "organizations"("party_id") ON DELETE CASCADE,
   "slug" text NOT NULL,
   "name" text,
-  "description" text,
   "is_system" boolean NOT NULL DEFAULT false,
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),

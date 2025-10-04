@@ -36,9 +36,9 @@ begin
 
   -- Create OWNER role (unique per org by (organization_party_id, slug))
   insert into public.roles (
-    organization_party_id, slug, name, description, is_system
+    organization_party_id, slug, name, is_system
   )
-  values (v_party_id, 'owner', 'Owner', 'Full access to the organization', true)
+  values (v_party_id, 'owner', 'Owner', true)
   returning id into v_role_id;
 
   -- Create membership as OWNER (scope all locations)

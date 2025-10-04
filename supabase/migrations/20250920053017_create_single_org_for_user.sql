@@ -63,9 +63,9 @@ begin
 
   -- 4) OWNER role (idempotent per org)
   insert into public.roles (
-    organization_party_id, slug, name, description, is_system, created_at, updated_at
+    organization_party_id, slug, name, is_system, created_at, updated_at
   )
-  values (v_party_id, 'owner', 'Owner', 'Full access to the organization', true, now(), now())
+  values (v_party_id, 'owner', 'Owner', true, now(), now())
   on conflict (organization_party_id, slug) do update
     set updated_at = excluded.updated_at
   returning id into v_role_id;

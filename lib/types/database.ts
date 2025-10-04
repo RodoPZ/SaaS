@@ -1006,12 +1006,18 @@ export type Database = {
             referencedRelation: "roles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "role_permissions_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "v_assignable_roles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       roles: {
         Row: {
           created_at: string | null
-          description: string | null
           id: string
           is_system: boolean
           name: string | null
@@ -1021,7 +1027,6 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
-          description?: string | null
           id?: string
           is_system?: boolean
           name?: string | null
@@ -1031,7 +1036,6 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
-          description?: string | null
           id?: string
           is_system?: boolean
           name?: string | null
@@ -1129,6 +1133,13 @@ export type Database = {
             referencedRelation: "roles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "user_location_assignments_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "v_assignable_roles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       user_organization_memberships: {
@@ -1175,6 +1186,13 @@ export type Database = {
             columns: ["organization_role_id"]
             isOneToOne: false
             referencedRelation: "roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_organization_memberships_organization_role_id_fkey"
+            columns: ["organization_role_id"]
+            isOneToOne: false
+            referencedRelation: "v_assignable_roles"
             referencedColumns: ["id"]
           },
           {
@@ -1226,7 +1244,25 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      v_assignable_roles: {
+        Row: {
+          id: string | null
+          is_system: boolean | null
+          name: string | null
+          organization_party_id: string | null
+          slug: string | null
+          sort_key: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roles_organization_party_id_fkey"
+            columns: ["organization_party_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["party_id"]
+          },
+        ]
+      }
     }
     Functions: {
       _slugify_from_auth: {
@@ -1236,6 +1272,17 @@ export type Database = {
       _slugify_name: {
         Args: { name: string }
         Returns: string
+      }
+      assign_user_location_permissions: {
+        Args: {
+          p_create_custom?: boolean
+          p_custom_role_name?: string
+          p_location_id: string
+          p_permission_ids?: string[]
+          p_role_id?: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       create_location: {
         Args: {
