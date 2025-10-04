@@ -2,18 +2,18 @@
 'use server'
 
 import { GetUserByIdInputSchema, ListUsersInputSchema, UpdateUserInputSchema } from '@/lib/dtos/users'
-import { getUserByIdService, listUsersService, updateUserService } from '@/lib/services/users'
+import { showUserService, listUsersService, updateUserService } from '@/lib/services/users'
 
-export async function getUsers(organizationId: string) {
+export async function listUsers(organizationId: string) {
 	const input = ListUsersInputSchema.parse({ organizationId })
 
 	return listUsersService(input)
 }
 
-export async function getUserById(userId: string) {
+export async function showUser(userId: string) {
 	const input = GetUserByIdInputSchema.parse({ userId })
 
-	return getUserByIdService(input)
+	return showUserService(input)
 }
 
 export async function updateUser(userData: {

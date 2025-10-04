@@ -4,7 +4,7 @@ import type { Database } from '@/lib/types/database'
 
 type LocationRow = Database['public']['Tables']['locations']['Row']
 
-export async function getLocationsByOrgId(orgId: string): Promise<(LocationRow & { party?: { slug: string } })[]> {
+export async function listLocationsByOrgId(orgId: string): Promise<(LocationRow & { party?: { slug: string } })[]> {
 	const supabase = await createClient()
 
 	// Get locations for the organization with party slug

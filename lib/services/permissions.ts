@@ -1,14 +1,14 @@
 // lib/services/permissions.ts
 import {
-	assignUserLocationPermissions,
+	createUserLocationPermissions,
 	deleteUserLocationAssignment,
-	getAllPermissions,
+	listPermissions,
 } from '@/lib/dal/permissionsRepo'
 import { AssignUserLocationPermissionsOutputSchema, ListPermissionsOutputSchema } from '@/lib/dtos/permissions'
 
-export async function getAllPermissionsService() {
+export async function listPermissionsService() {
 	// Get raw data from repository
-	const rawPermissions = await getAllPermissions()
+	const rawPermissions = await listPermissions()
 
 	// Transform raw database structure to business objects
 	const mappedPermissions = rawPermissions.map((permission) => ({
@@ -23,7 +23,7 @@ export async function getAllPermissionsService() {
 	return ListPermissionsOutputSchema.parse(mappedPermissions)
 }
 
-export async function assignUserLocationPermissionsService(input: {
+export async function createUserLocationPermissionsService(input: {
 	userId: string
 	locationId: string
 	roleId?: string
@@ -32,7 +32,7 @@ export async function assignUserLocationPermissionsService(input: {
 	permissionIds?: string[]
 }) {
 	// Call repository function
-	const result = await assignUserLocationPermissions(input)
+	const result = await createUserLocationPermissions(input)
 
 	// Validate output against DTO
 	return AssignUserLocationPermissionsOutputSchema.parse(result)

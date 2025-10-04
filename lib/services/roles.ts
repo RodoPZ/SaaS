@@ -1,13 +1,13 @@
 // lib/services/roles.ts
-import { getRoles } from '@/lib/dal/rolesRepo'
+import { listRoles } from '@/lib/dal/rolesRepo'
 import { GetRolesInputSchema, GetRolesOutputSchema } from '@/lib/dtos/roles'
 
-export async function getRolesService(input: { orgId: string; userId?: string; includeSystemRoles?: boolean }) {
+export async function listRolesService(input: { orgId: string; userId?: string; includeSystemRoles?: boolean }) {
 	// Parse and validate input
 	const validatedInput = GetRolesInputSchema.parse(input)
 
 	// (If you have CASL checks, do them here; RLS should also protect the table.)
-	const roles = await getRoles(validatedInput.orgId, validatedInput.userId, {
+	const roles = await listRoles(validatedInput.orgId, validatedInput.userId, {
 		includeSystemRoles: validatedInput.includeSystemRoles,
 	})
 

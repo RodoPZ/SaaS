@@ -23,7 +23,7 @@ type OrganizationWithParty = Pick<OrganizationRow, 'party_id' | 'legal_name' | '
 
 type organizationCreateData = Pick<OrganizationInsert, 'legal_name' | 'trade_name' | 'notes'>
 
-export async function getOrganizationsForUser(userId: string): Promise<MembershipWithOrganizationAndRole[]> {
+export async function listOrganizationsForUser(userId: string): Promise<MembershipWithOrganizationAndRole[]> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase
@@ -52,7 +52,7 @@ export async function getOrganizationsForUser(userId: string): Promise<Membershi
 	return data as unknown as MembershipWithOrganizationAndRole[]
 }
 
-export async function getOrganizationById(orgId: string): Promise<OrganizationWithParty | null> {
+export async function showOrganizationById(orgId: string): Promise<OrganizationWithParty | null> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase

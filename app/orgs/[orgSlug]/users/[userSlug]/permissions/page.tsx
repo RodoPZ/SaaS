@@ -1,6 +1,6 @@
-import { getLocationsByOrgId } from '@/app/orgs/[orgSlug]/locations/actions'
+import { listLocations } from '@/app/orgs/[orgSlug]/locations/actions'
 import { resolveOrgIdBySlug, resolveUserIdBySlug } from '@/lib/resolvers'
-import { getAllPermissions, getRolesByOrganization, getUserRolesInOrganization } from './actions'
+import { listPermissions, listRoles, listUserRoles } from './actions'
 import { PermissionsUI } from './permissions-ui'
 
 export default async function Page({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {
@@ -11,10 +11,10 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 
 	// Fetch locations, roles, permissions, and user-specific roles with locations
 	const [locations, roles, permissions, userRoles] = await Promise.all([
-		getLocationsByOrgId(orgId),
-		getRolesByOrganization(orgId, true), // Include system roles for role selection
-		getAllPermissions(),
-		getUserRolesInOrganization(userId, orgId), // User roles with location assignments
+		listLocations(orgId),
+		listRoles(orgId, true), // Include system roles for role selection
+		listPermissions(),
+		listUserRoles(userId, orgId), // User roles with location assignments
 	])
 
 	return (

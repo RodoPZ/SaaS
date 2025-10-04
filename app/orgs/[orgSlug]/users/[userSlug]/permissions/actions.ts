@@ -4,34 +4,34 @@
 import { AssignUserLocationPermissionsInputSchema } from '@/lib/dtos/permissions'
 import { GetRolesInputSchema } from '@/lib/dtos/roles'
 import {
-	assignUserLocationPermissionsService,
+	createUserLocationPermissionsService,
 	deleteUserLocationAssignmentService,
-	getAllPermissionsService,
+	listPermissionsService,
 } from '@/lib/services/permissions'
-import { getRolesService } from '@/lib/services/roles'
+import { listRolesService } from '@/lib/services/roles'
 
-export async function getRolesByOrganization(orgId: string, includeSystemRoles: boolean = false) {
+export async function listRoles(orgId: string, includeSystemRoles: boolean = false) {
 	// Parse and validate input
 	const input = GetRolesInputSchema.parse({ orgId, includeSystemRoles })
 
 	// Call service
-	return getRolesService(input)
+	return listRolesService(input)
 }
 
-export async function getUserRolesInOrganization(userId: string, orgId: string) {
+export async function listUserRoles(userId: string, orgId: string) {
 	// Parse and validate input
 	const input = GetRolesInputSchema.parse({ orgId, userId })
 
 	// Call service - this will include location information
-	return getRolesService(input)
+	return listRolesService(input)
 }
 
-export async function getAllPermissions() {
+export async function listPermissions() {
 	// Call service
-	return getAllPermissionsService()
+	return listPermissionsService()
 }
 
-export async function assignUserLocationPermissions(input: {
+export async function createUserLocationPermissions(input: {
 	userId: string
 	locationId: string
 	roleId?: string
@@ -43,7 +43,7 @@ export async function assignUserLocationPermissions(input: {
 	const validatedInput = AssignUserLocationPermissionsInputSchema.parse(input)
 
 	// Call service
-	return assignUserLocationPermissionsService(validatedInput)
+	return createUserLocationPermissionsService(validatedInput)
 }
 
 export async function deleteUserLocationAssignment(input: { userId: string; locationId: string; orgId: string }) {

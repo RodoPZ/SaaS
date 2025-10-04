@@ -22,7 +22,7 @@ import { Edit, Trash2 } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { assignUserLocationPermissions, deleteUserLocationAssignment } from './actions'
+import { createUserLocationPermissions, deleteUserLocationAssignment } from './actions'
 
 const toResources = (slugs: readonly string[]) => Array.from(new Set(slugs.map((s) => s.split('.')[0]))).sort()
 
@@ -361,7 +361,7 @@ function LocationPermissions({
 		} else if (selectedRoleId && selectedRole) {
 			// Normal save for predefined roles (no modifications)
 			try {
-				const result = await assignUserLocationPermissions({
+				const result = await createUserLocationPermissions({
 					userId,
 					locationId: locationForDisplay!.id,
 					roleId: selectedRoleId,
@@ -393,7 +393,7 @@ function LocationPermissions({
 				.map((slug) => permissionSlugToId[slug])
 				.filter(Boolean)
 
-			const result = await assignUserLocationPermissions({
+			const result = await createUserLocationPermissions({
 				userId,
 				locationId: locationForDisplay!.id,
 				createCustom: true,

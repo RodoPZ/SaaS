@@ -2,14 +2,14 @@
 'use server'
 
 import { CreateLocationInputSchema, ListLocationsByOrgIdInputSchema } from '@/lib/dtos/locations'
-import { createLocationService, getLocationsByOrgIdService } from '@/lib/services/locations'
+import { createLocationService, listLocationsService } from '@/lib/services/locations'
 
-export async function getLocationsByOrgId(orgId: string) {
+export async function listLocations(orgId: string) {
 	// Parse and validate input
 	const input = ListLocationsByOrgIdInputSchema.parse({ orgId })
 
 	// Call service
-	return getLocationsByOrgIdService(input)
+	return listLocationsService(input)
 }
 
 export async function createLocation(locationData: {

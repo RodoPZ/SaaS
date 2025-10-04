@@ -1,5 +1,5 @@
 // lib/services/organizations.ts
-import { createOrganization, getOrganizationById, getOrganizationsForUser } from '@/lib/dal/organizationsRepo'
+import { createOrganization, showOrganizationById, listOrganizationsForUser } from '@/lib/dal/organizationsRepo'
 import {
 	CreateOrganizationInput,
 	CreateOrganizationOutputSchema,
@@ -9,9 +9,9 @@ import {
 	OrganizationOutSchema,
 } from '@/lib/dtos/organizations'
 
-export async function listUserOrganizationsService(input: ListUserOrganizationsInput) {
+export async function listOrganizationsService(input: ListUserOrganizationsInput) {
 	// (If you have CASL checks, do them here; RLS should also protect the table.)
-	const rows = await getOrganizationsForUser(input.userId)
+	const rows = await listOrganizationsForUser(input.userId)
 
 	const mapped = rows.map((m) => {
 		const org = m.organization!
@@ -46,9 +46,9 @@ export async function createOrganizationService(input: CreateOrganizationInput, 
 	return CreateOrganizationOutputSchema.parse(mapped)
 }
 
-export async function getOrganizationByIdService(input: GetOrganizationByIdInput) {
+export async function showOrganizationService(input: GetOrganizationByIdInput) {
 	// (If you have CASL checks, do them here; RLS should also protect the table.)
-	const rawData = await getOrganizationById(input.orgId)
+	const rawData = await showOrganizationById(input.orgId)
 
 	if (!rawData) {
 		throw new Error('Organization not found')

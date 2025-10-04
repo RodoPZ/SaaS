@@ -1,5 +1,5 @@
 // lib/services/users.ts
-import { getUserById, getUsersByOrganization, updateUser } from '@/lib/dal/usersRepo'
+import { showUserById, listUsersByOrganization, updateUser } from '@/lib/dal/usersRepo'
 import {
 	GetUserByIdInput,
 	ListUsersInput,
@@ -11,7 +11,7 @@ import {
 
 export async function listUsersService(input: ListUsersInput) {
 	// Get raw data from repository
-	const rawRows = await getUsersByOrganization(input.organizationId)
+	const rawRows = await listUsersByOrganization(input.organizationId)
 	if (!rawRows) return []
 
 	// Transform raw database structure to business objects
@@ -43,9 +43,9 @@ export async function listUsersService(input: ListUsersInput) {
 }
 
 // New service function to get a specific user by ID
-export async function getUserByIdService(input: GetUserByIdInput) {
+export async function showUserService(input: GetUserByIdInput) {
 	// Get raw data from repository
-	const user = await getUserById(input.userId)
+	const user = await showUserById(input.userId)
 
 	// If no user found, return null
 	if (!user || !user.party || !user.party.persons) return null

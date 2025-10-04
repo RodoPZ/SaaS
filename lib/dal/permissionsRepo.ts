@@ -4,7 +4,7 @@ import { Database } from '../types/database'
 
 type PermissionRow = Database['public']['Tables']['permissions']['Row']
 
-export async function getAllPermissions(): Promise<PermissionRow[]> {
+export async function listPermissions(): Promise<PermissionRow[]> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase.from('permissions').select('*').order('resource').order('action')
@@ -14,7 +14,7 @@ export async function getAllPermissions(): Promise<PermissionRow[]> {
 	return data || []
 }
 
-export async function assignUserLocationPermissions(input: {
+export async function createUserLocationPermissions(input: {
 	userId: string
 	locationId: string
 	roleId?: string

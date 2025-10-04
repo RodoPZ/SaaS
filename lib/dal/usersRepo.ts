@@ -18,7 +18,7 @@ export type MembershipWithUser = Pick<MembershipRow, 'id'> & {
 	user: UserWithPartyPerson
 }
 
-export async function getUsersByOrganization(organizationId: string): Promise<MembershipWithUser[] | null> {
+export async function listUsersByOrganization(organizationId: string): Promise<MembershipWithUser[] | null> {
 	const supabase = await createClient()
 
 	// First, get the user memberships
@@ -52,7 +52,7 @@ export async function getUsersByOrganization(organizationId: string): Promise<Me
 	return memberships
 }
 
-export async function getUserById(userId: string): Promise<UserWithPartyPerson | null> {
+export async function showUserById(userId: string): Promise<UserWithPartyPerson | null> {
 	const supabase = await createClient()
 
 	// Get the user by ID including email and party info

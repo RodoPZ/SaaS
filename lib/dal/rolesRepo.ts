@@ -13,7 +13,7 @@ export interface RoleWithPermissions extends AssignableRoleViewRow {
 	locations?: LocationMinimalRow[] // for userId-filtered queries
 }
 
-export async function getRoles(
+export async function listRoles(
 	orgId: string,
 	userId?: string,
 	options: { includeSystemRoles?: boolean } = {}
