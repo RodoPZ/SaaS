@@ -3,11 +3,11 @@ import { createLocation, getLocationsByOrgId } from '@/lib/dal/locationsRepo'
 import {
 	CreateLocationInput,
 	CreateLocationOutputSchema,
-	GetLocationsByOrgIdInput,
-	GetLocationsByOrgSlugOutputSchema,
+	ListLocationsByOrgIdInput,
+	ListLocationsByOrgIdOutputSchema,
 } from '@/lib/dtos/locations'
 
-export async function getLocationsByOrgIdService(input: GetLocationsByOrgIdInput) {
+export async function getLocationsByOrgIdService(input: ListLocationsByOrgIdInput) {
 	// Get raw data from repository (now includes party info)
 	const rawLocations = await getLocationsByOrgId(input.orgId)
 
@@ -23,7 +23,7 @@ export async function getLocationsByOrgIdService(input: GetLocationsByOrgIdInput
 	}))
 
 	// Validate output against DTO to guarantee shape
-	return GetLocationsByOrgSlugOutputSchema.parse(mappedLocations)
+	return ListLocationsByOrgIdOutputSchema.parse(mappedLocations)
 }
 
 export async function createLocationService(input: CreateLocationInput) {

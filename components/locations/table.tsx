@@ -1,8 +1,8 @@
 import { LocationsTableRow } from '@/components/locations/tableRow'
 import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { LocationOut } from '@/lib/dtos/locations'
+import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/dtos/locations'
 
-export function LocationsTable({ locations }: { locations: LocationOut[] }) {
+export function LocationsTable({ locations }: { locations: ListLocationsByOrgIdOutput }) {
 	return (
 		<Table>
 			<TableCaption>A list of all locations.</TableCaption>
@@ -15,7 +15,7 @@ export function LocationsTable({ locations }: { locations: LocationOut[] }) {
 				</TableRow>
 			</TableHeader>
 			<TableBody>
-				{locations.map((location) => (
+				{locations.map((location: LocationOut) => (
 					<LocationsTableRow key={location.id} location={location} />
 				))}
 			</TableBody>

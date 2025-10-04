@@ -1,12 +1,12 @@
 // app/orgs/[orgSlug]/locations/actions.ts
 'use server'
 
-import { CreateLocationInputSchema, GetLocationsByOrgIdInputSchema } from '@/lib/dtos/locations'
+import { CreateLocationInputSchema, ListLocationsByOrgIdInputSchema } from '@/lib/dtos/locations'
 import { createLocationService, getLocationsByOrgIdService } from '@/lib/services/locations'
 
 export async function getLocationsByOrgId(orgId: string) {
 	// Parse and validate input
-	const input = GetLocationsByOrgIdInputSchema.parse({ orgId })
+	const input = ListLocationsByOrgIdInputSchema.parse({ orgId })
 
 	// Call service
 	return getLocationsByOrgIdService(input)

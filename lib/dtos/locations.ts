@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 // Input DTOs
 
-export const GetLocationsByOrgIdInputSchema = z.object({
+export const ListLocationsByOrgIdInputSchema = z.object({
 	orgId: z.string().uuid(),
 })
 
@@ -14,7 +14,7 @@ export const CreateLocationInputSchema = z.object({
 	code: z.string().optional(),
 })
 
-export type GetLocationsByOrgIdInput = z.infer<typeof GetLocationsByOrgIdInputSchema>
+export type ListLocationsByOrgIdInput = z.infer<typeof ListLocationsByOrgIdInputSchema>
 export type CreateLocationInput = z.infer<typeof CreateLocationInputSchema>
 
 // Output DTOs
@@ -29,10 +29,10 @@ export const LocationOutSchema = z.object({
 	is_public: z.boolean(),
 })
 
-export const GetLocationsByOrgSlugOutputSchema = z.array(LocationOutSchema)
+export const ListLocationsByOrgIdOutputSchema = z.array(LocationOutSchema)
 
 export const CreateLocationOutputSchema = LocationOutSchema
 
 export type LocationOut = z.infer<typeof LocationOutSchema>
-export type GetLocationsByOrgSlugOutput = z.infer<typeof GetLocationsByOrgSlugOutputSchema>
+export type ListLocationsByOrgIdOutput = z.infer<typeof ListLocationsByOrgIdOutputSchema>
 export type CreateLocationOutput = z.infer<typeof CreateLocationOutputSchema>
