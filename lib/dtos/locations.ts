@@ -1,5 +1,9 @@
 import { z } from 'zod'
 
+// Location kinds enum
+export const LOCATION_KINDS = ['STORE', 'WAREHOUSE', 'OFFICE', 'KIOSK'] as const
+export type LocationKind = (typeof LOCATION_KINDS)[number]
+
 // Input DTOs
 
 export const ListLocationsByOrgIdInputSchema = z.object({
@@ -9,13 +13,22 @@ export const ListLocationsByOrgIdInputSchema = z.object({
 export const CreateLocationInputSchema = z.object({
 	orgId: z.string().uuid(),
 	name: z.string().min(1),
-	kind: z.enum(['STORE', 'WAREHOUSE', 'OFFICE', 'KIOSK']),
+	kind: z.enum(LOCATION_KINDS),
+	timezone: z.string().optional(),
+	code: z.string().optional(),
+})
+
+export const UpdateLocationInputSchema = z.object({
+	locationId: z.string().uuid(),
+	name: z.string().min(1),
+	kind: z.enum(LOCATION_KINDS),
 	timezone: z.string().optional(),
 	code: z.string().optional(),
 })
 
 export type ListLocationsByOrgIdInput = z.infer<typeof ListLocationsByOrgIdInputSchema>
 export type CreateLocationInput = z.infer<typeof CreateLocationInputSchema>
+export type UpdateLocationInput = z.infer<typeof UpdateLocationInputSchema>
 
 // Output DTOs
 
@@ -23,7 +36,7 @@ export const LocationOutSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
 	slug: z.string(),
-	kind: z.enum(['STORE', 'WAREHOUSE', 'OFFICE', 'KIOSK']),
+	kind: z.enum(LOCATION_KINDS),
 	code: z.string().nullable(),
 	timezone: z.string().nullable(),
 	is_public: z.boolean(),
@@ -33,6 +46,9 @@ export const ListLocationsByOrgIdOutputSchema = z.array(LocationOutSchema)
 
 export const CreateLocationOutputSchema = LocationOutSchema
 
+export const UpdateLocationOutputSchema = LocationOutSchema
+
 export type LocationOut = z.infer<typeof LocationOutSchema>
 export type ListLocationsByOrgIdOutput = z.infer<typeof ListLocationsByOrgIdOutputSchema>
 export type CreateLocationOutput = z.infer<typeof CreateLocationOutputSchema>
+export type UpdateLocationOutput = z.infer<typeof UpdateLocationOutputSchema>

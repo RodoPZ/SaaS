@@ -1,5 +1,6 @@
 // lib/dtos/roles.ts
 import { z } from 'zod'
+import { LOCATION_KINDS } from './locations'
 
 // Input schemas
 export const GetRolesInputSchema = z.object({
@@ -12,7 +13,7 @@ export const GetRolesInputSchema = z.object({
 export const LocationOutSchema = z.object({
 	party_id: z.string().uuid(),
 	name: z.string(),
-	kind: z.enum(['STORE', 'WAREHOUSE', 'OFFICE', 'KIOSK']),
+	kind: z.enum(LOCATION_KINDS),
 	code: z.string().nullable(),
 	organization_party_id: z.string().uuid().optional(),
 	timezone: z.string().nullable().optional(),

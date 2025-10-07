@@ -1,6 +1,6 @@
 'use client'
 import { LocationOut } from '@/lib/dtos/locations'
-import { MapPin } from 'lucide-react'
+import { Edit } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Button } from '../ui/button'
 import { TableCell, TableRow } from '../ui/table'
@@ -29,14 +29,14 @@ export function LocationsTableRow({ location }: { location: LocationOut }) {
 							className="size-8 hover:bg-gray-200 cursor-pointer"
 							onClick={(e) => {
 								e.stopPropagation()
-								router.push(`./users/${location.slug}/permissions`)
+								router.push(`./locations/${location.slug}/edit`)
 							}}
 						>
-							<MapPin className="size-4" />
+							<Edit className="size-4" />
 						</Button>
 					</TooltipTrigger>
 					<TooltipContent>
-						<p>View Location</p>
+						<p>Edit Location</p>
 					</TooltipContent>
 				</Tooltip>
 			</TableCell>

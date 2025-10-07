@@ -1,27 +1,37 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/navigation'
+import { notFound, useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
+import { createLocation, updateLocation } from '@/app/orgs/[orgSlug]/locations/actions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { createLocation } from '../actions'
+import { LOCATION_KINDS, LocationOut } from '@/lib/dtos/locations'
 
 const formSchema = z.object({
 	name: z.string().min(1, {
 		message: 'Location name is required.',
 	}),
-	kind: z.enum(['STORE', 'WAREHOUSE', 'OFFICE', 'KIOSK']),
+	kind: z.enum(LOCATION_KINDS),
 	code: z.string().optional(),
 })
 
-export function AddLocationForm({ orgId, orgSlug }: { orgId: string; orgSlug: string }) {
+type LocationFormData = z.infer<typeof formSchema>
+
+interface LocationFormProps {
+	orgId: string
+	orgSlug: string
+	location?: LocationOut // If provided, it's edit mode; if not, it's create mode
+}
+
+export function LocationForm({ orgId, orgSlug, location }: LocationFormProps) {
 	const router = useRouter()
+	const isNewRecord = !location
 
 	// Get user's timezone
 	const getUserTimezone = () => {
@@ -32,30 +42,47 @@ export function AddLocationForm({ orgId, orgSlug }: { orgId: string; orgSlug: st
 		}
 	}
 
-	const form = useForm<z.infer<typeof formSchema>>({
+	const form = useForm<LocationFormData>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
-			name: '',
-			kind: undefined,
-			code: '',
+			name: location?.name || '',
+			kind: location?.kind || undefined,
+			code: location?.code || '',
 		},
 	})
 
-	async function onSubmit(values: z.infer<typeof formSchema>) {
+	async function handleSubmit(values: LocationFormData) {
 		try {
-			await createLocation({
-				orgId,
+			const locationData = {
 				name: values.name,
 				kind: values.kind,
 				timezone: getUserTimezone(),
 				...(values.code && { code: values.code }),
-			})
+			}
 
-			// Redirect back to locations list
-			router.push(`/orgs/${orgSlug}/locations`)
+			let result
+			if (isNewRecord) {
+				// Create mode
+				result = await createLocation({
+					orgId,
+					...locationData,
+				})
+			} else {
+				// Edit mode
+				result = await updateLocation({
+					locationId: location!.id,
+					...locationData,
+				})
+			}
+
+			// Check that we got a result back
+			if (!result) return notFound()
+
+			// Redirect to the location's page using its slug
+			router.push(`/orgs/${orgSlug}/locations/${result.slug}`)
 		} catch (error) {
-			console.error('Error creating location:', error)
-			alert('Failed to create location. Please try again.')
+			console.error(`Error ${isNewRecord ? 'creating' : 'updating'} location:`, error)
+			alert(`Failed to ${isNewRecord ? 'create' : 'update'} location. Please try again.`)
 		}
 	}
 
@@ -69,12 +96,16 @@ export function AddLocationForm({ orgId, orgSlug }: { orgId: string; orgSlug: st
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Add New Location</CardTitle>
-					<CardDescription>Create a new location for your organization. Fill in the details below.</CardDescription>
+					<CardTitle>{isNewRecord ? 'Add New Location' : 'Edit Location'}</CardTitle>
+					<CardDescription>
+						{isNewRecord
+							? 'Create a new location for your organization. Fill in the details below.'
+							: 'Update the location details below.'}
+					</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<Form {...form}>
-						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+						<form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
 							<FormField
 								control={form.control}
 								name="name"
@@ -95,17 +126,18 @@ export function AddLocationForm({ orgId, orgSlug }: { orgId: string; orgSlug: st
 								render={({ field }) => (
 									<FormItem>
 										<FormLabel>Location Type</FormLabel>
-										<Select onValueChange={field.onChange} defaultValue={field.value}>
+										<Select onValueChange={field.onChange} value={field.value}>
 											<FormControl>
 												<SelectTrigger>
 													<SelectValue placeholder="Select a location type" />
 												</SelectTrigger>
 											</FormControl>
 											<SelectContent>
-												<SelectItem value="STORE">Store</SelectItem>
-												<SelectItem value="WAREHOUSE">Warehouse</SelectItem>
-												<SelectItem value="OFFICE">Office</SelectItem>
-												<SelectItem value="KIOSK">Kiosk</SelectItem>
+												{LOCATION_KINDS.map((kind) => (
+													<SelectItem key={kind} value={kind}>
+														{kind.charAt(0) + kind.slice(1).toLowerCase()}
+													</SelectItem>
+												))}
 											</SelectContent>
 										</Select>
 										<FormMessage />
@@ -132,7 +164,9 @@ export function AddLocationForm({ orgId, orgSlug }: { orgId: string; orgSlug: st
 									Cancel
 								</Button>
 								<Button type="submit" disabled={form.formState.isSubmitting}>
-									{form.formState.isSubmitting ? 'Creating...' : 'Create Location'}
+									{form.formState.isSubmitting
+										? `${isNewRecord ? 'Creating...' : 'Updating...'}`
+										: `${isNewRecord ? 'Create' : 'Update'} Location`}
 								</Button>
 							</div>
 						</form>

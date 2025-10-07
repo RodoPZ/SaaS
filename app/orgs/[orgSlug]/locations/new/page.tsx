@@ -1,4 +1,4 @@
-import { AddLocationForm } from '@/app/orgs/[orgSlug]/locations/new/add-location-form'
+import { LocationForm } from '@/components/locations/location-form'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 
 export default async function AddLocationPage({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -7,5 +7,5 @@ export default async function AddLocationPage({ params }: { params: Promise<{ or
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
 
-	return <AddLocationForm orgId={orgId} orgSlug={orgSlug} />
+	return <LocationForm orgId={orgId} orgSlug={orgSlug} />
 }

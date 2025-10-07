@@ -1,4 +1,5 @@
 // lib/dal/locationsRepo.ts
+import { LOCATION_KINDS } from '@/lib/dtos/locations'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
 
@@ -29,7 +30,7 @@ export async function listLocationsByOrgId(orgId: string): Promise<(LocationRow 
 
 type CreateLocationData = {
 	name: string
-	kind: 'STORE' | 'WAREHOUSE' | 'OFFICE' | 'KIOSK'
+	kind: (typeof LOCATION_KINDS)[number]
 	timezone?: string
 	code?: string
 }
@@ -52,4 +53,67 @@ export async function createLocation(data: CreateLocationData, orgId: string) {
 
 	// The RPC returns an array, get the first result
 	return result[0]
+}
+
+export async function showLocation(locationId: string): Promise<(LocationRow & { party?: { slug: string } }) | null> {
+	const supabase = await createClient()
+
+	// Get location with party slug
+	const { data: location, error: locationError } = await supabase
+		.from('locations')
+		.select(
+			`
+			*,
+			party!party_id (
+				slug
+			)
+		`
+		)
+		.eq('party_id', locationId)
+		.single()
+
+	if (locationError) throw locationError
+	if (!location) return null
+
+	return location
+}
+
+type UpdateLocationData = {
+	name: string
+	kind: (typeof LOCATION_KINDS)[number]
+	timezone?: string
+	code?: string
+}
+
+export async function updateLocation(
+	locationId: string,
+	data: UpdateLocationData
+): Promise<(LocationRow & { party?: { slug: string } }) | null> {
+	const supabase = await createClient()
+
+	// Update the location
+	const { data: updatedLocation, error: updateError } = await supabase
+		.from('locations')
+		.update({
+			name: data.name,
+			kind: data.kind,
+			timezone: data.timezone,
+			code: data.code,
+			updated_at: new Date().toISOString(),
+		})
+		.eq('party_id', locationId)
+		.select(
+			`
+			*,
+			party!party_id (
+				slug
+			)
+		`
+		)
+		.single()
+
+	if (updateError) throw updateError
+	if (!updatedLocation) return null
+
+	return updatedLocation
 }
