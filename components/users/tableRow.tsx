@@ -21,17 +21,17 @@ export function UsersTableRow({ user }: { user: UserOut }) {
 			<TableCell className="flex gap-2">
 				<Tooltip>
 					<TooltipTrigger asChild>
-						<Button
-							variant="secondary"
-							size="icon"
-							className="size-8 hover:bg-gray-200 cursor-pointer"
+						<div
+							className="inline-block"
 							onClick={(e) => {
 								e.stopPropagation()
 								router.push(`./users/${user.slug}/permissions`)
 							}}
 						>
-							<Shield className="size-4" />
-						</Button>
+							<Button variant="secondary" size="icon" className="size-8 hover:bg-gray-200 cursor-pointer">
+								<Shield className="size-4" />
+							</Button>
+						</div>
 					</TooltipTrigger>
 					<TooltipContent>
 						<p>Permissions</p>

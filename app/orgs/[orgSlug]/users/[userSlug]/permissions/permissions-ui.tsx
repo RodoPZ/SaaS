@@ -15,6 +15,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Can } from '@/lib/casl/Can'
 import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/dtos/locations'
 import { ListPermissionsOutput } from '@/lib/dtos/permissions'
 import { GetRolesOutput, RoleOut } from '@/lib/dtos/roles'
@@ -155,28 +157,59 @@ function LocationsList({
 											{userRoleForLocation ? userRoleForLocation.name || userRoleForLocation.slug : 'No role assigned'}
 										</TableCell>
 										<TableCell className="text-center">
-											<div className="flex items-center justify-center gap-1">
-												<Button
-													variant="ghost"
-													size="sm"
-													onClick={() => editLocation(loc.slug)}
-													className="h-8 w-8 p-0"
-												>
-													<Edit className="h-4 w-4" />
-													<span className="sr-only">Edit permissions for {loc.name}</span>
-												</Button>
-												{userRoleForLocation && (
-													<Button
-														variant="ghost"
-														size="sm"
-														onClick={() => clearPermissions(loc.id, loc.name)}
-														className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-													>
-														<Trash2 className="h-4 w-4" />
-														<span className="sr-only">Clear all permissions for {loc.name}</span>
-													</Button>
-												)}
-											</div>
+											<Can I="write" this={{ __type: 'location', locationId: loc.id }} passThrough>
+												{(allowed) => {
+													console.log('allowed for location', loc.name, allowed)
+													return (
+														<div className="flex items-center justify-center gap-1">
+															<Tooltip>
+																<TooltipTrigger asChild>
+																	<span className="inline-block">
+																		<Button
+																			variant="ghost"
+																			size="sm"
+																			onClick={() => (allowed ? editLocation(loc.slug) : undefined)}
+																			className="h-8 w-8 p-0"
+																			disabled={!allowed}
+																		>
+																			<Edit className="h-4 w-4" />
+																			<span className="sr-only">Edit permissions for {loc.name}</span>
+																		</Button>
+																	</span>
+																</TooltipTrigger>
+																<TooltipContent>
+																	{allowed
+																		? 'Edit permissions for this location'
+																		: "You don't have permission to edit this location"}
+																</TooltipContent>
+															</Tooltip>
+															{userRoleForLocation && (
+																<Tooltip>
+																	<TooltipTrigger asChild>
+																		<span className="inline-block">
+																			<Button
+																				variant="ghost"
+																				size="sm"
+																				onClick={() => (allowed ? clearPermissions(loc.id, loc.name) : undefined)}
+																				className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+																				disabled={!allowed}
+																			>
+																				<Trash2 className="h-4 w-4" />
+																				<span className="sr-only">Clear all permissions for {loc.name}</span>
+																			</Button>
+																		</span>
+																	</TooltipTrigger>
+																	<TooltipContent>
+																		{allowed
+																			? 'Clear all permissions for this location'
+																			: "You don't have permission to clear permissions for this location"}
+																	</TooltipContent>
+																</Tooltip>
+															)}
+														</div>
+													)
+												}}
+											</Can>
 										</TableCell>
 									</TableRow>
 								)
