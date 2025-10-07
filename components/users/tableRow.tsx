@@ -1,6 +1,6 @@
 'use client'
 import { UserOut } from '@/lib/dtos/users'
-import { Shield } from 'lucide-react'
+import { Edit, Shield } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Button } from '../ui/button'
 import { TableCell, TableRow } from '../ui/table'
@@ -20,22 +20,44 @@ export function UsersTableRow({ user }: { user: UserOut }) {
 			<TableCell>{user.email}</TableCell>
 			<TableCell className="flex gap-2">
 				<Tooltip>
-					<TooltipTrigger asChild>
-						<div
-							className="inline-block"
-							onClick={(e) => {
-								e.stopPropagation()
-								router.push(`./users/${user.slug}/permissions`)
-							}}
-						>
-							<Button variant="secondary" size="icon" className="size-8 hover:bg-gray-200 cursor-pointer">
-								<Shield className="size-4" />
-							</Button>
-						</div>
-					</TooltipTrigger>
-					<TooltipContent>
-						<p>Permissions</p>
-					</TooltipContent>
+					<div>
+						<TooltipTrigger asChild>
+							<div
+								className="inline-block"
+								onClick={(e) => {
+									e.stopPropagation()
+									router.push(`./users/${user.slug}/permissions`)
+								}}
+							>
+								<Button variant="secondary" size="icon" className="size-8 hover:bg-gray-200 cursor-pointer">
+									<Shield className="size-4" />
+								</Button>
+							</div>
+						</TooltipTrigger>
+						<TooltipContent>
+							<p>Permissions</p>
+						</TooltipContent>
+					</div>
+				</Tooltip>
+				<Tooltip>
+					<div>
+						<TooltipTrigger asChild>
+							<div
+								className="inline-block"
+								onClick={(e) => {
+									e.stopPropagation()
+									router.push(`./users/${user.slug}/edit`)
+								}}
+							>
+								<Button variant="secondary" size="icon" className="size-8 hover:bg-gray-200 cursor-pointer">
+									<Edit className="size-4" />
+								</Button>
+							</div>
+						</TooltipTrigger>
+						<TooltipContent>
+							<p>Edit</p>
+						</TooltipContent>
+					</div>
 				</Tooltip>
 			</TableCell>
 		</TableRow>
