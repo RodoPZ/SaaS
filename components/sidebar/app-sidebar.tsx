@@ -1,6 +1,6 @@
 'use client'
 
-import { ArchiveX, Building, Command, Send, Trash2, Users } from 'lucide-react'
+import { Building, Command, Users } from 'lucide-react'
 import * as React from 'react'
 
 import { NavOrg } from '@/components/sidebar/nav-org'
@@ -21,45 +21,32 @@ import { NavProjects } from './nav-projects'
 
 // This is sample data
 const data = {
-	navMain: [
-		{
-			title: 'Users',
-			url: 'users',
-			icon: Users,
-			isActive: true,
-		},
-		{
-			title: 'Locations',
-			url: 'locations',
-			icon: Building,
-			isActive: false,
-		},
-		{
-			title: 'Sent',
-			url: '#',
-			icon: Send,
-			isActive: false,
-		},
-		{
-			title: 'Junk',
-			url: '#',
-			icon: ArchiveX,
-			isActive: false,
-		},
-		{
-			title: 'Trash',
-			url: '#',
-			icon: Trash2,
-			isActive: false,
-		},
-	],
-	projects: [
-		{
-			name: 'Listado de usuarios',
-			url: 'users',
-			icon: Users,
-		},
-	],
+	users: {
+		title: 'Users',
+		url: 'users',
+		icon: Users,
+		isActive: true,
+		items: [
+			{
+				title: 'Listado de usuarios',
+				url: 'users',
+				icon: Users,
+			},
+		],
+	},
+	locations: {
+		title: 'Locations',
+		url: 'locations',
+		icon: Building,
+		isActive: false,
+		items: [
+			{
+				title: 'Listado de ubicaciones',
+				url: 'locations',
+				icon: Building,
+			},
+		],
+	},
 }
 
 export function AppSidebar({
@@ -68,23 +55,12 @@ export function AppSidebar({
 }: React.ComponentProps<typeof Sidebar> & { organization: OrganizationOut }) {
 	// Note: I'm using state to show active item.
 	// IRL you should use the url/router.
-	const [activeItem, setActiveItem] = React.useState(data.navMain[0])
+	const [activeItem, setActiveItem] = React.useState(data.users)
 	const { setOpen } = useSidebar()
 	const router = useRouter()
 	const params = useParams()
 	const orgSlug = params.orgSlug as string
-
-	const navData = {
-		...data,
-		navMain: data.navMain.map((item) => ({
-			...item,
-			url: `/orgs/${orgSlug}/${item.url}`,
-		})),
-		projects: data.projects.map((item) => ({
-			...item,
-			url: `/orgs/${orgSlug}/${item.url}`,
-		})),
-	}
+	console.log(activeItem)
 
 	return (
 		<Sidebar collapsible="icon" className="overflow-hidden *:data-[sidebar=sidebar]:flex-row" {...props}>
@@ -110,7 +86,7 @@ export function AppSidebar({
 					<SidebarGroup>
 						<SidebarGroupContent className="px-1.5 md:px-0">
 							<SidebarMenu>
-								{navData.navMain.map((item) => (
+								{Object.values(data).map((item) => (
 									<SidebarMenuItem key={item.title}>
 										<SidebarMenuButton
 											tooltip={{
@@ -119,7 +95,7 @@ export function AppSidebar({
 											}}
 											onClick={() => {
 												setActiveItem(item)
-												router.push(item.url)
+												router.push(`/orgs/${orgSlug}/${item.url}`)
 												setOpen(true)
 											}}
 											isActive={activeItem?.title === item.title}
@@ -145,7 +121,13 @@ export function AppSidebar({
 					</SidebarMenu>
 				</SidebarHeader>
 				<SidebarContent>
-					<NavProjects projects={navData.projects} />
+					<NavProjects
+						subMenuItems={Object.values(activeItem.items).map((item) => ({
+							...item,
+							url: `/orgs/${orgSlug}/${item.url}`,
+						}))}
+						title={activeItem.title}
+					/>
 				</SidebarContent>
 			</Sidebar>
 		</Sidebar>

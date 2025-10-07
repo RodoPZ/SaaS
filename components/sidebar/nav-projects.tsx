@@ -1,6 +1,7 @@
 'use client'
 
 import { type LucideIcon } from 'lucide-react'
+import Link from 'next/link'
 
 import {
 	SidebarGroup,
@@ -11,25 +12,27 @@ import {
 } from '@/components/ui/sidebar'
 
 export function NavProjects({
-	projects,
+	subMenuItems,
+	title,
 }: {
-	projects: {
-		name: string
+	subMenuItems: {
+		title: string
 		url: string
 		icon: LucideIcon
 	}[]
+	title: string
 }) {
 	return (
 		<SidebarGroup className="group-data-[collapsible=icon]:hidden">
-			<SidebarGroupLabel>Usuarios</SidebarGroupLabel>
+			<SidebarGroupLabel>{title}</SidebarGroupLabel>
 			<SidebarMenu>
-				{projects.map((item) => (
-					<SidebarMenuItem key={item.name}>
+				{subMenuItems.map((item) => (
+					<SidebarMenuItem key={item.title}>
 						<SidebarMenuButton asChild>
-							<a href={item.url}>
+							<Link href={item.url}>
 								<item.icon />
-								<span>{item.name}</span>
-							</a>
+								<span>{item.title}</span>
+							</Link>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
 				))}

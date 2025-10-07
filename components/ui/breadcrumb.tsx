@@ -1,6 +1,7 @@
-import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { ChevronRight, MoreHorizontal } from 'lucide-react'
+import Link from 'next/link'
+import * as React from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -32,10 +33,23 @@ function BreadcrumbLink({
 }: React.ComponentProps<'a'> & {
 	asChild?: boolean
 }) {
-	const Comp = asChild ? Slot : 'a'
+	if (asChild) {
+		return (
+			<Slot
+				data-slot="breadcrumb-link"
+				className={cn('hover:text-foreground transition-colors', className)}
+				{...props}
+			/>
+		)
+	}
 
 	return (
-		<Comp data-slot="breadcrumb-link" className={cn('hover:text-foreground transition-colors', className)} {...props} />
+		<Link
+			href={props.href as string}
+			data-slot="breadcrumb-link"
+			className={cn('hover:text-foreground transition-colors', className)}
+			{...props}
+		/>
 	)
 }
 
@@ -83,10 +97,10 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<'span'
 
 export {
 	Breadcrumb,
-	BreadcrumbList,
+	BreadcrumbEllipsis,
 	BreadcrumbItem,
 	BreadcrumbLink,
+	BreadcrumbList,
 	BreadcrumbPage,
 	BreadcrumbSeparator,
-	BreadcrumbEllipsis,
 }
