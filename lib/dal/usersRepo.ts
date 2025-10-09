@@ -18,6 +18,14 @@ export type MembershipWithUser = Pick<MembershipRow, 'id'> & {
 	user: UserWithPartyPerson
 }
 
+export type UpdateUserData = {
+	firstName: string
+	middleName?: string
+	lastName: string
+	gender?: string
+	birthdate?: string
+}
+
 export async function listUsersByOrganization(organizationId: string): Promise<MembershipWithUser[] | null> {
 	const supabase = await createClient()
 
@@ -85,14 +93,7 @@ export async function showUserById(userId: string): Promise<UserWithPartyPerson 
 }
 
 // Function to update user information
-export async function updateUser(
-	userId: string,
-	firstName: string,
-	middleName: string,
-	lastName: string,
-	gender?: string,
-	birthdate?: string
-): Promise<PersonRow | null> {
+export async function updateUser(userId: string, data: UpdateUserData): Promise<PersonRow | null> {
 	const supabase = await createClient()
 
 	// Get the user to find their party_id
@@ -103,11 +104,11 @@ export async function updateUser(
 
 	// Prepare the update data
 	const updateData: PersonUpdate = {
-		first_name: firstName,
-		last_name: lastName,
-		...(middleName !== undefined && middleName !== null ? { middle_name: middleName } : {}),
-		...(gender !== undefined && gender !== null ? { gender } : {}),
-		...(birthdate !== undefined && birthdate !== null ? { birthdate } : {}),
+		first_name: data.firstName,
+		last_name: data.lastName,
+		...(data.middleName !== undefined && data.middleName !== null ? { middle_name: data.middleName } : {}),
+		...(data.gender !== undefined && data.gender !== null ? { gender: data.gender } : {}),
+		...(data.birthdate !== undefined && data.birthdate !== null ? { birthdate: data.birthdate } : {}),
 	}
 
 	// Update the person's information

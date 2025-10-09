@@ -76,7 +76,7 @@ export async function showOrganizationById(orgId: string): Promise<OrganizationW
 	return data as unknown as OrganizationWithParty
 }
 
-export async function createOrganization(data: organizationCreateData, userId: string) {
+export async function createOrganization(userId: string, data: organizationCreateData) {
 	const supabase = await createClient()
 
 	// Generate slug

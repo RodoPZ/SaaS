@@ -1,17 +1,15 @@
 // lib/services/organizations.ts
-import { createOrganization, showOrganizationById, listOrganizationsForUser } from '@/lib/dal/organizationsRepo'
+import { createOrganization, listOrganizationsForUser, showOrganizationById } from '@/lib/dal/organizationsRepo'
 import {
 	CreateOrganizationInput,
 	CreateOrganizationOutputSchema,
-	GetOrganizationByIdInput,
-	ListUserOrganizationsInput,
 	ListUserOrganizationsOutputSchema,
 	OrganizationOutSchema,
 } from '@/lib/dtos/organizations'
 
-export async function listOrganizationsService(input: ListUserOrganizationsInput) {
+export async function listOrganizationsService(userId: string) {
 	// (If you have CASL checks, do them here; RLS should also protect the table.)
-	const rows = await listOrganizationsForUser(input.userId)
+	const rows = await listOrganizationsForUser(userId)
 
 	const mapped = rows.map((m) => {
 		const org = m.organization!
@@ -27,9 +25,27 @@ export async function listOrganizationsService(input: ListUserOrganizationsInput
 	return ListUserOrganizationsOutputSchema.parse(mapped)
 }
 
-export async function createOrganizationService(input: CreateOrganizationInput, userId: string) {
+export async function showOrganizationService(orgId: string) {
+	// (If you have CASL checks, do them here; RLS should also protect the table.)
+	const rawData = await showOrganizationById(orgId)
+
+	if (!rawData) return null
+
+	// Map raw data to output format that extends OrganizationOutSchema
+	const mapped = {
+		id: rawData.party_id,
+		name: rawData.trade_name ?? rawData.legal_name ?? 'Unnamed Organization',
+		role: null,
+		slug: rawData.party?.slug ?? null,
+	}
+
+	// Validate output against DTO to guarantee shape
+	return OrganizationOutSchema.parse(mapped)
+}
+
+export async function createOrganizationService(input: CreateOrganizationInput) {
 	// (If you have CASL checks, do them here)
-	const orgData = await createOrganization(input, userId)
+	const orgData = await createOrganization(input.userId, input)
 
 	// Map to output format
 	const mapped = {
@@ -44,24 +60,4 @@ export async function createOrganizationService(input: CreateOrganizationInput, 
 
 	// Validate output against DTO to guarantee shape
 	return CreateOrganizationOutputSchema.parse(mapped)
-}
-
-export async function showOrganizationService(input: GetOrganizationByIdInput) {
-	// (If you have CASL checks, do them here; RLS should also protect the table.)
-	const rawData = await showOrganizationById(input.orgId)
-
-	if (!rawData) {
-		throw new Error('Organization not found')
-	}
-
-	// Map raw data to output format that extends OrganizationOutSchema
-	const mapped = {
-		id: rawData.party_id,
-		name: rawData.trade_name ?? rawData.legal_name ?? 'Unnamed Organization',
-		role: null,
-		slug: rawData.party?.slug ?? null,
-	}
-
-	// Validate output against DTO to guarantee shape
-	return OrganizationOutSchema.parse(mapped)
 }

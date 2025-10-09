@@ -2,14 +2,6 @@ import { z } from 'zod'
 
 // Input DTOs
 
-export const ListUsersInputSchema = z.object({
-	organizationId: z.string().uuid(),
-})
-
-export const GetUserByIdInputSchema = z.object({
-	userId: z.string().uuid(),
-})
-
 export const UpdateUserInputSchema = z.object({
 	userId: z.string().uuid(),
 	firstName: z.string().min(1, 'First name is required'),
@@ -19,8 +11,6 @@ export const UpdateUserInputSchema = z.object({
 	birthdate: z.string().optional(),
 })
 
-export type ListUsersInput = z.infer<typeof ListUsersInputSchema>
-export type GetUserByIdInput = z.infer<typeof GetUserByIdInputSchema>
 export type UpdateUserInput = z.infer<typeof UpdateUserInputSchema>
 
 // Output DTOs

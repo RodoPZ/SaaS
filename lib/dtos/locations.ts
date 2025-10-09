@@ -6,10 +6,6 @@ export type LocationKind = (typeof LOCATION_KINDS)[number]
 
 // Input DTOs
 
-export const ListLocationsByOrgIdInputSchema = z.object({
-	orgId: z.string().uuid(),
-})
-
 export const CreateLocationInputSchema = z.object({
 	orgId: z.string().uuid(),
 	name: z.string().min(1),
@@ -26,7 +22,6 @@ export const UpdateLocationInputSchema = z.object({
 	code: z.string().optional(),
 })
 
-export type ListLocationsByOrgIdInput = z.infer<typeof ListLocationsByOrgIdInputSchema>
 export type CreateLocationInput = z.infer<typeof CreateLocationInputSchema>
 export type UpdateLocationInput = z.infer<typeof UpdateLocationInputSchema>
 

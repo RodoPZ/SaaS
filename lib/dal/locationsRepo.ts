@@ -28,33 +28,6 @@ export async function listLocationsByOrgId(orgId: string): Promise<(LocationRow 
 	return locations || []
 }
 
-type CreateLocationData = {
-	name: string
-	kind: (typeof LOCATION_KINDS)[number]
-	timezone?: string
-	code?: string
-}
-
-export async function createLocation(data: CreateLocationData, orgId: string) {
-	const supabase = await createClient()
-
-	// Call the RPC function to create location atomically
-	const { data: result, error: rpcError } = await supabase.rpc('create_location', {
-		p_org_party_id: orgId,
-		p_name: data.name,
-		p_kind: data.kind,
-		p_code: data.code || null,
-		p_timezone: data.timezone || null,
-		p_is_public: true, // Default to public
-		p_slug: null, // Let the function generate the slug
-	})
-
-	if (rpcError) throw rpcError
-
-	// The RPC returns an array, get the first result
-	return result[0]
-}
-
 export async function showLocation(locationId: string): Promise<(LocationRow & { party?: { slug: string } }) | null> {
 	const supabase = await createClient()
 
@@ -76,6 +49,33 @@ export async function showLocation(locationId: string): Promise<(LocationRow & {
 	if (!location) return null
 
 	return location
+}
+
+type CreateLocationData = {
+	name: string
+	kind: (typeof LOCATION_KINDS)[number]
+	timezone?: string
+	code?: string
+}
+
+export async function createLocation(orgId: string, data: CreateLocationData) {
+	const supabase = await createClient()
+
+	// Call the RPC function to create location atomically
+	const { data: result, error: rpcError } = await supabase.rpc('create_location', {
+		p_org_party_id: orgId,
+		p_name: data.name,
+		p_kind: data.kind,
+		p_code: data.code || null,
+		p_timezone: data.timezone || null,
+		p_is_public: true, // Default to public
+		p_slug: null, // Let the function generate the slug
+	})
+
+	if (rpcError) throw rpcError
+
+	// The RPC returns an array, get the first result
+	return result[0]
 }
 
 type UpdateLocationData = {

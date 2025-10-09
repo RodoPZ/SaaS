@@ -1,12 +1,6 @@
 // lib/dtos/organizations.ts
 import { z } from 'zod'
 
-export const ListUserOrganizationsInputSchema = z.object({
-	userId: z.string().uuid(),
-})
-
-export type ListUserOrganizationsInput = z.infer<typeof ListUserOrganizationsInputSchema>
-
 export const OrganizationOutSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
@@ -18,15 +12,9 @@ export const ListUserOrganizationsOutputSchema = z.array(OrganizationOutSchema)
 export type OrganizationOut = z.infer<typeof OrganizationOutSchema>
 export type ListUserOrganizationsOutput = z.infer<typeof ListUserOrganizationsOutputSchema>
 
-// Get Organization by Id DTOs
-export const GetOrganizationByIdInputSchema = z.object({
-	orgId: z.string().uuid(),
-})
-
-export type GetOrganizationByIdInput = z.infer<typeof GetOrganizationByIdInputSchema>
-
 // Create Organization DTOs
 export const CreateOrganizationInputSchema = z.object({
+	userId: z.string().uuid(),
 	legal_name: z.string().min(2, {
 		message: 'Legal name must be at least 2 characters.',
 	}),

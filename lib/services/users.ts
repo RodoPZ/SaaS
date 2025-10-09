@@ -1,17 +1,10 @@
 // lib/services/users.ts
-import { showUserById, listUsersByOrganization, updateUser } from '@/lib/dal/usersRepo'
-import {
-	GetUserByIdInput,
-	ListUsersInput,
-	ListUsersOutputSchema,
-	UpdateUserInput,
-	UpdateUserInputSchema,
-	UserOutSchema,
-} from '@/lib/dtos/users'
+import { listUsersByOrganization, showUserById, updateUser } from '@/lib/dal/usersRepo'
+import { ListUsersOutputSchema, UpdateUserInput, UpdateUserInputSchema, UserOutSchema } from '@/lib/dtos/users'
 
-export async function listUsersService(input: ListUsersInput) {
+export async function listUsersService(organizationId: string) {
 	// Get raw data from repository
-	const rawRows = await listUsersByOrganization(input.organizationId)
+	const rawRows = await listUsersByOrganization(organizationId)
 	if (!rawRows) return []
 
 	// Transform raw database structure to business objects
@@ -43,12 +36,12 @@ export async function listUsersService(input: ListUsersInput) {
 }
 
 // New service function to get a specific user by ID
-export async function showUserService(input: GetUserByIdInput) {
+export async function showUserService(userId: string) {
 	// Get raw data from repository
-	const user = await showUserById(input.userId)
+	const user = await showUserById(userId)
 
 	// If no user found, return null
-	if (!user || !user.party || !user.party.persons) return null
+	if (!user) return null
 
 	// Create display name from first and last name
 	const person = user.party.persons
@@ -76,14 +69,13 @@ export async function updateUserService(input: UpdateUserInput) {
 	const validatedInput = UpdateUserInputSchema.parse(input)
 
 	// Update user in repository
-	const result = await updateUser(
-		validatedInput.userId,
-		validatedInput.firstName,
-		validatedInput.middleName || '',
-		validatedInput.lastName,
-		validatedInput.gender,
-		validatedInput.birthdate
-	)
+	const result = await updateUser(validatedInput.userId, {
+		firstName: validatedInput.firstName,
+		middleName: validatedInput.middleName || '',
+		lastName: validatedInput.lastName,
+		gender: validatedInput.gender,
+		birthdate: validatedInput.birthdate,
+	})
 
 	return result
 }
