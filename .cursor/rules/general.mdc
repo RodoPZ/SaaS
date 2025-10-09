@@ -216,3 +216,9 @@ For forms always take inspiration from https://ui.shadcn.com/docs/components/for
 Backend auth check: Do not check if user is logged, the middleware already does that
 
 DO NOT USE COMMAND "cd"
+
+ALWAYS order services and dals as list, show, create, update, delete
+
+in DAL, for update and create, always use order id, then data 
+
+for list, show dal services, if the prop is only an id, do not use a dto
