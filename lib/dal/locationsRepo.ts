@@ -43,10 +43,9 @@ export async function showLocation(locationId: string): Promise<(LocationRow & {
 		`
 		)
 		.eq('party_id', locationId)
-		.single()
+		.maybeSingle()
 
 	if (locationError) throw locationError
-	if (!location) return null
 
 	return location
 }
@@ -110,10 +109,9 @@ export async function updateLocation(
 			)
 		`
 		)
-		.single()
+		.maybeSingle()
 
 	if (updateError) throw updateError
-	if (!updatedLocation) return null
 
 	return updatedLocation
 }

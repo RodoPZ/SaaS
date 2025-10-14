@@ -69,11 +69,10 @@ export async function showOrganizationById(orgId: string): Promise<OrganizationW
 		`
 		)
 		.eq('party_id', orgId)
-		.single()
+		.maybeSingle()
 
 	if (error) throw error
-	if (!data) return null
-	return data as unknown as OrganizationWithParty
+	return data as unknown as OrganizationWithParty | null
 }
 
 export async function createOrganization(userId: string, data: organizationCreateData) {

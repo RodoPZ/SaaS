@@ -3,7 +3,11 @@ import { createClient } from '@/lib/supabase/server'
 import { PERMISSION_MAP } from './permissionMap'
 import type { Rule } from './types'
 
-export async function getRulesForUser(orgId: string): Promise<Rule[]> {
+export async function getRulesForUser({ orgId, locationId }: { orgId?: string; locationId?: string }): Promise<Rule[]> {
+	if (!orgId && !locationId) {
+		return []
+	}
+
 	const supabase = await createClient()
 
 	const { data: auth, error: authErr } = await supabase.auth.getUser()
@@ -28,24 +32,33 @@ export async function getRulesForUser(orgId: string): Promise<Rule[]> {
 	}
 
 	// 2. Get org-level membership and role
-	const { data: membership, error: membershipError } = await supabase
-		.from('user_organization_memberships')
-		.select('id, role_id')
-		.eq('user_id', userId)
-		.eq('organization_party_id', orgId)
-		.maybeSingle()
-	if (membershipError) throw membershipError
+	let orgRoleId = null
+	let membershipId = null
+	if (orgId) {
+		const { data: membership, error: membershipError } = await supabase
+			.from('user_organization_memberships')
+			.select('id, role_id')
+			.eq('user_id', userId)
+			.eq('organization_party_id', orgId)
+			.maybeSingle()
+		if (membershipError) throw membershipError
 
-	if (!membership) return []
+		if (!membership) return []
 
-	const orgRoleId = membership.role_id
-	const membershipId = membership.id
+		orgRoleId = membership.role_id
+		membershipId = membership.id
+	}
 
-	// 3. Get all location assignments for this org membership
-	const { data: locAssignments, error: locError } = await supabase
-		.from('user_location_assignments')
-		.select('role_id, location_id')
-		.eq('membership_id', membershipId)
+	// 3. Get location assignments for this org membership (filtered by locationId if provided)
+	let query = supabase.from('user_location_assignments').select('role_id, location_id')
+	if (membershipId) {
+		query = query.eq('membership_id', membershipId)
+	}
+	if (locationId) {
+		query = query.eq('location_id', locationId)
+	}
+
+	const { data: locAssignments, error: locError } = await query
 	if (locError) throw locError
 
 	// 4. Collect all role IDs (org + all location roles)

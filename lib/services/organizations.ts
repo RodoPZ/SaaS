@@ -8,7 +8,6 @@ import {
 } from '@/lib/dtos/organizations'
 
 export async function listOrganizationsService(userId: string) {
-	// (If you have CASL checks, do them here; RLS should also protect the table.)
 	const rows = await listOrganizationsForUser(userId)
 
 	const mapped = rows.map((m) => {

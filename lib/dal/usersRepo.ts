@@ -83,11 +83,10 @@ export async function showUserById(userId: string): Promise<UserWithPartyPerson 
 		`
 		)
 		.eq('id', userId)
-		.single()
+		.maybeSingle()
 		.overrideTypes<UserWithPartyPerson>()
 
 	if (userError) throw userError
-	if (!user) return null
 
 	return user
 }
@@ -97,7 +96,11 @@ export async function updateUser(userId: string, data: UpdateUserData): Promise<
 	const supabase = await createClient()
 
 	// Get the user to find their party_id
-	const { data: user, error: userError } = await supabase.from('users').select('party_id').eq('id', userId).single()
+	const { data: user, error: userError } = await supabase
+		.from('users')
+		.select('party_id')
+		.eq('id', userId)
+		.maybeSingle()
 
 	if (userError) throw userError
 	if (!user) return null

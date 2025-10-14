@@ -8,6 +8,8 @@ import {
 	UpdateLocationInput,
 	UpdateLocationOutputSchema,
 } from '@/lib/dtos/locations'
+import { ForbiddenError } from '@casl/ability'
+import { getAbilityFor } from '../casl/buildAbility.server'
 
 export async function listLocationsService(orgId: string) {
 	// Get raw data from repository (now includes party info)
@@ -29,6 +31,9 @@ export async function listLocationsService(orgId: string) {
 }
 
 export async function showLocationService(locationId: string) {
+	const ability = await getAbilityFor({ locationId })
+	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
+
 	// Get raw location data from repository
 	const rawLocation = await showLocation(locationId)
 
