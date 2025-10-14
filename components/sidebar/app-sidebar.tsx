@@ -60,7 +60,6 @@ export function AppSidebar({
 	const router = useRouter()
 	const params = useParams()
 	const orgSlug = params.orgSlug as string
-	console.log(activeItem)
 
 	return (
 		<Sidebar collapsible="icon" className="overflow-hidden *:data-[sidebar=sidebar]:flex-row" {...props}>

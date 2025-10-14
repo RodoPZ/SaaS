@@ -159,7 +159,6 @@ function LocationsList({
 										<TableCell className="text-center">
 											<Can I="write" this={{ __type: 'location', locationId: loc.id }} passThrough>
 												{(allowed) => {
-													console.log('allowed for location', loc.name, allowed)
 													return (
 														<div className="flex items-center justify-center gap-1">
 															<Tooltip>
