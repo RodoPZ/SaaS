@@ -69,7 +69,7 @@ CREATE TABLE "permissions" (
   "slug" text UNIQUE NOT NULL,
   "resource" text,
   "action" text,
-  "scope" "PermissionScope" NOT NULL DEFAULT 'ORG'
+  "scope" "PermissionScope" NOT NULL DEFAULT 'LOCATION'
 );
 
 CREATE TABLE "roles" (
