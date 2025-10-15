@@ -1,6 +1,6 @@
 CREATE TYPE "PartyKind" AS ENUM ('PERSON','ORGANIZATION','LOCATION');
 CREATE TYPE "ContactKind" AS ENUM ('PHONE','EMAIL','ADDRESS');
-CREATE TYPE "PermissionScope" AS ENUM ('ORG','LOCATION');
+CREATE TYPE "PermissionScope" AS ENUM ('LOCATION');
 CREATE TYPE "LocationKind" AS ENUM ('STORE','WAREHOUSE','OFFICE','KIOSK');
 CREATE TYPE "DiscountType" AS ENUM ('PERCENT','AMOUNT');
 CREATE TYPE "DiscountTargetKind" AS ENUM ('ORG','CATEGORY','PRODUCT','VARIANT');
@@ -94,12 +94,11 @@ CREATE TABLE "user_organization_memberships" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
   "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
-  "role_id" uuid NOT NULL REFERENCES "roles"("id") ON DELETE RESTRICT,
   "location_scope_all" boolean NOT NULL DEFAULT false,
   "joined_at" timestamp DEFAULT now(),
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
-  CONSTRAINT uom_unique UNIQUE ("user_id","organization_party_id","role_id")
+  CONSTRAINT uom_unique UNIQUE ("user_id","organization_party_id")
 );
 
 CREATE TABLE "user_location_assignments" (
@@ -314,7 +313,6 @@ CREATE INDEX ON "role_permissions" ("permission_id");
 
 CREATE INDEX ON "user_organization_memberships" ("user_id");
 CREATE INDEX ON "user_organization_memberships" ("organization_party_id");
-CREATE INDEX ON "user_organization_memberships" ("role_id");
 
 CREATE INDEX ON "user_location_assignments" ("membership_id");
 CREATE INDEX ON "user_location_assignments" ("location_id");

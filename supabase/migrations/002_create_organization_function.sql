@@ -15,7 +15,7 @@ returns table (
   notes       text,
   created_at  timestamp,
   party_slug  text,
-  role_slug   text
+  membership_id uuid
 )
 language plpgsql
 security definer
@@ -23,7 +23,7 @@ set search_path = ''
 as $$
 declare
   v_party_id uuid;
-  v_role_id  uuid;
+  v_membership_id uuid;
 begin
   -- Create PARTY (ORGANIZATION)
   insert into public.party (kind, slug)
@@ -34,20 +34,14 @@ begin
   insert into public.organizations (party_id, legal_name, trade_name, notes)
   values (v_party_id, p_legal_name, p_trade_name, p_notes);
 
-  -- Create OWNER role (unique per org by (organization_party_id, slug))
-  insert into public.roles (
-    organization_party_id, slug, name, is_system
-  )
-  values (v_party_id, 'owner', 'Owner', true)
-  returning id into v_role_id;
-
-  -- Create membership as OWNER (scope all locations)
+  -- Create membership (role is not required)
   insert into public.user_organization_memberships (
-    user_id, organization_party_id, role_id, location_scope_all
+    user_id, organization_party_id, location_scope_all
   )
-  values (p_user_id, v_party_id, v_role_id, true);
+  values (p_user_id, v_party_id, true)
+  returning id into v_membership_id;
 
-  -- Return row + role slug (helps map to OrganizationOut)
+  -- Return row + membership_id
   return query
   select
     o.party_id,
@@ -56,7 +50,7 @@ begin
     o.notes,
     o.created_at,
     p.slug as party_slug,
-    'owner'::text as role_slug
+    v_membership_id
   from public.organizations o
   join public.party p on p.id = o.party_id
   where o.party_id = v_party_id;

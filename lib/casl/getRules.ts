@@ -32,12 +32,11 @@ export async function getRulesForUser({ orgId, locationId }: { orgId?: string; l
 	}
 
 	// 2. Get org-level membership and role
-	let orgRoleId = null
 	let membershipId = null
 	if (orgId) {
 		const { data: membership, error: membershipError } = await supabase
 			.from('user_organization_memberships')
-			.select('id, role_id')
+			.select('id')
 			.eq('user_id', userId)
 			.eq('organization_party_id', orgId)
 			.maybeSingle()
@@ -45,7 +44,6 @@ export async function getRulesForUser({ orgId, locationId }: { orgId?: string; l
 
 		if (!membership) return []
 
-		orgRoleId = membership.role_id
 		membershipId = membership.id
 	}
 
@@ -61,11 +59,8 @@ export async function getRulesForUser({ orgId, locationId }: { orgId?: string; l
 	const { data: locAssignments, error: locError } = await query
 	if (locError) throw locError
 
-	// 4. Collect all role IDs (org + all location roles)
-	const roleIds = [
-		...(orgRoleId ? [orgRoleId] : []),
-		...(locAssignments?.map((la) => la.role_id).filter(Boolean) ?? []),
-	]
+	// 4. Collect all role IDs (only location roles now)
+	const roleIds = [...(locAssignments?.map((la) => la.role_id).filter(Boolean) ?? [])]
 	if (roleIds.length === 0) return []
 
 	// 5. Fetch permissions for all roles
@@ -88,18 +83,28 @@ export async function getRulesForUser({ orgId, locationId }: { orgId?: string; l
 	// 7. Build CASL-compatible rules
 	const rules: Rule[] = []
 
-	// TODO: right now, I need to pass the orgId to the conditions to check if the user has org permissions
-	// change it so that if i ask for location permissions, check the org permissions too without passing the orgId
 	for (const permission of permissions ?? []) {
 		const mapping = PERMISSION_MAP[permission.slug as keyof typeof PERMISSION_MAP]
 		if (!mapping) continue
 
 		if (permission.scope === 'ORG') {
+			// For org-scoped permissions, grant access to the org
 			rules.push({
 				action: mapping.action,
 				subject: mapping.subject,
 				conditions: { orgId },
 			})
+
+			// Special handling for org-level location permissions:
+			// Grant access to manage locations across the entire org
+			if (permission.slug.startsWith('locations.')) {
+				// For org-level location permissions, grant access without location-specific conditions
+				rules.push({
+					action: mapping.action,
+					subject: mapping.subject,
+					// No conditions - allows access to ALL locations in the org
+				})
+			}
 		} else if (permission.scope === 'LOCATION' && locAssignments?.length) {
 			for (const loc of locAssignments) {
 				rules.push({

@@ -57,20 +57,6 @@ async function promptMissing(state, questions) {
 	return state
 }
 
-// ---------- helpers ----------
-async function findUserByEmail(adminClient, email) {
-	// listUsers doesn’t filter by email, so scan a few pages (fine for dev)
-	const PER_PAGE = 200
-	for (let page = 1; page <= 5; page++) {
-		const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage: PER_PAGE })
-		if (error) throw error
-		const u = data.users.find((u) => (u.email || '').toLowerCase() === email.toLowerCase())
-		if (u) return u
-		if (data.users.length < PER_PAGE) break // no more pages
-	}
-	return null
-}
-
 // ---------- main ----------
 async function main() {
 	const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -121,8 +107,6 @@ async function main() {
 		organization_party_id: row?.organization_party_id,
 		legal_name: row?.legal_name,
 		trade_name: row?.trade_name,
-		owner_role_id: row?.owner_role_id,
-		owner_role_slug: row?.owner_role_slug,
 		party_slug: row?.party_slug,
 		created_at: row?.created_at,
 	})

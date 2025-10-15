@@ -4,7 +4,6 @@ import { z } from 'zod'
 export const OrganizationOutSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
-	role: z.string().nullable(), // role slug or null
 	slug: z.string().nullable(), // organization slug or null
 })
 
@@ -31,7 +30,6 @@ export const CreateOrganizationOutputSchema = z.object({
 	notes: z.string().nullable(),
 	created_at: z.string(),
 	slug: z.string(),
-	role_slug: z.string(),
 })
 
 export type CreateOrganizationOutput = z.infer<typeof CreateOrganizationOutputSchema>

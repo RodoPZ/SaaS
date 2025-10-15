@@ -39,6 +39,16 @@ async function updatePersonRecord(userId) {
 		return
 	}
 
+	// Set user as super admin
+	const { error: superAdminError } = await supabase.from('users').update({ is_super_admin: true }).eq('id', userId)
+
+	if (superAdminError) {
+		console.error('Error setting user as super admin:', superAdminError)
+		throw superAdminError
+	}
+
+	console.log('✅ Set user as super admin')
+
 	// Update the persons record with fake data
 	const { error: updateError } = await supabase
 		.from('persons')

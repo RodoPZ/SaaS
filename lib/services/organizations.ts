@@ -15,7 +15,6 @@ export async function listOrganizationsService(userId: string) {
 		return {
 			id: org.party_id,
 			name: org.trade_name ?? org.legal_name ?? 'Unnamed Organization',
-			role: m.role?.slug ?? null,
 			slug: org.party?.slug ?? null,
 		}
 	})
@@ -34,7 +33,6 @@ export async function showOrganizationService(orgId: string) {
 	const mapped = {
 		id: rawData.party_id,
 		name: rawData.trade_name ?? rawData.legal_name ?? 'Unnamed Organization',
-		role: null,
 		slug: rawData.party?.slug ?? null,
 	}
 
@@ -54,7 +52,6 @@ export async function createOrganizationService(input: CreateOrganizationInput) 
 		notes: orgData.notes,
 		created_at: orgData.created_at,
 		slug: orgData.slug,
-		role_slug: orgData.role_slug,
 	}
 
 	// Validate output against DTO to guarantee shape

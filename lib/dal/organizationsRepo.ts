@@ -6,15 +6,13 @@ type MembershipRow = Database['public']['Tables']['user_organization_memberships
 type OrganizationRow = Database['public']['Tables']['organizations']['Row']
 type OrganizationInsert = Database['public']['Tables']['organizations']['Insert']
 type PartyRow = Database['public']['Tables']['party']['Row']
-type RoleRow = Database['public']['Tables']['roles']['Row']
 
-type MembershipWithOrganizationAndRole = Pick<MembershipRow, 'id'> & {
+type MembershipWithOrganization = Pick<MembershipRow, 'id'> & {
 	organization:
 		| (Pick<OrganizationRow, 'party_id' | 'legal_name' | 'trade_name'> & {
 				party: (Pick<PartyRow, 'slug'> & {}) | null
 		  })
 		| null
-	role: (Pick<RoleRow, 'id' | 'slug' | 'name'> & {}) | null
 }
 
 type OrganizationWithParty = Pick<OrganizationRow, 'party_id' | 'legal_name' | 'trade_name' | 'created_at'> & {
@@ -23,7 +21,7 @@ type OrganizationWithParty = Pick<OrganizationRow, 'party_id' | 'legal_name' | '
 
 type organizationCreateData = Pick<OrganizationInsert, 'legal_name' | 'trade_name' | 'notes'>
 
-export async function listOrganizationsForUser(userId: string): Promise<MembershipWithOrganizationAndRole[]> {
+export async function listOrganizationsForUser(userId: string): Promise<MembershipWithOrganization[]> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase
@@ -37,19 +35,14 @@ export async function listOrganizationsForUser(userId: string): Promise<Membersh
 				party:party (
 					slug
 				)
-      ),
-      role:roles (
-        id,
-        slug,
-        name
-			)
+      )
     `
 		)
 		.eq('user_id', userId)
 
 	if (error) throw error
 	if (!data) return []
-	return data as unknown as MembershipWithOrganizationAndRole[]
+	return data as unknown as MembershipWithOrganization[]
 }
 
 export async function showOrganizationById(orgId: string): Promise<OrganizationWithParty | null> {
@@ -82,7 +75,7 @@ export async function createOrganization(userId: string, data: organizationCreat
 	const partySlug = `org-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 
 	// Use a database function to ensure atomic transaction
-	const { data: result, error } = await supabase.rpc('create_organization_with_owner', {
+	const { data: result, error } = await supabase.rpc('create_organization', {
 		p_legal_name: data.legal_name,
 		p_party_slug: partySlug,
 		p_user_id: userId,

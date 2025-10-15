@@ -1149,7 +1149,6 @@ export type Database = {
           joined_at: string | null
           location_scope_all: boolean
           organization_party_id: string
-          role_id: string
           updated_at: string | null
           user_id: string
         }
@@ -1159,7 +1158,6 @@ export type Database = {
           joined_at?: string | null
           location_scope_all?: boolean
           organization_party_id: string
-          role_id: string
           updated_at?: string | null
           user_id: string
         }
@@ -1169,7 +1167,6 @@ export type Database = {
           joined_at?: string | null
           location_scope_all?: boolean
           organization_party_id?: string
-          role_id?: string
           updated_at?: string | null
           user_id?: string
         }
@@ -1180,20 +1177,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["party_id"]
-          },
-          {
-            foreignKeyName: "user_organization_memberships_role_id_fkey"
-            columns: ["role_id"]
-            isOneToOne: false
-            referencedRelation: "roles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_organization_memberships_role_id_fkey"
-            columns: ["role_id"]
-            isOneToOne: false
-            referencedRelation: "v_assignable_roles"
-            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "user_organization_memberships_user_id_fkey"
@@ -1317,10 +1300,10 @@ export type Database = {
         Returns: {
           created_at: string
           legal_name: string
+          membership_id: string
           notes: string
           party_id: string
           party_slug: string
-          role_slug: string
           trade_name: string
         }[]
       }
@@ -1335,9 +1318,8 @@ export type Database = {
         Returns: {
           created_at: string
           legal_name: string
+          membership_id: string
           organization_party_id: string
-          owner_role_id: string
-          owner_role_slug: string
           party_slug: string
           trade_name: string
         }[]

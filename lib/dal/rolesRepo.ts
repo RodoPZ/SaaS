@@ -26,7 +26,7 @@ export async function listRoles(
 	if (userId) {
 		const { data: memberships, error: membershipError } = await supabase
 			.from('user_organization_memberships')
-			.select('id, role_id')
+			.select('id')
 			.eq('user_id', userId)
 			.eq('organization_party_id', orgId)
 		if (membershipError) throw membershipError

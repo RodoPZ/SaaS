@@ -48,17 +48,18 @@ export function PermissionsUI({
 	// Check if we're viewing a specific location or the list
 	const locationSlug = search.get('location')
 
-	// Get all permission slugs from permissions prop
-	const permissionSlugs = useMemo(() => permissions.map((permission) => permission.slug), [permissions])
+	// Get all permission slugs from permissions prop (only LOCATION scoped)
+	const locationPermissions = useMemo(() => permissions.filter((p) => p.scope === 'LOCATION'), [permissions])
+	const permissionSlugs = useMemo(() => locationPermissions.map((permission) => permission.slug), [locationPermissions])
 
 	// Create mapping from slug to ID for quick lookup
 	const permissionSlugToId = useMemo(() => {
 		const mapping: Record<string, string> = {}
-		permissions.forEach((permission) => {
+		locationPermissions.forEach((permission) => {
 			mapping[permission.slug] = permission.id
 		})
 		return mapping
-	}, [permissions])
+	}, [locationPermissions])
 
 	// If no locationSlug, show list view
 	if (!locationSlug) {
@@ -71,6 +72,7 @@ export function PermissionsUI({
 			locationSlug={locationSlug}
 			locations={locations}
 			roles={roles}
+			permissions={locationPermissions}
 			permissionSlugs={permissionSlugs}
 			permissionSlugToId={permissionSlugToId}
 			userId={userId}
@@ -225,6 +227,7 @@ function LocationPermissions({
 	locationSlug,
 	locations,
 	roles,
+	permissions,
 	permissionSlugs,
 	permissionSlugToId,
 	userId,
@@ -233,6 +236,7 @@ function LocationPermissions({
 	locationSlug: string
 	locations: ListLocationsByOrgIdOutput
 	roles: GetRolesOutput
+	permissions: ListPermissionsOutput
 	permissionSlugs: string[]
 	permissionSlugToId: Record<string, string>
 	userId: string

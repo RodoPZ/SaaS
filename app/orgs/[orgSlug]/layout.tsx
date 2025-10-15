@@ -19,7 +19,7 @@ export default async function RootLayout({
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
 	const org = await showOrganization(orgId)
-	const rules = await getRulesForUser(orgId)
+	const rules = await getRulesForUser({ orgId })
 	return (
 		<NextIntlClientProvider>
 			<AbilityProvider rules={rules}>
