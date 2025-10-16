@@ -36,9 +36,9 @@ begin
 
   -- Create membership (role is not required)
   insert into public.user_organization_memberships (
-    user_id, organization_party_id, location_scope_all
+    user_id, organization_party_id
   )
-  values (p_user_id, v_party_id, true)
+  values (p_user_id, v_party_id)
   returning id into v_membership_id;
 
   -- Return row + membership_id

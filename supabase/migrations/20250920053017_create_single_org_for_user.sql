@@ -47,9 +47,9 @@ begin
 
   -- 3) MEMBERSHIP (role is not required)
   insert into public.user_organization_memberships (
-    user_id, organization_party_id, location_scope_all, joined_at, created_at, updated_at
+    user_id, organization_party_id, joined_at, created_at, updated_at
   )
-  values (p_user_id, v_party_id, true, now(), now(), now())
+  values (p_user_id, v_party_id, now(), now(), now())
   returning id into v_membership_id;
 
   -- 4) Return result

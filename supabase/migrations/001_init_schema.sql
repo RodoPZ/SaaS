@@ -94,7 +94,6 @@ CREATE TABLE "user_organization_memberships" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
   "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
-  "location_scope_all" boolean NOT NULL DEFAULT false,
   "joined_at" timestamp DEFAULT now(),
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
