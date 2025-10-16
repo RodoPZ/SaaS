@@ -6,6 +6,7 @@ import { AbilityProvider } from '@/lib/casl/AbilityProvider'
 import { getRulesForUser } from '@/lib/casl/getRules'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { NextIntlClientProvider } from 'next-intl'
+import { notFound } from 'next/navigation'
 import { showOrganization } from '../actions'
 
 export default async function RootLayout({
@@ -19,7 +20,9 @@ export default async function RootLayout({
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
 	const org = await showOrganization(orgId)
-	const rules = await getRulesForUser({ orgId })
+	if (!org) throw notFound()
+	const rules = await getRulesForUser()
+
 	return (
 		<NextIntlClientProvider>
 			<AbilityProvider rules={rules}>

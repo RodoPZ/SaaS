@@ -1147,7 +1147,6 @@ export type Database = {
           created_at: string | null
           id: string
           joined_at: string | null
-          location_scope_all: boolean
           organization_party_id: string
           updated_at: string | null
           user_id: string
@@ -1156,7 +1155,6 @@ export type Database = {
           created_at?: string | null
           id?: string
           joined_at?: string | null
-          location_scope_all?: boolean
           organization_party_id: string
           updated_at?: string | null
           user_id: string
@@ -1165,7 +1163,6 @@ export type Database = {
           created_at?: string | null
           id?: string
           joined_at?: string | null
-          location_scope_all?: boolean
           organization_party_id?: string
           updated_at?: string | null
           user_id?: string
@@ -1324,6 +1321,10 @@ export type Database = {
           trade_name: string
         }[]
       }
+      has_location_permission: {
+        Args: { p_location: string; p_perm_slug: string; p_user: string }
+        Returns: boolean
+      }
     }
     Enums: {
       ContactKind: "PHONE" | "EMAIL" | "ADDRESS"
@@ -1331,7 +1332,7 @@ export type Database = {
       DiscountType: "PERCENT" | "AMOUNT"
       LocationKind: "STORE" | "WAREHOUSE" | "OFFICE" | "KIOSK"
       PartyKind: "PERSON" | "ORGANIZATION" | "LOCATION"
-      PermissionScope: "ORG" | "LOCATION"
+      PermissionScope: "LOCATION"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1467,7 +1468,7 @@ export const Constants = {
       DiscountType: ["PERCENT", "AMOUNT"],
       LocationKind: ["STORE", "WAREHOUSE", "OFFICE", "KIOSK"],
       PartyKind: ["PERSON", "ORGANIZATION", "LOCATION"],
-      PermissionScope: ["ORG", "LOCATION"],
+      PermissionScope: ["LOCATION"],
     },
   },
 } as const

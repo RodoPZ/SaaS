@@ -156,7 +156,6 @@ async function addUserToOrganization(userId, adminUserId) {
 	const { error: membershipError } = await supabase.from('user_organization_memberships').insert({
 		user_id: userId,
 		organization_party_id: adminUserData.organization_party_id,
-		location_scope_all: false, // Regular user doesn't have access to all locations by default
 	})
 
 	if (membershipError) {

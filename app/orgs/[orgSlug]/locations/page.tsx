@@ -1,5 +1,6 @@
 import { LocationsTable } from '@/components/locations/table'
 import { Button } from '@/components/ui/button'
+import { Can } from '@/lib/casl/Can'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
@@ -20,12 +21,14 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 					<h2 className="scroll-m-20 text-3xl font-semibold tracking-tight first:mt-0">Locations</h2>
 					<p className="leading-7 ">You can manage your locations here.</p>
 				</div>
-				<Button asChild>
-					<Link href={`/orgs/${orgSlug}/locations/new`}>
-						<Plus className="mr-2 h-4 w-4" />
-						Add Location
-					</Link>
-				</Button>
+				<Can I="write" this={{ __type: 'location' }}>
+					<Button asChild>
+						<Link href={`/orgs/${orgSlug}/locations/new`}>
+							<Plus className="mr-2 h-4 w-4" />
+							Add Location
+						</Link>
+					</Button>
+				</Can>
 			</div>
 			<LocationsTable locations={locations} />
 		</div>

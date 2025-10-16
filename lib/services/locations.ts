@@ -31,7 +31,7 @@ export async function listLocationsService(orgId: string) {
 }
 
 export async function showLocationService(locationId: string) {
-	const ability = await getAbilityFor({ locationId })
+	const ability = await getAbilityFor(locationId)
 	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
 
 	// Get raw location data from repository

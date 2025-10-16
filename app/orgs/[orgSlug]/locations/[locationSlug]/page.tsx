@@ -1,15 +1,20 @@
 import { LocationCardActions } from '@/components/locations/location-card-actions'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
+import { getAbilityFor } from '@/lib/casl/buildAbility.server'
 import { resolveLocationIdBySlug } from '@/lib/resolvers'
+import { ForbiddenError } from '@casl/ability'
 import { notFound } from 'next/navigation'
 import { showLocation } from '../actions'
 
 export default async function LocationPage({ params }: { params: Promise<{ orgSlug: string; locationSlug: string }> }) {
+	const ability = await getAbilityFor()
+
 	const { locationSlug } = await params
 
 	// Resolve location slug to location ID on server side
 	const locationId = await resolveLocationIdBySlug(locationSlug)
+	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
 
 	// Fetch the location data
 	const location = await showLocation(locationId)

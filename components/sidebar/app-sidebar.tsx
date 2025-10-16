@@ -53,8 +53,9 @@ export function AppSidebar({
 	organization,
 	...props
 }: React.ComponentProps<typeof Sidebar> & { organization: OrganizationOut }) {
-	// Note: I'm using state to show active item.
+	// TODO: I'm using state to show active item.
 	// IRL you should use the url/router.
+
 	const [activeItem, setActiveItem] = React.useState(data.users)
 	const { setOpen } = useSidebar()
 	const router = useRouter()

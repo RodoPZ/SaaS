@@ -3,11 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { PERMISSION_MAP } from './permissionMap'
 import type { Rule } from './types'
 
-export async function getRulesForUser({ orgId, locationId }: { orgId?: string; locationId?: string }): Promise<Rule[]> {
-	if (!orgId && !locationId) {
-		return []
-	}
-
+export async function getRulesForUser(locationId?: string): Promise<Rule[]> {
 	const supabase = await createClient()
 
 	const { data: auth, error: authErr } = await supabase.auth.getUser()
@@ -23,43 +19,28 @@ export async function getRulesForUser({ orgId, locationId }: { orgId?: string; l
 	// 1. Check if user is super admin
 	const { data: user, error: userError } = await supabase
 		.from('users')
-		.select('is_super_admin')
+		.select('is_super_admin, id')
 		.eq('id', userId)
 		.single()
 	if (userError) throw userError
+
 	if (user?.is_super_admin) {
 		return [{ action: 'manage', subject: 'all' }]
 	}
 
-	// 2. Get org-level membership and role
-	let membershipId = null
-	if (orgId) {
-		const { data: membership, error: membershipError } = await supabase
-			.from('user_organization_memberships')
-			.select('id')
-			.eq('user_id', userId)
-			.eq('organization_party_id', orgId)
-			.maybeSingle()
-		if (membershipError) throw membershipError
-
-		if (!membership) return []
-
-		membershipId = membership.id
+	// 2. If no location specified, return empty rules
+	if (!locationId) {
+		return []
 	}
 
-	// 3. Get location assignments for this org membership (filtered by locationId if provided)
-	let query = supabase.from('user_location_assignments').select('role_id, location_id')
-	if (membershipId) {
-		query = query.eq('membership_id', membershipId)
-	}
-	if (locationId) {
-		query = query.eq('location_id', locationId)
-	}
-
-	const { data: locAssignments, error: locError } = await query
+	// 3. Get location assignments for this location
+	const { data: locAssignments, error: locError } = await supabase
+		.from('user_location_assignments')
+		.select('role_id, location_id')
+		.eq('location_id', locationId)
 	if (locError) throw locError
 
-	// 4. Collect all role IDs (only location roles now)
+	// 4. Collect all role IDs
 	const roleIds = [...(locAssignments?.map((la) => la.role_id).filter(Boolean) ?? [])]
 	if (roleIds.length === 0) return []
 
@@ -88,21 +69,18 @@ export async function getRulesForUser({ orgId, locationId }: { orgId?: string; l
 		if (!mapping) continue
 
 		if (permission.scope === 'ORG') {
-			// For org-scoped permissions, grant access to the org
+			// For org-scoped permissions, grant access without specific org conditions
 			rules.push({
 				action: mapping.action,
 				subject: mapping.subject,
-				conditions: { orgId },
 			})
 
 			// Special handling for org-level location permissions:
-			// Grant access to manage locations across the entire org
+			// Grant access to manage locations
 			if (permission.slug.startsWith('locations.')) {
-				// For org-level location permissions, grant access without location-specific conditions
 				rules.push({
 					action: mapping.action,
 					subject: mapping.subject,
-					// No conditions - allows access to ALL locations in the org
 				})
 			}
 		} else if (permission.scope === 'LOCATION' && locAssignments?.length) {
