@@ -25,6 +25,7 @@ export const UserOutSchema = z.object({
 	lastName: z.string(),
 	gender: z.string().optional(),
 	birthdate: z.string().optional(),
+	isSuperAdmin: z.boolean(),
 })
 
 export const ListUsersOutputSchema = z.array(UserOutSchema)

@@ -27,6 +27,7 @@ export async function listUsersService(organizationId: string) {
 				gender: person.gender,
 				birthdate: person.birthdate,
 				slug: user.party.slug,
+				isSuperAdmin: user.is_super_admin,
 			}
 		})
 		.filter((user) => user !== null)
@@ -57,6 +58,7 @@ export async function showUserService(userId: string) {
 		lastName: person.last_name,
 		gender: person.gender,
 		birthdate: person.birthdate,
+		isSuperAdmin: user.is_super_admin,
 	}
 
 	// Validate output against DTO to guarantee shape

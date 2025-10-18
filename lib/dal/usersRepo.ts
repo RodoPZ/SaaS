@@ -8,7 +8,7 @@ type PersonRow = Database['public']['Tables']['persons']['Row']
 type PersonUpdate = Database['public']['Tables']['persons']['Update']
 type MembershipRow = Database['public']['Tables']['user_organization_memberships']['Row']
 
-export type UserWithPartyPerson = Pick<UserRow, 'id' | 'email'> & {
+export type UserWithPartyPerson = Pick<UserRow, 'id' | 'email' | 'is_super_admin'> & {
 	party: Pick<PartyRow, 'slug'> & {
 		persons: Pick<PersonRow, 'first_name' | 'last_name' | 'middle_name' | 'gender' | 'birthdate'>
 	}
@@ -38,6 +38,7 @@ export async function listUsersByOrganization(organizationId: string): Promise<M
       user:users!user_id (
         id,
 				email,
+				is_super_admin,
         party:party!party_id (
           slug,
           persons:persons!party_id (
@@ -70,6 +71,7 @@ export async function showUserById(userId: string): Promise<UserWithPartyPerson 
 			`
 			id,
 			email,
+			is_super_admin,
 			party:party!party_id (
 				slug,
 				persons:persons!party_id (
