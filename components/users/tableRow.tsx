@@ -1,11 +1,11 @@
 'use client'
 import { UserOut } from '@/lib/dtos/users'
-import { Edit, Shield } from 'lucide-react'
+import { Edit, Shield, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Button } from '../ui/button'
 import { TableCell, TableRow } from '../ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
-export function UsersTableRow({ user }: { user: UserOut }) {
+export function UsersTableRow({ user, isCurrentUser = false }: { user: UserOut; isCurrentUser?: boolean }) {
 	const router = useRouter()
 
 	return (
@@ -16,28 +16,34 @@ export function UsersTableRow({ user }: { user: UserOut }) {
 			}}
 			className="cursor-pointer hover:bg-muted/50"
 		>
-			<TableCell className="font-medium">{user.name}</TableCell>
+			<TableCell className="font-medium flex items-center gap-2">
+				{user.name}
+				{isCurrentUser && <User className="size-4 text-muted-foreground" />}
+			</TableCell>
 			<TableCell>{user.email}</TableCell>
+			<TableCell>{user.isSuperAdmin ? 'Super Admin' : 'Personalized'}</TableCell>
 			<TableCell className="flex gap-2">
 				<Tooltip>
-					<div>
-						<TooltipTrigger asChild>
-							<div
-								className="inline-block"
+					<TooltipTrigger asChild>
+						<span className="inline-block">
+							<Button
+								variant="secondary"
+								size="icon"
+								className={`size-8 ${user.isSuperAdmin ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-200 cursor-pointer'}`}
+								disabled={user.isSuperAdmin}
 								onClick={(e) => {
+									if (user.isSuperAdmin) return
 									e.stopPropagation()
 									router.push(`./users/${user.slug}/permissions`)
 								}}
 							>
-								<Button variant="secondary" size="icon" className="size-8 hover:bg-gray-200 cursor-pointer">
-									<Shield className="size-4" />
-								</Button>
-							</div>
-						</TooltipTrigger>
-						<TooltipContent>
-							<p>Permissions</p>
-						</TooltipContent>
-					</div>
+								<Shield className="size-4" />
+							</Button>
+						</span>
+					</TooltipTrigger>
+					<TooltipContent>
+						<p>{user.isSuperAdmin ? 'Super admins have all permissions enabled' : 'Permissions'}</p>
+					</TooltipContent>
 				</Tooltip>
 				<Tooltip>
 					<div>

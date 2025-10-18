@@ -72,7 +72,6 @@ export function PermissionsUI({
 			locationSlug={locationSlug}
 			locations={locations}
 			roles={roles}
-			permissions={locationPermissions}
 			permissionSlugs={permissionSlugs}
 			permissionSlugToId={permissionSlugToId}
 			userId={userId}
@@ -227,7 +226,6 @@ function LocationPermissions({
 	locationSlug,
 	locations,
 	roles,
-	permissions,
 	permissionSlugs,
 	permissionSlugToId,
 	userId,
@@ -236,7 +234,6 @@ function LocationPermissions({
 	locationSlug: string
 	locations: ListLocationsByOrgIdOutput
 	roles: GetRolesOutput
-	permissions: ListPermissionsOutput
 	permissionSlugs: string[]
 	permissionSlugToId: Record<string, string>
 	userId: string

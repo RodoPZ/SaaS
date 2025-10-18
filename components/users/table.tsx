@@ -2,7 +2,7 @@ import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from
 import { UsersTableRow } from '@/components/users/tableRow'
 import { UserOut } from '@/lib/dtos/users'
 
-export function UsersTable({ users }: { users: UserOut[] }) {
+export function UsersTable({ users, currentUserId }: { users: UserOut[]; currentUserId?: string }) {
 	return (
 		<Table>
 			<TableCaption>A list of all users.</TableCaption>
@@ -10,12 +10,13 @@ export function UsersTable({ users }: { users: UserOut[] }) {
 				<TableRow>
 					<TableHead>Name</TableHead>
 					<TableHead>Email</TableHead>
+					<TableHead>Type</TableHead>
 					<TableHead>Quick Actions</TableHead>
 				</TableRow>
 			</TableHeader>
 			<TableBody>
 				{users.map((user) => (
-					<UsersTableRow key={user.id} user={user} />
+					<UsersTableRow key={user.id} user={user} isCurrentUser={user.id === currentUserId} />
 				))}
 			</TableBody>
 		</Table>
