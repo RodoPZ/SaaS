@@ -115,59 +115,6 @@ async function updatePersonRecordRegularUser(userId) {
 	console.log('   Avatar URL: https://api.dicebear.com/7.x/avataaars/svg?seed=jane-smith')
 }
 
-async function createOrganizationForUser(userId, orgName, orgSlug) {
-	const { data: _data, error } = await supabase.rpc('create_organization_with_owner', {
-		p_legal_name: orgName,
-		p_party_slug: orgSlug,
-		p_user_id: userId,
-		p_trade_name: orgName,
-	})
-
-	if (error) {
-		console.error('Error creating organization:', error)
-		throw error
-	}
-
-	console.log('✅ Created organization for user')
-	console.log(`   Organization: ${orgName}`)
-	console.log(`   Slug: ${orgSlug}`)
-	console.log(`   Owner: ${userId}`)
-}
-
-async function addUserToOrganization(userId, adminUserId) {
-	// Get the super admin's organization
-	const { data: adminUserData, error: adminError } = await supabase
-		.from('user_organization_memberships')
-		.select('organization_party_id')
-		.eq('user_id', adminUserId)
-		.single()
-
-	if (adminError) {
-		console.error('Error fetching admin organization:', adminError)
-		throw adminError
-	}
-
-	if (!adminUserData?.organization_party_id) {
-		console.error('No organization found for admin user:', adminUserId)
-		return
-	}
-
-	// Add the regular user to the admin's organization
-	const { error: membershipError } = await supabase.from('user_organization_memberships').insert({
-		user_id: userId,
-		organization_party_id: adminUserData.organization_party_id,
-	})
-
-	if (membershipError) {
-		console.error('Error adding user to organization:', membershipError)
-		throw membershipError
-	}
-
-	console.log('✅ Added regular user to super admin organization')
-	console.log(`   Organization: ${adminUserData.organization_party_id}`)
-	console.log(`   User: ${userId}`)
-}
-
 async function ensureUser({ email, password, metadata }) {
 	// Check if user exists
 	const { data: list, error: listErr } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
@@ -204,9 +151,6 @@ async function ensureUser({ email, password, metadata }) {
 		metadata: { display_name: 'Dev User' },
 	})
 
-	// Create an organization for the super admin
-	await createOrganizationForUser(superAdminUser.id, 'Dev Organization', 'dev-org')
-
 	// Update the super admin persons record with fake data and set as super admin
 	await updatePersonRecord(superAdminUser.id)
 
@@ -220,15 +164,12 @@ async function ensureUser({ email, password, metadata }) {
 	// Update the regular user persons record with different fake data (but don't set as super admin)
 	await updatePersonRecordRegularUser(regularUser.id)
 
-	// Add the regular user to the super admin's organization
-	await addUserToOrganization(regularUser.id, superAdminUser.id)
-
 	console.log('✅ Seed complete')
 	console.log(`Super Admin User ID: ${superAdminUser.id}`)
 	console.log(`Regular User ID: ${regularUser.id}`)
 
-	// Output the super admin user ID to stdout for the setup script to capture
-	process.stdout.write(`USER_ID:${superAdminUser.id}\n`)
+	// Output the user IDs to stdout for the setup script to capture
+	process.stdout.write(`user_ids:[${superAdminUser.id},${regularUser.id}]\n`)
 })().catch((err) => {
 	console.error('Seed failed:', err)
 	process.exit(1)

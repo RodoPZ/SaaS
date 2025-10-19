@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Create one organization for a user and make them OWNER (via RPC).
+ * Create one organization for a user and make them OWNER (via RPC),
+ * or add a user to an existing organization.
  *
  * Prereqs:
  *   1) Your DB has the function public.create_single_org_for_user(...)
@@ -10,9 +11,13 @@
  *        SUPABASE_SERVICE_ROLE_KEY=your-local-service-role
  *
  * Usage examples:
- *   node scripts/create-owner-org.mjs --email dev@example.com --legal "Acme LLC"
- *   node scripts/create-owner-org.mjs --user 00000000-0000-0000-0000-000000000000 --legal "Acme LLC" --trade "Acme"
- *   node scripts/create-owner-org.mjs   # prompts for missing values
+ *   # Create organization:
+ *   node scripts/create-org.mjs --user 00000000-0000-0000-0000-000000000000 --legal "Acme LLC" --trade "Acme"
+ *
+ *   # Add user to existing organization:
+ *   node scripts/create-org.mjs --add-user 00000000-0000-0000-0000-000000000000 --org-slug "acme-company"
+ *
+ *   # Interactive prompts for missing values
  */
 
 import { createClient } from '@supabase/supabase-js'
@@ -68,48 +73,107 @@ async function main() {
 	}
 
 	const args = parseArgs(process.argv)
-	let { user: userId, email, legal: legalName, trade: tradeName, notes, slug } = args
+	let {
+		user: userId,
+		'add-user': addUserId,
+		'org-slug': orgSlug,
+		email,
+		legal: legalName,
+		trade: tradeName,
+		notes,
+		slug,
+	} = args
 
-	await promptMissing({ userId, email, legalName, tradeName, notes, slug }, [
-		{ key: 'userId', label: 'User id (auth.users.id):', required: true },
-		{ key: 'legalName', label: 'Organization legal name:', required: true },
-		{ key: 'tradeName', label: 'Trade name:', required: false },
-		{ key: 'notes', label: 'Notes:', required: false },
-		{ key: 'slug', label: 'Org slug (optional; auto if blank):', required: false },
-	]).then((x) => ({ userId, email, legalName, tradeName, notes, slug } = x))
+	// Check if we're adding a user to existing org or creating new org
+	const isAddingUser = !!addUserId
+
+	if (isAddingUser) {
+		await promptMissing({ addUserId, orgSlug }, [
+			{ key: 'addUserId', label: 'User id to add (auth.users.id):', required: true },
+			{ key: 'orgSlug', label: 'Organization slug:', required: true },
+		]).then((x) => ({ addUserId, orgSlug } = x))
+	} else {
+		await promptMissing({ userId, email, legalName, tradeName, notes, slug }, [
+			{ key: 'userId', label: 'User id (auth.users.id):', required: true },
+			{ key: 'legalName', label: 'Organization legal name:', required: true },
+			{ key: 'tradeName', label: 'Trade name:', required: false },
+			{ key: 'notes', label: 'Notes:', required: false },
+			{ key: 'slug', label: 'Org slug (optional; auto if blank):', required: false },
+		]).then((x) => ({ userId, email, legalName, tradeName, notes, slug } = x))
+	}
 
 	const supabase = createClient(url, serviceRoleKey)
 
-	// Remove email resolution logic since we now require userId
-	if (!userId) {
-		console.error('User ID is required')
-		process.exit(1)
+	if (isAddingUser) {
+		// Add user to existing organization
+		console.log(`Adding user ${addUserId} to organization with slug: ${orgSlug}`)
+
+		// First, get the organization party_id by slug
+		const { data: orgData, error: orgError } = await supabase
+			.from('party')
+			.select('id')
+			.eq('slug', orgSlug)
+			.eq('kind', 'ORGANIZATION')
+			.single()
+
+		if (orgError) {
+			console.error('❌ Failed to find organization:', orgError)
+			process.exit(1)
+		}
+
+		// Add user to organization
+		const { data: membershipData, error: membershipError } = await supabase
+			.from('user_organization_memberships')
+			.insert({
+				user_id: addUserId,
+				organization_party_id: orgData.id,
+			})
+			.select()
+			.single()
+
+		if (membershipError) {
+			console.error('❌ Failed to add user to organization:', membershipError)
+			process.exit(1)
+		}
+
+		console.log('✅ User added to organization:')
+		console.table({
+			user_id: membershipData.user_id,
+			organization_party_id: membershipData.organization_party_id,
+			membership_id: membershipData.id,
+		})
+	} else {
+		// Create new organization
+		if (!userId) {
+			console.error('User ID is required')
+			process.exit(1)
+		}
+
+		console.log('Creating organization for user:', userId)
+
+		const { data, error } = await supabase.rpc('create_single_org_for_user', {
+			p_user_id: userId,
+			p_legal_name: legalName,
+			p_trade_name: tradeName || null,
+			p_notes: notes || null,
+			p_party_slug: slug || null,
+		})
+
+		if (error) {
+			console.error('❌ RPC failed:', error)
+			process.exit(1)
+		}
+
+		const row = Array.isArray(data) ? data[0] : data
+		console.log('✅ Organization created:')
+		console.table({
+			organization_party_id: row?.organization_party_id,
+			legal_name: row?.legal_name,
+			trade_name: row?.trade_name,
+			party_slug: row?.party_slug,
+			created_at: row?.created_at,
+		})
 	}
-
-	console.log('Creating organization for user:', userId)
-
-	const { data, error } = await supabase.rpc('create_single_org_for_user', {
-		p_user_id: userId,
-		p_legal_name: legalName,
-		p_trade_name: tradeName || null,
-		p_notes: notes || null,
-		p_party_slug: slug || null,
-	})
-
-	if (error) {
-		console.error('❌ RPC failed:', error)
-		process.exit(1)
-	}
-
-	const row = Array.isArray(data) ? data[0] : data
-	console.log('✅ Organization created:')
-	console.table({
-		organization_party_id: row?.organization_party_id,
-		legal_name: row?.legal_name,
-		trade_name: row?.trade_name,
-		party_slug: row?.party_slug,
-		created_at: row?.created_at,
-	})
 }
 
 main().catch((err) => {

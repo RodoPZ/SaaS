@@ -2,8 +2,10 @@
 /**
  * Setup script that:
  * 1. Restarts the Supabase database
- * 2. Seeds authentication data
+ * 2. Seeds authentication data (creates 2 users)
  * 3. Creates an organization with test data
+ * 4. Adds both users to the organization
+ * 5. Regenerates TypeScript types
  *
  * Usage:
  *   node scripts/setup.mjs
@@ -96,25 +98,26 @@ async function setup() {
 		console.log('Step 1: Resetting Supabase database...')
 		await runCommand('npx', ['supabase', 'db', 'reset'])
 
-		// Step 2: Seed authentication data and capture user ID
+		// Step 2: Seed authentication data and capture user IDs
 		console.log('\nStep 2: Seeding authentication data...')
 		const { stdout } = await runCommandWithOutput('node', ['scripts/seed-auth.mjs'])
 
-		// Extract user ID from the output
-		const userIdMatch = stdout.match(/USER_ID:([a-f0-9-]+)/)
-		if (!userIdMatch) {
-			throw new Error('Could not extract user ID from seed output')
+		// Extract user IDs from the output
+		const userIdsMatch = stdout.match(/user_ids:\[([^\]]+)\]/)
+		if (!userIdsMatch) {
+			throw new Error('Could not extract user IDs from seed output')
 		}
-		const userId = userIdMatch[1]
-		console.log(`📋 Captured user ID: ${userId}`)
+		const userIds = userIdsMatch[1].split(',')
+		const [superAdminUserId, regularUserId] = userIds
+		console.log(`📋 Captured user IDs: Super Admin: ${superAdminUserId}, Regular User: ${regularUserId}`)
 
-		// Step 3: Create organization with test data
+		// Step 3: Create organization with test data using super admin as owner
 		console.log('\nStep 3: Creating test organization...')
 
 		const createOrgArgs = [
 			'scripts/create-org.mjs',
 			'--user',
-			userId,
+			superAdminUserId,
 			'--legal',
 			'Test Company LLC',
 			'--trade',
@@ -126,14 +129,22 @@ async function setup() {
 		]
 		await runCommand('node', createOrgArgs)
 
+		// Step 4: Add the regular user to the organization
+		console.log('\nStep 4: Adding regular user to the organization...')
+
+		const addUserArgs = ['scripts/create-org.mjs', '--add-user', regularUserId, '--org-slug', 'test-company']
+		await runCommand('node', addUserArgs)
+
 		console.log('\n🎉 Setup completed successfully!')
 		console.log('\nYour development environment is ready to use:')
-		console.log('• Default user: dev@example.com / dev-password-123')
-		console.log(`• User ID: ${userId}`)
-		console.log('• Test organization: Test Company LLC')
+		console.log('• Super Admin: dev@example.com / dev-password-123')
+		console.log('• Regular User: user@example.com / user-password-123')
+		console.log(`• Super Admin User ID: ${superAdminUserId}`)
+		console.log(`• Regular User ID: ${regularUserId}`)
+		console.log('• Test organization: Test Company LLC (test-company)')
 
-		// Step 4: Regenerate TypeScript types
-		console.log('\nStep 4: Regenerating TypeScript database types...')
+		// Step 5: Regenerate TypeScript types
+		console.log('\nStep 5: Regenerating TypeScript database types...')
 		await runCommand('sh', ['-c', 'npx supabase gen types typescript --local > lib/types/database.ts'])
 
 		runCommand('pnpm', ['dev'])
