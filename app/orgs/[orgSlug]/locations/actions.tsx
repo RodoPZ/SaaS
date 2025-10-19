@@ -4,6 +4,7 @@
 import { CreateLocationInputSchema, UpdateLocationInputSchema, type LocationKind } from '@/lib/dtos/locations'
 import {
 	createLocationService,
+	deleteLocationService,
 	listLocationsService,
 	showLocationService,
 	updateLocationService,
@@ -43,4 +44,8 @@ export async function updateLocation(locationData: {
 
 export async function showLocation(locationId: string) {
 	return showLocationService(locationId)
+}
+
+export async function deleteLocation(locationId: string) {
+	deleteLocationService(locationId)
 }

@@ -1,5 +1,11 @@
 // lib/services/locations.ts
-import { createLocation, listLocationsByOrgId, showLocation, updateLocation } from '@/lib/dal/locationsRepo'
+import {
+	createLocation,
+	deleteLocation,
+	listLocationsByOrgId,
+	showLocation,
+	updateLocation,
+} from '@/lib/dal/locationsRepo'
 import {
 	CreateLocationInput,
 	CreateLocationOutputSchema,
@@ -12,7 +18,6 @@ import { ForbiddenError } from '@casl/ability'
 import { getAbilityFor } from '../casl/buildAbility.server'
 
 export async function listLocationsService(orgId: string) {
-	// Get raw data from repository (now includes party info)
 	const rawLocations = await listLocationsByOrgId(orgId)
 
 	// Transform raw database structure to business objects
@@ -34,7 +39,6 @@ export async function showLocationService(locationId: string) {
 	const ability = await getAbilityFor(locationId)
 	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
 
-	// Get raw location data from repository
 	const rawLocation = await showLocation(locationId)
 
 	if (!rawLocation) return null
@@ -55,7 +59,9 @@ export async function showLocationService(locationId: string) {
 }
 
 export async function createLocationService(input: CreateLocationInput) {
-	// (If you have CASL checks, do them here)
+	const ability = await getAbilityFor(input.orgId)
+	ForbiddenError.from(ability).throwUnlessCan('write', 'location')
+
 	const locationData = await createLocation(input.orgId, {
 		name: input.name,
 		kind: input.kind,
@@ -79,6 +85,9 @@ export async function createLocationService(input: CreateLocationInput) {
 }
 
 export async function updateLocationService(input: UpdateLocationInput) {
+	const ability = await getAbilityFor(input.locationId)
+	ForbiddenError.from(ability).throwUnlessCan('write', 'location', input.locationId)
+
 	// Get raw location data from repository
 	const rawLocation = await updateLocation(input.locationId, {
 		name: input.name,
@@ -102,4 +111,11 @@ export async function updateLocationService(input: UpdateLocationInput) {
 
 	// Validate output against DTO to guarantee shape
 	return UpdateLocationOutputSchema.parse(mappedLocation)
+}
+
+export async function deleteLocationService(locationId: string): Promise<void> {
+	const ability = await getAbilityFor(locationId)
+	ForbiddenError.from(ability).throwUnlessCan('write', 'location')
+
+	deleteLocation(locationId)
 }

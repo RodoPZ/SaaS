@@ -33,7 +33,7 @@ export default async function LocationPage({ params }: { params: Promise<{ orgSl
 							<p className="text-lg">Location details and information.</p>
 						</CardDescription>
 					</div>
-					<LocationCardActions />
+					<LocationCardActions locationId={locationId} />
 				</div>
 			</CardHeader>
 			<CardContent className="grid grid-cols-[100px_auto_1fr] grid-rows-5 gap-2 items-center min-h-16">

@@ -6,92 +6,66 @@ import type { Rule } from './types'
 export async function getRulesForUser(locationId?: string): Promise<Rule[]> {
 	const supabase = await createClient()
 
+	// 0) who am I?
 	const { data: auth, error: authErr } = await supabase.auth.getUser()
 	if (authErr) throw authErr
 	const currentUser = auth?.user
-	if (!currentUser) {
-		// not logged in — no rules
-		return []
-	}
+	if (!currentUser) return []
 
-	const userId = currentUser.id
-
-	// 1. Check if user is super admin
-	const { data: user, error: userError } = await supabase
+	// 1) super-admin gets everything
+	const { data: me, error: meErr } = await supabase
 		.from('users')
-		.select('is_super_admin, id')
-		.eq('id', userId)
+		.select('is_super_admin')
+		.eq('id', currentUser.id)
 		.single()
-	if (userError) throw userError
+	if (meErr) throw meErr
+	if (me?.is_super_admin) return [{ action: 'manage', subject: 'all' }]
 
-	if (user?.is_super_admin) {
-		return [{ action: 'manage', subject: 'all' }]
-	}
+	// 2) no location → no rules (your simplified model is location-scoped)
+	if (!locationId) return []
 
-	// 2. If no location specified, return empty rules
-	if (!locationId) {
-		return []
-	}
-
-	// 3. Get location assignments for this location
-	const { data: locAssignments, error: locError } = await supabase
+	// 3) find THIS user's single assignment at this location
+	//    (thanks to UNIQUE (membership_id, location_id) this is at most one)
+	const { data: assignment, error: assignmentErr } = await supabase
 		.from('user_location_assignments')
-		.select('role_id, location_id')
+		.select(
+			`
+      role_id,
+      membership:user_organization_memberships!inner (
+        user_id
+      )
+    `
+		)
 		.eq('location_id', locationId)
-	if (locError) throw locError
+		.eq('membership.user_id', currentUser.id)
+		.maybeSingle()
+	if (assignmentErr) throw assignmentErr
+	if (!assignment?.role_id) return []
 
-	// 4. Collect all role IDs
-	const roleIds = [...(locAssignments?.map((la) => la.role_id).filter(Boolean) ?? [])]
-	if (roleIds.length === 0) return []
-
-	// 5. Fetch permissions for all roles
-	const { data: rolePermissions, error: rolePermError } = await supabase
+	// 4) permissions for that one role
+	const { data: rolePerms, error: rolePermsErr } = await supabase
 		.from('role_permissions')
 		.select('permission_id')
-		.in('role_id', roleIds)
-	if (rolePermError) throw rolePermError
+		.eq('role_id', assignment.role_id)
+	if (rolePermsErr) throw rolePermsErr
+	const permIds = rolePerms.map((rp) => rp.permission_id)
+	if (permIds.length === 0) return []
 
-	const permissionIds = Array.from(new Set(rolePermissions?.map((rp) => rp.permission_id) ?? []))
-	if (permissionIds.length === 0) return []
+	const { data: perms, error: permsErr } = await supabase.from('permissions').select('slug, scope').in('id', permIds)
+	if (permsErr) throw permsErr
 
-	// 6. Fetch permission details
-	const { data: permissions, error: permError } = await supabase
-		.from('permissions')
-		.select('id, slug, scope')
-		.in('id', permissionIds)
-	if (permError) throw permError
-
-	// 7. Build CASL-compatible rules
+	// 5) map to CASL rules (location-scoped only)
 	const rules: Rule[] = []
-
-	for (const permission of permissions ?? []) {
-		const mapping = PERMISSION_MAP[permission.slug as keyof typeof PERMISSION_MAP]
-		if (!mapping) continue
-
-		if (permission.scope === 'ORG') {
-			// For org-scoped permissions, grant access without specific org conditions
-			rules.push({
-				action: mapping.action,
-				subject: mapping.subject,
-			})
-
-			// Special handling for org-level location permissions:
-			// Grant access to manage locations
-			if (permission.slug.startsWith('locations.')) {
-				rules.push({
-					action: mapping.action,
-					subject: mapping.subject,
-				})
-			}
-		} else if (permission.scope === 'LOCATION' && locAssignments?.length) {
-			for (const loc of locAssignments) {
-				rules.push({
-					action: mapping.action,
-					subject: mapping.subject,
-					conditions: { locationId: loc.location_id },
-				})
-			}
-		}
+	for (const p of perms) {
+		const map = PERMISSION_MAP[p.slug as keyof typeof PERMISSION_MAP]
+		if (!map) continue
+		// Your current model is location-only; tie rules to that location
+		rules.push({
+			action: map.action,
+			subject: map.subject,
+			conditions: { locationId },
+		})
 	}
+
 	return rules
 }

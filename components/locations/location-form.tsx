@@ -87,92 +87,84 @@ export function LocationForm({ orgId, orgSlug, location }: LocationFormProps) {
 	}
 
 	return (
-		<div className="space-y-6">
-			<div className="flex items-center space-x-2">
-				<Button variant="ghost" size="sm" onClick={() => router.back()} className="mb-4">
-					← Back
-				</Button>
-			</div>
+		<Card>
+			<CardHeader>
+				<CardTitle>{isNewRecord ? 'Add New Location' : 'Edit Location'}</CardTitle>
+				<CardDescription>
+					{isNewRecord
+						? 'Create a new location for your organization. Fill in the details below.'
+						: 'Update the location details below.'}
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				<Form {...form}>
+					<form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+						<FormField
+							control={form.control}
+							name="name"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Location Name</FormLabel>
+									<FormControl>
+										<Input placeholder="e.g. Main Store, Warehouse A" {...field} />
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
 
-			<Card>
-				<CardHeader>
-					<CardTitle>{isNewRecord ? 'Add New Location' : 'Edit Location'}</CardTitle>
-					<CardDescription>
-						{isNewRecord
-							? 'Create a new location for your organization. Fill in the details below.'
-							: 'Update the location details below.'}
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Form {...form}>
-						<form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-							<FormField
-								control={form.control}
-								name="name"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Location Name</FormLabel>
+						<FormField
+							control={form.control}
+							name="kind"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Location Type</FormLabel>
+									<Select onValueChange={field.onChange} value={field.value}>
 										<FormControl>
-											<Input placeholder="e.g. Main Store, Warehouse A" {...field} />
+											<SelectTrigger>
+												<SelectValue placeholder="Select a location type" />
+											</SelectTrigger>
 										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
+										<SelectContent>
+											{LOCATION_KINDS.map((kind) => (
+												<SelectItem key={kind} value={kind}>
+													{kind.charAt(0) + kind.slice(1).toLowerCase()}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
 
-							<FormField
-								control={form.control}
-								name="kind"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Location Type</FormLabel>
-										<Select onValueChange={field.onChange} value={field.value}>
-											<FormControl>
-												<SelectTrigger>
-													<SelectValue placeholder="Select a location type" />
-												</SelectTrigger>
-											</FormControl>
-											<SelectContent>
-												{LOCATION_KINDS.map((kind) => (
-													<SelectItem key={kind} value={kind}>
-														{kind.charAt(0) + kind.slice(1).toLowerCase()}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
+						<FormField
+							control={form.control}
+							name="code"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Location Code (Optional)</FormLabel>
+									<FormControl>
+										<Input placeholder="e.g. LOC001, STORE-01" {...field} />
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
 
-							<FormField
-								control={form.control}
-								name="code"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Location Code (Optional)</FormLabel>
-										<FormControl>
-											<Input placeholder="e.g. LOC001, STORE-01" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-
-							<div className="flex justify-end space-x-4">
-								<Button type="button" variant="outline" onClick={() => router.back()}>
-									Cancel
-								</Button>
-								<Button type="submit" disabled={form.formState.isSubmitting}>
-									{form.formState.isSubmitting
-										? `${isNewRecord ? 'Creating...' : 'Updating...'}`
-										: `${isNewRecord ? 'Create' : 'Update'} Location`}
-								</Button>
-							</div>
-						</form>
-					</Form>
-				</CardContent>
-			</Card>
-		</div>
+						<div className="flex justify-end space-x-4">
+							<Button type="button" variant="outline" onClick={() => router.back()}>
+								Cancel
+							</Button>
+							<Button type="submit" disabled={form.formState.isSubmitting}>
+								{form.formState.isSubmitting
+									? `${isNewRecord ? 'Creating...' : 'Updating...'}`
+									: `${isNewRecord ? 'Create' : 'Update'} Location`}
+							</Button>
+						</div>
+					</form>
+				</Form>
+			</CardContent>
+		</Card>
 	)
 }
