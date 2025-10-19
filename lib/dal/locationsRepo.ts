@@ -119,8 +119,8 @@ export async function updateLocation(
 export async function deleteLocation(locationId: string): Promise<void> {
 	const supabase = await createClient()
 
-	// Delete the location
-	const { error: deleteError } = await supabase.from('locations').delete().eq('party_id', locationId)
+	// Delete the party (which cascades to delete the location and all related data)
+	const { error: deleteError } = await supabase.from('party').delete().eq('id', locationId)
 
 	if (deleteError) throw deleteError
 }

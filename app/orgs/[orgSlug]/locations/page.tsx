@@ -1,6 +1,8 @@
 import { LocationsTable } from '@/components/locations/table'
 import { Button } from '@/components/ui/button'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Can } from '@/lib/casl/Can'
+import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
@@ -13,6 +15,7 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 	const orgId = await resolveOrgIdBySlug(orgSlug)
 
 	const locations = await listLocations(orgId)
+	const userIsSuperAdmin = await isSuperAdmin()
 
 	return (
 		<div className="space-y-4">
@@ -30,7 +33,20 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 					</Button>
 				</Can>
 			</div>
-			<LocationsTable locations={locations} />
+			{locations.length === 0 ? (
+				<Empty>
+					<EmptyHeader>
+						<EmptyTitle>No locations found</EmptyTitle>
+						<EmptyDescription>
+							{userIsSuperAdmin
+								? 'Get started by creating your first location.'
+								: 'Only super users can create locations.'}
+						</EmptyDescription>
+					</EmptyHeader>
+				</Empty>
+			) : (
+				<LocationsTable locations={locations} />
+			)}
 		</div>
 	)
 }
