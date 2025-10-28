@@ -14,6 +14,9 @@ export default async function LocationPage({ params }: { params: Promise<{ orgSl
 
 	// Resolve location slug to location ID on server side
 	const locationId = await resolveLocationIdBySlug(locationSlug)
+
+	if (!locationId) return notFound()
+
 	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
 
 	// Fetch the location data

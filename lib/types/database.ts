@@ -1325,6 +1325,14 @@ export type Database = {
         Args: { p_location: string; p_perm_slug: string; p_user: string }
         Returns: boolean
       }
+      is_super_admin_in_org: {
+        Args: { p_org: string; p_user: string }
+        Returns: boolean
+      }
+      is_super_admin_of_user: {
+        Args: { p_admin: string; p_target: string }
+        Returns: boolean
+      }
     }
     Enums: {
       ContactKind: "PHONE" | "EMAIL" | "ADDRESS"
