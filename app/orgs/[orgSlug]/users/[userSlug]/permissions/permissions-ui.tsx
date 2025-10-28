@@ -11,6 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -21,6 +22,7 @@ import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/dtos/locations'
 import { ListPermissionsOutput } from '@/lib/dtos/permissions'
 import { GetRolesOutput, RoleOut } from '@/lib/dtos/roles'
 import { Edit, Trash2 } from 'lucide-react'
+import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -35,6 +37,7 @@ export function PermissionsUI({
 	userId,
 	orgId,
 	userRoles,
+	userIsSuperAdmin,
 }: {
 	locations: ListLocationsByOrgIdOutput
 	roles: GetRolesOutput
@@ -42,6 +45,7 @@ export function PermissionsUI({
 	userId: string
 	orgId: string
 	userRoles: GetRolesOutput
+	userIsSuperAdmin: boolean
 }) {
 	const search = useSearchParams()
 
@@ -63,7 +67,15 @@ export function PermissionsUI({
 
 	// If no locationSlug, show list view
 	if (!locationSlug) {
-		return <LocationsList locations={locations} userRoles={userRoles} orgId={orgId} userId={userId} />
+		return (
+			<LocationsList
+				locations={locations}
+				userRoles={userRoles}
+				orgId={orgId}
+				userId={userId}
+				userIsSuperAdmin={userIsSuperAdmin}
+			/>
+		)
 	}
 
 	// If locationSlug exists, show permissions for that location
@@ -85,11 +97,13 @@ function LocationsList({
 	userRoles,
 	orgId,
 	userId,
+	userIsSuperAdmin,
 }: {
 	locations: ListLocationsByOrgIdOutput
 	userRoles: GetRolesOutput
 	orgId: string
 	userId: string
+	userIsSuperAdmin: boolean
 }) {
 	const router = useRouter()
 	const pathname = usePathname()
@@ -130,94 +144,116 @@ function LocationsList({
 				</div>
 			</div>
 
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-base">Locations</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead>Location Name</TableHead>
-								<TableHead>Type</TableHead>
-								<TableHead>Role</TableHead>
-								<TableHead className="w-[120px] text-center">Actions</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{locations.map((loc) => {
-								// Find the role assigned to this location for the user
-								const userRoleForLocation = userRoles.find((role: RoleOut) =>
-									role.locations?.some((location: { party_id: string }) => location.party_id === loc.id)
-								)
-								return (
-									<TableRow key={loc.id}>
-										<TableCell className="font-medium">{loc.name}</TableCell>
-										<TableCell className="text-muted-foreground capitalize">{loc.kind.toLowerCase()}</TableCell>
-										<TableCell>
-											{userRoleForLocation ? userRoleForLocation.name || userRoleForLocation.slug : 'No role assigned'}
-										</TableCell>
-										<TableCell className="text-center">
-											<Can I="write" this={{ __type: 'location', locationId: loc.id }} passThrough>
-												{(allowed) => {
-													return (
-														<div className="flex items-center justify-center gap-1">
-															<Tooltip>
-																<TooltipTrigger asChild>
-																	<span className="inline-block">
-																		<Button
-																			variant="ghost"
-																			size="sm"
-																			onClick={() => (allowed ? editLocation(loc.slug) : undefined)}
-																			className="h-8 w-8 p-0"
-																			disabled={!allowed}
-																		>
-																			<Edit className="h-4 w-4" />
-																			<span className="sr-only">Edit permissions for {loc.name}</span>
-																		</Button>
-																	</span>
-																</TooltipTrigger>
-																<TooltipContent>
-																	{allowed
-																		? 'Edit permissions for this location'
-																		: "You don't have permission to edit this location"}
-																</TooltipContent>
-															</Tooltip>
-															{userRoleForLocation && (
+			{locations.length === 0 ? (
+				<EmptyState
+					title={userIsSuperAdmin ? 'No locations found' : 'No permissions'}
+					subtitle={
+						<div className="flex flex-col gap-2">
+							<span>
+								{userIsSuperAdmin
+									? 'Get started by creating your first location.'
+									: 'You have no permissions in any location. Ask a super admin to configure your permissions for specific locations.'}
+							</span>
+							{userIsSuperAdmin && (
+								<Button asChild className="mt-2 w-fit">
+									<Link href={`/orgs/${pathname.split('/')[2]}/locations/new`}>Create Location</Link>
+								</Button>
+							)}
+						</div>
+					}
+				/>
+			) : (
+				<Card>
+					<CardHeader>
+						<CardTitle className="text-base">Locations</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<Table>
+							<TableHeader>
+								<TableRow>
+									<TableHead>Location Name</TableHead>
+									<TableHead>Type</TableHead>
+									<TableHead>Role</TableHead>
+									<TableHead className="w-[120px] text-center">Actions</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{locations.map((loc) => {
+									// Find the role assigned to this location for the user
+									const userRoleForLocation = userRoles.find((role: RoleOut) =>
+										role.locations?.some((location: { party_id: string }) => location.party_id === loc.id)
+									)
+									return (
+										<TableRow key={loc.id}>
+											<TableCell className="font-medium">{loc.name}</TableCell>
+											<TableCell className="text-muted-foreground capitalize">{loc.kind.toLowerCase()}</TableCell>
+											<TableCell>
+												{userRoleForLocation
+													? userRoleForLocation.name || userRoleForLocation.slug
+													: 'No role assigned'}
+											</TableCell>
+											<TableCell className="text-center">
+												<Can I="write" this={{ __type: 'location', locationId: loc.id }} passThrough>
+													{(allowed) => {
+														return (
+															<div className="flex items-center justify-center gap-1">
 																<Tooltip>
 																	<TooltipTrigger asChild>
 																		<span className="inline-block">
 																			<Button
 																				variant="ghost"
 																				size="sm"
-																				onClick={() => (allowed ? clearPermissions(loc.id, loc.name) : undefined)}
-																				className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+																				onClick={() => (allowed ? editLocation(loc.slug) : undefined)}
+																				className="h-8 w-8 p-0"
 																				disabled={!allowed}
 																			>
-																				<Trash2 className="h-4 w-4" />
-																				<span className="sr-only">Clear all permissions for {loc.name}</span>
+																				<Edit className="h-4 w-4" />
+																				<span className="sr-only">Edit permissions for {loc.name}</span>
 																			</Button>
 																		</span>
 																	</TooltipTrigger>
 																	<TooltipContent>
 																		{allowed
-																			? 'Clear all permissions for this location'
-																			: "You don't have permission to clear permissions for this location"}
+																			? 'Edit permissions for this location'
+																			: "You don't have permission to edit this location"}
 																	</TooltipContent>
 																</Tooltip>
-															)}
-														</div>
-													)
-												}}
-											</Can>
-										</TableCell>
-									</TableRow>
-								)
-							})}
-						</TableBody>
-					</Table>
-				</CardContent>
-			</Card>
+																{userRoleForLocation && (
+																	<Tooltip>
+																		<TooltipTrigger asChild>
+																			<span className="inline-block">
+																				<Button
+																					variant="ghost"
+																					size="sm"
+																					onClick={() => (allowed ? clearPermissions(loc.id, loc.name) : undefined)}
+																					className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+																					disabled={!allowed}
+																				>
+																					<Trash2 className="h-4 w-4" />
+																					<span className="sr-only">Clear all permissions for {loc.name}</span>
+																				</Button>
+																			</span>
+																		</TooltipTrigger>
+																		<TooltipContent>
+																			{allowed
+																				? 'Clear all permissions for this location'
+																				: "You don't have permission to clear permissions for this location"}
+																		</TooltipContent>
+																	</Tooltip>
+																)}
+															</div>
+														)
+													}}
+												</Can>
+											</TableCell>
+										</TableRow>
+									)
+								})}
+							</TableBody>
+						</Table>
+					</CardContent>
+				</Card>
+			)}
 		</div>
 	)
 }
@@ -464,12 +500,7 @@ function LocationPermissions({
 		<div className="space-y-6 p-6">
 			<div className="flex items-start justify-between gap-4">
 				<div>
-					<div className="flex items-center gap-2 mb-2">
-						<Button variant="ghost" size="sm" onClick={goBack} className="h-8 w-8 p-0">
-							←
-						</Button>
-						<h1 className="text-2xl font-semibold tracking-tight">Permissions</h1>
-					</div>
+					<h1 className="text-2xl font-semibold tracking-tight">Permissions</h1>
 					<p className="text-sm text-muted-foreground">Managing permissions for {locationName}</p>
 				</div>
 				<Button onClick={onSave}>Save</Button>

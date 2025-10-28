@@ -1,6 +1,6 @@
 import { LocationsTable } from '@/components/locations/table'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Can } from '@/lib/casl/Can'
 import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
@@ -34,16 +34,12 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 				</Can>
 			</div>
 			{locations.length === 0 ? (
-				<Empty>
-					<EmptyHeader>
-						<EmptyTitle>No locations found</EmptyTitle>
-						<EmptyDescription>
-							{userIsSuperAdmin
-								? 'Get started by creating your first location.'
-								: 'Only super users can create locations.'}
-						</EmptyDescription>
-					</EmptyHeader>
-				</Empty>
+				<EmptyState
+					title="No locations found"
+					subtitle={
+						userIsSuperAdmin ? 'Get started by creating your first location.' : 'Only super users can create locations.'
+					}
+				/>
 			) : (
 				<LocationsTable locations={locations} />
 			)}
