@@ -4,13 +4,13 @@ import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { ForbiddenError } from '@casl/ability'
 
 export default async function AddLocationPage({ params }: { params: Promise<{ orgSlug: string }> }) {
-	const ability = await getAbilityFor()
-	ForbiddenError.from(ability).throwUnlessCan('write', 'location')
-
 	const { orgSlug } = await params
 
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
+
+	const ability = await getAbilityFor()
+	ForbiddenError.from(ability).throwUnlessCan('write', 'location')
 
 	return <LocationForm orgId={orgId} orgSlug={orgSlug} />
 }
