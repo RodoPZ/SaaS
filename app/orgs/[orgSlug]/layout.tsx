@@ -19,13 +19,13 @@ export default async function RootLayout({
 }>) {
 	const { orgSlug } = await params
 	// Resolve org slug to org ID on server side
-	const { id: orgId, error } = await resolveOrgIdBySlug(orgSlug)
+	const { id: orgId, error: orgError } = await resolveOrgIdBySlug(orgSlug)
 
-	if (error) {
-		if (error instanceof NotFoundError) {
+	if (orgError) {
+		if (orgError instanceof NotFoundError) {
 			return notFound()
 		} else {
-			throw new Error(error.message)
+			throw new Error(orgError.message)
 		}
 	}
 
@@ -40,7 +40,10 @@ export default async function RootLayout({
 	}
 
 	const orgData = org.data
-	const rules = await getRulesForUser()
+	const { rules, error: rulesError } = await getRulesForUser()
+	if (rulesError) {
+		throw new Error()
+	}
 
 	return (
 		<NextIntlClientProvider>
