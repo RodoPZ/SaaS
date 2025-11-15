@@ -36,10 +36,12 @@ export default function GlobalError({ error }: { error: unknown }) {
 	}
 
 	return (
-		<main className="mx-auto max-w-xl p-6 text-center">
+		<main className="mx-auto max-w-xl p-6 text-center h-screen flex flex-col" style={{ marginTop: '10%' }}>
 			<h1 className="text-2xl font-semibold">Something went wrong</h1>
 			<p className="mt-2 text-muted-foreground">Please try again.</p>
-			<button className="btn mt-4">Reload</button>
+			<button className="btn mt-4" onClick={() => window.location.reload()}>
+				Reload
+			</button>
 		</main>
 	)
 }

@@ -20,7 +20,16 @@ export default async function RootLayout({
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
 	const org = await showOrganization(orgId)
-	if (!org) throw notFound()
+
+	if (!org.success) {
+		if (org.status === 404) {
+			return notFound()
+		} else {
+			throw new Error(org.error.message)
+		}
+	}
+
+	const orgData = org.data
 	const rules = await getRulesForUser()
 
 	return (
@@ -33,7 +42,7 @@ export default async function RootLayout({
 						} as React.CSSProperties
 					}
 				>
-					<AppSidebar organization={org} />
+					<AppSidebar organization={orgData} />
 					<SidebarInset>
 						<header className="bg-background sticky top-0 flex shrink-0 items-center gap-2 border-b p-4">
 							<SidebarTrigger className="-ml-1" />
