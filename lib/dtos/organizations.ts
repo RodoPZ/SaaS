@@ -7,29 +7,4 @@ export const OrganizationOutSchema = z.object({
 	slug: z.string().nullable(), // organization slug or null
 })
 
-export const ListUserOrganizationsOutputSchema = z.array(OrganizationOutSchema)
 export type OrganizationOut = z.infer<typeof OrganizationOutSchema>
-export type ListUserOrganizationsOutput = z.infer<typeof ListUserOrganizationsOutputSchema>
-
-// Create Organization DTOs
-export const CreateOrganizationInputSchema = z.object({
-	userId: z.string().uuid(),
-	legal_name: z.string().min(2, {
-		message: 'Legal name must be at least 2 characters.',
-	}),
-	trade_name: z.string().optional(),
-	description: z.string().optional(),
-})
-
-export type CreateOrganizationInput = z.infer<typeof CreateOrganizationInputSchema>
-
-export const CreateOrganizationOutputSchema = z.object({
-	party_id: z.string().uuid(),
-	legal_name: z.string(),
-	trade_name: z.string().nullable(),
-	notes: z.string().nullable(),
-	created_at: z.string(),
-	slug: z.string(),
-})
-
-export type CreateOrganizationOutput = z.infer<typeof CreateOrganizationOutputSchema>

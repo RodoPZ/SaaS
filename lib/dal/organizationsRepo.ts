@@ -1,51 +1,32 @@
 // lib/dal/organizationsRepo.ts
 import { createClient } from '@/lib/supabase/server'
+import { NotFoundError } from '../errors'
 import { Database } from '../types/database'
 
-type MembershipRow = Database['public']['Tables']['user_organization_memberships']['Row']
-type OrganizationRow = Database['public']['Tables']['organizations']['Row']
-type OrganizationInsert = Database['public']['Tables']['organizations']['Insert']
-type PartyRow = Database['public']['Tables']['party']['Row']
+/**
+ * # Checklist
+ * - [ ] Define all necesary types for the query using Supabase Database types
+ * - [ ] Make sure there is a RLS policy that protects the table
+ * - [ ] Get data from the database
+ * - [ ] Throw a not found error if the query returns null
+ * - [ ] Throw a general error if the query fails
+ * - [ ] Return the raw data
+ */
 
-type MembershipWithOrganization = Pick<MembershipRow, 'id'> & {
-	organization:
-		| (Pick<OrganizationRow, 'party_id' | 'legal_name' | 'trade_name'> & {
-				party: (Pick<PartyRow, 'slug'> & {}) | null
-		  })
-		| null
-}
+type OrganizationRow = Database['public']['Tables']['organizations']['Row']
+type PartyRow = Database['public']['Tables']['party']['Row']
 
 type OrganizationWithParty = Pick<OrganizationRow, 'party_id' | 'legal_name' | 'trade_name' | 'created_at'> & {
 	party: Pick<PartyRow, 'slug'> | null
 }
 
-type organizationCreateData = Pick<OrganizationInsert, 'legal_name' | 'trade_name' | 'notes'>
-
-export async function listOrganizationsForUser(userId: string): Promise<MembershipWithOrganization[]> {
-	const supabase = await createClient()
-
-	const { data, error } = await supabase
-		.from('user_organization_memberships')
-		.select(
-			`
-      organization:organizations (
-        party_id,
-        legal_name,
-        trade_name,
-				party:party (
-					slug
-				)
-      )
-    `
-		)
-		.eq('user_id', userId)
-
-	if (error) throw error
-	if (!data) return []
-	return data as unknown as MembershipWithOrganization[]
-}
-
-export async function showOrganizationById(orgId: string): Promise<OrganizationWithParty | null> {
+/**
+ * * Protected by RLS on organizations table (details) + party table (slug)
+ *
+ * @param orgId
+ * @returns
+ */
+export async function showOrganizationById(orgId: string): Promise<OrganizationWithParty> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase
@@ -64,27 +45,8 @@ export async function showOrganizationById(orgId: string): Promise<OrganizationW
 		.eq('party_id', orgId)
 		.maybeSingle()
 
-	if (error) throw error
-	return data as unknown as OrganizationWithParty | null
-}
+	if (!data) throw new NotFoundError()
+	if (error) throw new Error()
 
-export async function createOrganization(userId: string, data: organizationCreateData) {
-	const supabase = await createClient()
-
-	// Generate slug
-	const partySlug = `org-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-
-	// Use a database function to ensure atomic transaction
-	const { data: result, error } = await supabase.rpc('create_organization', {
-		p_legal_name: data.legal_name,
-		p_party_slug: partySlug,
-		p_user_id: userId,
-		p_trade_name: data.trade_name || null,
-		p_notes: data.notes || null,
-	})
-
-	if (error) throw error
-
-	// The function returns an array, so we need the first result
-	return result[0]
+	return data as unknown as OrganizationWithParty
 }

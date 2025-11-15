@@ -1,3 +1,4 @@
+import type { Database } from '@/lib/types/database'
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
@@ -41,6 +42,44 @@ export async function updateSession(request: NextRequest) {
 		const url = request.nextUrl.clone()
 		url.pathname = '/auth/login'
 		return NextResponse.redirect(url)
+	}
+
+	if (user && (request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/orgs')) {
+		const { data: memberships, error } = await supabase
+			.from('user_organization_memberships')
+			.select(
+				`
+				organization:organizations (
+					party_id,
+					legal_name,
+					trade_name,
+					party:party (
+						slug
+					)
+				)
+			`
+			)
+			.eq('user_id', user.sub)
+			.limit(1)
+
+		if (!error && memberships && memberships.length > 0) {
+			type MembershipWithOrg = Database['public']['Tables']['user_organization_memberships']['Row'] & {
+				organization:
+					| (Database['public']['Tables']['organizations']['Row'] & {
+							party: Database['public']['Tables']['party']['Row'] | null
+					  })
+					| null
+			}
+
+			const membership = memberships[0] as unknown as MembershipWithOrg
+			const org = membership.organization
+			const slug = org?.party?.slug
+			if (slug) {
+				const url = request.nextUrl.clone()
+				url.pathname = `/orgs/${slug}`
+				return NextResponse.redirect(url)
+			}
+		}
 	}
 
 	// IMPORTANT: You *must* return the supabaseResponse object as it is.

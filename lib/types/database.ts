@@ -1249,10 +1249,7 @@ export type Database = {
         Args: { email: string; uid: string }
         Returns: string
       }
-      _slugify_name: {
-        Args: { name: string }
-        Returns: string
-      }
+      _slugify_name: { Args: { name: string }; Returns: string }
       assign_user_location_permissions: {
         Args: {
           p_create_custom?: boolean

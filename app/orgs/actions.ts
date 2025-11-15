@@ -1,18 +1,32 @@
 // app/orgs/actions.ts
 'use server'
 
-import { listOrganizationsService, showOrganizationService } from '@/lib/services/organizations'
-import { createClient } from '@/lib/supabase/server'
+import { ActionResponse, response } from '@/lib/actions/response'
+import { OrganizationOut } from '@/lib/dtos/organizations'
+import { showOrganizationService } from '@/lib/services/organizations'
 
-export async function listOrganizations() {
-	const supabase = await createClient()
-	const { data } = await supabase.auth.getUser()
-	const user = data!.user!
+/**
+ * # Checklist
+ * - [ ] Make sure the frontend is sending the correct data
+ * - [ ] Call the service
+ * # in the Frontend:
+ * - [ ] if the service returns null, return a not found error
+ * - [ ] if the service returns an error, return a bad request error
+ */
 
-	// Returns data validated against ListUserOrganizationsOutput
-	return listOrganizationsService(user.id)
-}
+/**
+ * # Protect null with not found
+ *
+ * @param orgId
+ * @returns
+ */
 
-export async function showOrganization(orgId: string) {
-	return showOrganizationService(orgId)
+export async function showOrganization(orgId: string): Promise<ActionResponse<OrganizationOut>> {
+	try {
+		const organization = await showOrganizationService(orgId)
+		return response<OrganizationOut>(organization)
+	} catch (error) {
+		const err = error instanceof Error ? error : new Error()
+		return response(err)
+	}
 }
