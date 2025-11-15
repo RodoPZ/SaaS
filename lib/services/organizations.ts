@@ -27,7 +27,7 @@ export async function showOrganizationService(orgId: string): Promise<Organizati
 	// Map raw data to output format that extends OrganizationOutSchema
 	const mapped = {
 		id: rawData.party_id,
-		name: 123123,
+		name: rawData.trade_name ?? rawData.legal_name ?? 'Unnamed Organization',
 		slug: rawData.party?.slug ?? null,
 	}
 

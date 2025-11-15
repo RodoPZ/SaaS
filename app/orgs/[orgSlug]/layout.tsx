@@ -4,6 +4,7 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { AbilityProvider } from '@/lib/casl/AbilityProvider'
 import { getRulesForUser } from '@/lib/casl/getRules'
+import { NotFoundError } from '@/lib/errors'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { NextIntlClientProvider } from 'next-intl'
 import { notFound } from 'next/navigation'
@@ -18,7 +19,16 @@ export default async function RootLayout({
 }>) {
 	const { orgSlug } = await params
 	// Resolve org slug to org ID on server side
-	const orgId = await resolveOrgIdBySlug(orgSlug)
+	const { id: orgId, error } = await resolveOrgIdBySlug(orgSlug)
+
+	if (error) {
+		if (error instanceof NotFoundError) {
+			return notFound()
+		} else {
+			throw new Error(error.message)
+		}
+	}
+
 	const org = await showOrganization(orgId)
 
 	if (!org.success) {
