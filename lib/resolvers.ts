@@ -2,6 +2,7 @@
 import { NotFoundError } from '@/lib/errors'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
+import { notFound } from 'next/navigation'
 
 type PartyRow = Database['public']['Tables']['party']['Row']
 type UsersRow = Database['public']['Tables']['users']['Row']
@@ -31,12 +32,24 @@ async function resolvePartyIdBySlug(slug: string, kind?: PartyRow['kind']): Prom
 }
 
 /** Organization: slug -> party_id */
-export async function resolveOrgIdBySlug(orgSlug: string): Promise<ResolverResult> {
+export async function resolveOrgIdBySlugSafe(orgSlug: string): Promise<ResolverResult> {
 	return resolvePartyIdBySlug(orgSlug, 'ORGANIZATION')
 }
 
+export async function resolveOrgIdBySlug(orgSlug: string): Promise<string> {
+	const { id, error } = await resolveOrgIdBySlugSafe(orgSlug)
+	if (error) {
+		if (error instanceof NotFoundError) {
+			return notFound()
+		} else {
+			throw new Error(error.message)
+		}
+	}
+	return id
+}
+
 /** User: slug -> user.id (via party) */
-export async function resolveUserIdBySlug(userSlug: string): Promise<ResolverResult> {
+export async function resolveUserIdBySlugSafe(userSlug: string): Promise<ResolverResult> {
 	const supabase = await createClient()
 
 	const party = await resolvePartyIdBySlug(userSlug, 'PERSON')
@@ -55,7 +68,31 @@ export async function resolveUserIdBySlug(userSlug: string): Promise<ResolverRes
 	return { id: data.id, error: null }
 }
 
+export async function resolveUserIdBySlug(userSlug: string): Promise<string> {
+	const { id, error } = await resolveUserIdBySlugSafe(userSlug)
+	if (error) {
+		if (error instanceof NotFoundError) {
+			return notFound()
+		} else {
+			throw new Error(error.message)
+		}
+	}
+	return id
+}
+
 /** Location: slug -> party_id */
-export async function resolveLocationIdBySlug(locationSlug: string): Promise<ResolverResult> {
+export async function resolveLocationIdBySlugSafe(locationSlug: string): Promise<ResolverResult> {
 	return resolvePartyIdBySlug(locationSlug, 'LOCATION')
+}
+
+export async function resolveLocationIdBySlug(locationSlug: string): Promise<string> {
+	const { id, error } = await resolveLocationIdBySlugSafe(locationSlug)
+	if (error) {
+		if (error instanceof NotFoundError) {
+			return notFound()
+		} else {
+			throw new Error(error.message)
+		}
+	}
+	return id
 }

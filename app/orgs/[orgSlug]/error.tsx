@@ -10,10 +10,7 @@ interface ErrorWithName extends Error {
 }
 
 export default function GlobalError({ error }: { error: unknown }) {
-	const isForbidden =
-		(error as ErrorWithName)?.name === 'ForbiddenError' ||
-		(error as ErrorWithName)?.code === 403 ||
-		(error as ErrorWithName)?.status === 403
+	const isForbidden = (error as ErrorWithName)?.status === 403
 
 	useEffect(() => {
 		// Optional: log to Sentry or console

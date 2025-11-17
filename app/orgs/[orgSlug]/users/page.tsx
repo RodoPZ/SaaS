@@ -8,7 +8,6 @@ export default async function Page({ params }: { params: { orgSlug: string } }) 
 
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
-
 	const users = await listUsers(orgId)
 
 	// Get current user ID
