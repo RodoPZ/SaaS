@@ -26,7 +26,7 @@ type ErrorResponse = {
 	data: null
 	error: {
 		message: string
-		code:
+		code?:
 			| NotFoundErrorCode
 			| ForbiddenErrorCode
 			| ValidationErrorCode
@@ -63,7 +63,7 @@ export function response<T, TMeta = unknown>(
 			return {
 				status: arg.status,
 				data: null,
-				error: { message: arg.message, code: arg.code },
+				error: arg,
 				success: false,
 			}
 		}
@@ -72,7 +72,7 @@ export function response<T, TMeta = unknown>(
 		return {
 			status: 500,
 			data: null,
-			error: { message: 'Internal server error', code: 'INTERNAL_SERVER_ERROR' },
+			error: arg,
 			success: false,
 		}
 	}
