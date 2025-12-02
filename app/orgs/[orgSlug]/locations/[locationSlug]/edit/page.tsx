@@ -2,8 +2,7 @@ import { LocationForm } from '@/components/locations/location-form'
 import { getAbilityFor } from '@/lib/casl/buildAbility.server'
 import { resolveLocationIdBySlug, resolveOrgIdBySlug } from '@/lib/resolvers'
 import { ForbiddenError } from '@casl/ability'
-import { notFound } from 'next/navigation'
-import { showLocation } from '../../actions'
+import { showLocation, updateLocationSafe } from '../../actions'
 
 export default async function EditLocationPage({
 	params,
@@ -20,7 +19,5 @@ export default async function EditLocationPage({
 
 	const location = await showLocation(locationId)
 
-	if (!location) return notFound()
-
-	return <LocationForm orgId={orgId} orgSlug={orgSlug} location={location} />
+	return <LocationForm orgId={orgId} orgSlug={orgSlug} location={location} updateLocation={updateLocationSafe} />
 }

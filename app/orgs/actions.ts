@@ -4,7 +4,6 @@
 import { ActionResponse, response } from '@/lib/actions/response'
 import { OrganizationOut } from '@/lib/dtos/organizations'
 import { showOrganizationService } from '@/lib/services/organizations'
-import { notFound } from 'next/navigation'
 
 /**
  * # Checklist
@@ -33,13 +32,7 @@ export async function showOrganizationSafe(orgId: string): Promise<ActionRespons
 }
 
 export async function showOrganization(orgSlug: string): Promise<OrganizationOut> {
-	const organization = await showOrganizationSafe(orgSlug)
-	if (organization.error) {
-		if (organization.status === 404) {
-			return notFound()
-		} else {
-			throw new Error(organization.error.message)
-		}
-	}
-	return organization.data
+	const { data, error } = await showOrganizationSafe(orgSlug)
+	if (error) throw error
+	return data
 }

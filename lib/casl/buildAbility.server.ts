@@ -12,7 +12,7 @@ export async function getAbilityFor(locationId?: string) {
 export async function isSuperAdmin(): Promise<boolean> {
 	const supabase = await createClient()
 	const { data: auth, error: authErr } = await supabase.auth.getUser()
-	if (authErr) throw authErr
+	if (authErr) throw new Error()
 	const currentUser = auth?.user
 	if (!currentUser) return false
 
@@ -21,7 +21,7 @@ export async function isSuperAdmin(): Promise<boolean> {
 		.select('is_super_admin')
 		.eq('id', currentUser.id)
 		.single()
-	if (meErr) throw meErr
+	if (meErr) throw new Error()
 
 	return me?.is_super_admin || false
 }

@@ -2,6 +2,7 @@
 import { LOCATION_KINDS } from '@/lib/dtos/locations'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
+import { NotFoundError } from '../errors'
 
 type LocationRow = Database['public']['Tables']['locations']['Row']
 
@@ -22,13 +23,13 @@ export async function listLocationsByOrgId(orgId: string): Promise<(LocationRow 
 		.eq('organization_party_id', orgId)
 		.order('name')
 
-	if (locationsError) throw locationsError
+	if (locationsError) throw new Error()
 
 	// Supabase returns null for empty results, so ensure we return an empty array
 	return locations || []
 }
 
-export async function showLocation(locationId: string): Promise<(LocationRow & { party?: { slug: string } }) | null> {
+export async function showLocation(locationId: string): Promise<LocationRow & { party?: { slug: string } }> {
 	const supabase = await createClient()
 
 	// Get location with party slug
@@ -45,7 +46,8 @@ export async function showLocation(locationId: string): Promise<(LocationRow & {
 		.eq('party_id', locationId)
 		.maybeSingle()
 
-	if (locationError) throw locationError
+	if (locationError) throw new Error()
+	if (!location) throw new NotFoundError()
 
 	return location
 }
@@ -71,7 +73,8 @@ export async function createLocation(orgId: string, data: CreateLocationData) {
 		p_slug: null, // Let the function generate the slug
 	})
 
-	if (rpcError) throw rpcError
+	if (rpcError) throw new Error()
+	if (!result) throw new NotFoundError()
 
 	// The RPC returns an array, get the first result
 	return result[0]
@@ -87,7 +90,7 @@ type UpdateLocationData = {
 export async function updateLocation(
 	locationId: string,
 	data: UpdateLocationData
-): Promise<(LocationRow & { party?: { slug: string } }) | null> {
+): Promise<LocationRow & { party?: { slug: string } }> {
 	const supabase = await createClient()
 
 	// Update the location
@@ -111,7 +114,8 @@ export async function updateLocation(
 		)
 		.maybeSingle()
 
-	if (updateError) throw updateError
+	if (updateError) throw new Error()
+	if (!updatedLocation) throw new NotFoundError()
 
 	return updatedLocation
 }
@@ -119,8 +123,18 @@ export async function updateLocation(
 export async function deleteLocation(locationId: string): Promise<void> {
 	const supabase = await createClient()
 
+	// First check if location exists
+	const { data: existingLocation, error: checkError } = await supabase
+		.from('locations')
+		.select('party_id')
+		.eq('party_id', locationId)
+		.maybeSingle()
+
+	if (checkError) throw new Error()
+	if (!existingLocation) throw new NotFoundError()
+
 	// Delete the party (which cascades to delete the location and all related data)
 	const { error: deleteError } = await supabase.from('party').delete().eq('id', locationId)
 
-	if (deleteError) throw deleteError
+	if (deleteError) throw new Error()
 }

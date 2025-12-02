@@ -1,17 +1,25 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { notFound, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { createLocation, updateLocation } from '@/app/orgs/[orgSlug]/locations/actions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { LOCATION_KINDS, LocationOut } from '@/lib/dtos/locations'
+import { ActionResponse } from '@/lib/actions/response'
+import {
+	CreateLocationInput,
+	CreateLocationOutput,
+	LOCATION_KINDS,
+	LocationOut,
+	UpdateLocationInput,
+	UpdateLocationOutput,
+} from '@/lib/dtos/locations'
+import { toast } from 'sonner'
 
 const formSchema = z.object({
 	name: z.string().min(1, {
@@ -27,9 +35,11 @@ interface LocationFormProps {
 	orgId: string
 	orgSlug: string
 	location?: LocationOut // If provided, it's edit mode; if not, it's create mode
+	createLocation?: (locationData: CreateLocationInput) => Promise<ActionResponse<CreateLocationOutput>>
+	updateLocation?: (locationData: UpdateLocationInput) => Promise<ActionResponse<UpdateLocationOutput>>
 }
 
-export function LocationForm({ orgId, orgSlug, location }: LocationFormProps) {
+export function LocationForm({ orgId, orgSlug, location, createLocation, updateLocation }: LocationFormProps) {
 	const router = useRouter()
 	const isNewRecord = !location
 
@@ -52,38 +62,36 @@ export function LocationForm({ orgId, orgSlug, location }: LocationFormProps) {
 	})
 
 	async function handleSubmit(values: LocationFormData) {
-		try {
-			const locationData = {
-				name: values.name,
-				kind: values.kind,
-				timezone: getUserTimezone(),
-				...(values.code && { code: values.code }),
-			}
-
-			let result
-			if (isNewRecord) {
-				// Create mode
-				result = await createLocation({
-					orgId,
-					...locationData,
-				})
-			} else {
-				// Edit mode
-				result = await updateLocation({
-					locationId: location!.id,
-					...locationData,
-				})
-			}
-
-			// Check that we got a result back
-			if (!result) return notFound()
-
-			// Redirect to the location's page using its slug
-			router.push(`/orgs/${orgSlug}/locations/${result.slug}`)
-		} catch (error) {
-			console.error(`Error ${isNewRecord ? 'creating' : 'updating'} location:`, error)
-			alert(`Failed to ${isNewRecord ? 'create' : 'update'} location. Please try again.`)
+		const locationData = {
+			name: values.name,
+			kind: values.kind,
+			timezone: getUserTimezone(),
+			...(values.code && { code: values.code }),
 		}
+
+		let result
+		if (isNewRecord && createLocation) {
+			// Create mode
+			result = await createLocation({
+				orgId,
+				...locationData,
+			})
+		} else if (updateLocation && location) {
+			// Edit mode
+			result = await updateLocation({
+				locationId: location.id,
+				...locationData,
+			})
+		}
+
+		if (!result) return
+		if (result.error) {
+			toast.error(`Error: ${result.status} - ${result.status === 500 ? 'Internal Server Error' : result.error.message}`)
+			return
+		}
+
+		// Redirect to the location's page using its slug directly
+		router.push(`/orgs/${orgSlug}/locations/${result.data.slug}`)
 	}
 
 	return (

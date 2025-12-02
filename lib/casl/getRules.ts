@@ -8,20 +8,17 @@ export type GetRulesForUserResult = {
 	error: Error | null
 }
 
-export async function getRulesForUser(locationId?: string): Promise<GetRulesForUserResult> {
+export async function getRulesForUserSafe(locationId?: string): Promise<GetRulesForUserResult> {
 	const supabase = await createClient()
 
 	// 0) who am I?
 	const { data: auth, error: authError } = await supabase.auth.getUser()
 	if (authError) {
-		return { rules: [], error: new Error() }
+		return { rules: [], error: new Error('Failed to get auth user') }
 	}
 
-	const currentUser = auth?.user
-	if (!currentUser) {
-		// not logged in — no rules, not an error
-		return { rules: [], error: null }
-	}
+	if (!auth?.user) return { rules: [], error: null }
+	const currentUser = auth.user
 
 	// 1) super-admin gets everything
 	const { data: userRow, error: userError } = await supabase
@@ -31,7 +28,7 @@ export async function getRulesForUser(locationId?: string): Promise<GetRulesForU
 		.single()
 
 	if (userError) {
-		return { rules: [], error: new Error() }
+		return { rules: [], error: new Error('Failed to get user') }
 	}
 
 	if (userRow?.is_super_admin) {
@@ -62,7 +59,7 @@ export async function getRulesForUser(locationId?: string): Promise<GetRulesForU
 		.maybeSingle()
 
 	if (assignmentError) {
-		return { rules: [], error: new Error() }
+		return { rules: [], error: new Error('Failed to get assignment') }
 	}
 
 	if (!assignment?.role_id) {
@@ -77,7 +74,7 @@ export async function getRulesForUser(locationId?: string): Promise<GetRulesForU
 		.eq('role_id', assignment.role_id)
 
 	if (rolePermissionsError) {
-		return { rules: [], error: new Error() }
+		return { rules: [], error: new Error('Failed to get role permissions') }
 	}
 
 	const permissionIds = (rolePermissions ?? []).map((rolePermission) => rolePermission.permission_id)
@@ -91,7 +88,7 @@ export async function getRulesForUser(locationId?: string): Promise<GetRulesForU
 		.in('id', permissionIds)
 
 	if (permissionsError) {
-		return { rules: [], error: new Error() }
+		return { rules: [], error: new Error('Failed to get permissions') }
 	}
 
 	// 5) map to CASL rules (location-scoped only)
@@ -109,4 +106,10 @@ export async function getRulesForUser(locationId?: string): Promise<GetRulesForU
 	}
 
 	return { rules, error: null }
+}
+
+export async function getRulesForUser(locationId?: string): Promise<Rule[]> {
+	const result = await getRulesForUserSafe(locationId)
+	if (result.error) throw result.error
+	return result.rules
 }
