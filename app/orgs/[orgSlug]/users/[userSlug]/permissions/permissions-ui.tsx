@@ -39,7 +39,7 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { deleteUserLocationAssignment } from './actions'
+import { deleteUserLocationAssignmentSafe } from './actions'
 
 const customRoleFormSchema = z.object({
 	name: z.string().min(1, {
@@ -55,7 +55,6 @@ export function PermissionsUI({
 	allAvailableRoles,
 	permissions,
 	userId,
-	orgId,
 	userIsSuperAdmin,
 	createRole,
 }: {
@@ -64,7 +63,6 @@ export function PermissionsUI({
 	allAvailableRoles: ListRolesOutput
 	permissions: ListPermissionsOutput
 	userId: string
-	orgId: string
 	userIsSuperAdmin: boolean
 	createRole: (input: CreateRoleInput) => Promise<ActionResponse<CreateRoleOutput>>
 }) {
@@ -74,13 +72,7 @@ export function PermissionsUI({
 	// If no locationSlug, show list view
 	if (!locationSlug) {
 		return (
-			<LocationsList
-				locations={locations}
-				userRoles={userRoles}
-				orgId={orgId}
-				userId={userId}
-				userIsSuperAdmin={userIsSuperAdmin}
-			/>
+			<LocationsList locations={locations} userRoles={userRoles} userId={userId} userIsSuperAdmin={userIsSuperAdmin} />
 		)
 	}
 
@@ -113,45 +105,42 @@ export function PermissionsUI({
 
 function LocationsList({
 	locations,
-	orgId,
 	userId,
 	userIsSuperAdmin,
 	userRoles,
 }: {
 	locations: ListLocationsByOrgIdOutput
 	userRoles: ListRolesOutput
-	orgId: string
 	userId: string
 	userIsSuperAdmin: boolean
 }) {
 	const router = useRouter()
 	const pathname = usePathname()
 
-	const editLocation = (locationSlug: string) => {
-		router.push(`${pathname}?location=${locationSlug}`)
+	// Dialog state for clear permissions confirmation
+	const [clearDialogOpen, setClearDialogOpen] = useState(false)
+	const [locationToClear, setLocationToClear] = useState<{ id: string; name: string } | null>(null)
+
+	const openClearDialog = (locationId: string, locationName: string) => {
+		setLocationToClear({ id: locationId, name: locationName })
+		setClearDialogOpen(true)
 	}
 
-	const clearPermissions = async (locationId: string, locationName: string) => {
-		if (
-			!confirm(`⚠️ WARNING: This will remove ALL permissions for ${locationName}!\n\nThis action cannot be undone.`)
-		) {
-			return
-		}
+	const onClearPermissionsSuccess = () => {
+		setClearDialogOpen(false)
+		toast.success(`Permissions cleared for ${locationToClear?.name}`)
+		setLocationToClear(null)
+		router.refresh()
+	}
 
-		try {
-			await deleteUserLocationAssignment({
-				userId,
-				locationId,
-				orgId,
-			})
+	const clearPermissions = async () => {
+		if (!locationToClear) return
 
-			toast.success(`Permissions cleared for ${locationName}`)
-			// Refresh the page to update the UI
-			window.location.reload()
-		} catch (error) {
-			console.error('Error clearing permissions:', error)
-			toast.error(`Failed to clear permissions for ${locationName}`)
-		}
+		const response = await deleteUserLocationAssignmentSafe({
+			userId,
+			locationId: locationToClear.id,
+		})
+		handleFormResponse(response, onClearPermissionsSuccess)
 	}
 
 	return (
@@ -220,7 +209,9 @@ function LocationsList({
 																			<Button
 																				variant="ghost"
 																				size="sm"
-																				onClick={() => (allowed ? editLocation(loc.slug) : undefined)}
+																				onClick={() =>
+																					allowed ? router.push(`${pathname}?location=${loc.slug}`) : undefined
+																				}
 																				className="h-8 w-8 p-0"
 																				disabled={!allowed}
 																			>
@@ -242,7 +233,7 @@ function LocationsList({
 																				<Button
 																					variant="ghost"
 																					size="sm"
-																					onClick={() => (allowed ? clearPermissions(loc.id, loc.name) : undefined)}
+																					onClick={() => (allowed ? openClearDialog(loc.id, loc.name) : undefined)}
 																					className="h-8 w-8 p-0 text-destructive hover:text-destructive"
 																					disabled={!allowed}
 																				>
@@ -271,6 +262,29 @@ function LocationsList({
 					</CardContent>
 				</Card>
 			)}
+
+			{/* Clear Permissions Confirmation Dialog */}
+			<Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Clear All Permissions</DialogTitle>
+						<DialogDescription>
+							⚠️ WARNING: This will remove ALL permissions for <strong>{locationToClear?.name}</strong>!
+							<br />
+							<br />
+							This action cannot be undone.
+						</DialogDescription>
+					</DialogHeader>
+					<DialogFooter>
+						<Button variant="outline" onClick={() => setClearDialogOpen(false)}>
+							Cancel
+						</Button>
+						<Button variant="destructive" onClick={clearPermissions}>
+							Clear All Permissions
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	)
 }

@@ -26,7 +26,6 @@ export const CreateRoleInputSchema = z
 export const DeleteUserLocationAssignmentInputSchema = z.object({
 	userId: z.string().uuid(),
 	locationId: z.string().uuid(),
-	orgId: z.string().uuid(),
 })
 
 // Output schemas

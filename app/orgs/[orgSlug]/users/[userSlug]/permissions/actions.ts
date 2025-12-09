@@ -2,7 +2,13 @@
 'use server'
 
 import { response } from '@/lib/actions/response'
-import { CreateRoleInputSchema, CreateRoleOutput, ListPermissionsOutput } from '@/lib/dtos/permissions'
+import {
+	CreateRoleInputSchema,
+	CreateRoleOutput,
+	DeleteUserLocationAssignmentInput,
+	DeleteUserLocationAssignmentInputSchema,
+	ListPermissionsOutput,
+} from '@/lib/dtos/permissions'
 import { ListRolesInput, ListRolesInputSchema, ListRolesOutput } from '@/lib/dtos/roles'
 import { ValidationError } from '@/lib/errors'
 import {
@@ -68,7 +74,14 @@ export async function createRoleSafe(input: {
 	}
 }
 
-export async function deleteUserLocationAssignment(input: { userId: string; locationId: string; orgId: string }) {
-	// Call service
-	return deleteUserLocationAssignmentService(input)
+export async function deleteUserLocationAssignmentSafe(input: DeleteUserLocationAssignmentInput) {
+	try {
+		const parsedInput = DeleteUserLocationAssignmentInputSchema.safeParse(input)
+		if (!parsedInput.success) throw new ValidationError(parsedInput.error.issues[0].path.join('.'))
+		await deleteUserLocationAssignmentService(parsedInput.data)
+		return response(null)
+	} catch (error) {
+		const err = error instanceof Error ? error : new Error()
+		throw response(err)
+	}
 }

@@ -26,7 +26,6 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 			allAvailableRoles={roles}
 			permissions={permissions}
 			userId={userId}
-			orgId={orgId}
 			userIsSuperAdmin={userIsSuperAdmin}
 			createRole={createRoleSafe}
 		/>

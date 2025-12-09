@@ -1,5 +1,6 @@
 // lib/dal/permissionsRepo.ts
 import { createClient } from '@/lib/supabase/server'
+import { DeleteUserLocationAssignmentInput } from '../dtos/permissions'
 import { NotFoundError } from '../errors'
 import { Database } from '../types/database'
 
@@ -38,28 +39,30 @@ export async function createRole(input: {
 	return data
 }
 
-export async function deleteUserLocationAssignment(input: { userId: string; locationId: string; orgId: string }) {
+export async function deleteUserLocationAssignment(input: DeleteUserLocationAssignmentInput) {
+	const userId = input.userId
+	const locationId = input.locationId
+
 	const supabase = await createClient()
 
-	// First get the membership ID for this user and org
-	const { data: membership, error: membershipError } = await supabase
-		.from('user_organization_memberships')
-		.select('id')
-		.eq('user_id', input.userId)
-		.eq('organization_party_id', input.orgId)
+	// Load the userLocationAssignment - RLS will handle authorization
+	const { data: assignment, error: assignmentError } = await supabase
+		.from('user_location_assignments')
+		.select(
+			`
+			id,
+			user_organization_memberships!inner(user_id)
+		`
+		)
+		.eq('user_organization_memberships.user_id', userId)
+		.eq('location_id', locationId)
 		.single()
 
-	if (membershipError) throw membershipError
-	if (!membership) throw new Error('User is not a member of this organization')
+	if (assignmentError) throw new Error()
+	if (!assignment) throw new NotFoundError()
 
 	// Delete the location assignment
-	const { error } = await supabase
-		.from('user_location_assignments')
-		.delete()
-		.eq('membership_id', membership.id)
-		.eq('location_id', input.locationId)
+	const { error } = await supabase.from('user_location_assignments').delete().eq('id', assignment.id)
 
-	if (error) throw error
-
-	return { success: true }
+	if (error) throw new Error()
 }

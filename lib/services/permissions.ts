@@ -39,8 +39,5 @@ export async function createRoleService(input: CreateRoleInput) {
 }
 
 export async function deleteUserLocationAssignmentService(input: DeleteUserLocationAssignmentInput) {
-	// Call repository function
-	const result = await deleteUserLocationAssignment(input)
-
-	return result
+	return await deleteUserLocationAssignment(input)
 }
