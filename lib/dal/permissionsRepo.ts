@@ -1,6 +1,5 @@
 // lib/dal/permissionsRepo.ts
 import { createClient } from '@/lib/supabase/server'
-import { DeleteUserLocationAssignmentInput } from '../dtos/permissions'
 import { NotFoundError } from '../errors'
 import { Database } from '../types/database'
 
@@ -39,30 +38,11 @@ export async function createRole(input: {
 	return data
 }
 
-export async function deleteUserLocationAssignment(input: DeleteUserLocationAssignmentInput) {
-	const userId = input.userId
-	const locationId = input.locationId
-
+export async function deleteUserLocationAssignment(userLocationAssignmentId: string) {
 	const supabase = await createClient()
 
-	// Load the userLocationAssignment - RLS will handle authorization
-	const { data: assignment, error: assignmentError } = await supabase
-		.from('user_location_assignments')
-		.select(
-			`
-			id,
-			user_organization_memberships!inner(user_id)
-		`
-		)
-		.eq('user_organization_memberships.user_id', userId)
-		.eq('location_id', locationId)
-		.single()
-
-	if (assignmentError) throw new Error()
-	if (!assignment) throw new NotFoundError()
-
-	// Delete the location assignment
-	const { error } = await supabase.from('user_location_assignments').delete().eq('id', assignment.id)
+	// Delete the location assignment directly by ID - RLS will handle authorization
+	const { error } = await supabase.from('user_location_assignments').delete().eq('id', userLocationAssignmentId)
 
 	if (error) throw new Error()
 }

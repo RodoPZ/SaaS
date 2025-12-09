@@ -23,7 +23,14 @@ export const RoleOutSchema = z.object({
 	isSystem: z.boolean(),
 	isGlobal: z.boolean(),
 	permissionIds: z.array(z.string().uuid()).optional(),
-	locationIds: z.array(z.string().uuid()).optional(),
+	roleLocations: z
+		.array(
+			z.object({
+				locationId: z.string().uuid(),
+				userLocationAssignmentId: z.string().uuid(),
+			})
+		)
+		.optional(),
 })
 
 export type ListRolesInput = z.infer<typeof ListRolesInputSchema>

@@ -71,14 +71,14 @@ export function PermissionsUI({
 
 	// If no locationSlug, show list view
 	if (!locationSlug) {
-		return (
-			<LocationsList locations={locations} userRoles={userRoles} userId={userId} userIsSuperAdmin={userIsSuperAdmin} />
-		)
+		return <LocationsList locations={locations} userRoles={userRoles} userIsSuperAdmin={userIsSuperAdmin} />
 	}
 
 	const location = locations.find((loc: LocationOut) => loc.slug === locationSlug)
 	if (!location) throw new NotFoundError()
-	const locationUserRole = userRoles.find((role: RoleOut) => role.locationIds?.includes(location.id))
+	const locationUserRole = userRoles.find((role: RoleOut) =>
+		role.roleLocations?.some((rl) => rl.locationId === location.id)
+	)
 	const rolePermissions = locationUserRole?.permissionIds?.map((permissionId) =>
 		permissions.find((p) => p.id === permissionId)
 	)
@@ -105,13 +105,11 @@ export function PermissionsUI({
 
 function LocationsList({
 	locations,
-	userId,
 	userIsSuperAdmin,
 	userRoles,
 }: {
 	locations: ListLocationsByOrgIdOutput
 	userRoles: ListRolesOutput
-	userId: string
 	userIsSuperAdmin: boolean
 }) {
 	const router = useRouter()
@@ -136,10 +134,20 @@ function LocationsList({
 	const clearPermissions = async () => {
 		if (!locationToClear) return
 
-		const response = await deleteUserLocationAssignmentSafe({
-			userId,
-			locationId: locationToClear.id,
-		})
+		// Find the role assignment for this location
+		const userRoleForLocation = userRoles.find((role: RoleOut) =>
+			role.roleLocations?.some((rl) => rl.locationId === locationToClear.id)
+		)
+		const assignmentId = userRoleForLocation?.roleLocations?.find(
+			(rl) => rl.locationId === locationToClear.id
+		)?.userLocationAssignmentId
+
+		if (!assignmentId) {
+			toast.error('Could not find assignment for this location')
+			return
+		}
+
+		const response = await deleteUserLocationAssignmentSafe(assignmentId)
 		handleFormResponse(response, onClearPermissionsSuccess)
 	}
 
@@ -188,7 +196,9 @@ function LocationsList({
 							<TableBody>
 								{locations.map((loc) => {
 									// Find the role assigned to this location for the user
-									const userRoleForLocation = userRoles.find((role: RoleOut) => role.locationIds?.includes(loc.id))
+									const userRoleForLocation = userRoles.find((role: RoleOut) =>
+										role.roleLocations?.some((rl) => rl.locationId === loc.id)
+									)
 									return (
 										<TableRow key={loc.id}>
 											<TableCell className="font-medium">{loc.name}</TableCell>

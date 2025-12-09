@@ -23,11 +23,6 @@ export const CreateRoleInputSchema = z
 		}
 	)
 
-export const DeleteUserLocationAssignmentInputSchema = z.object({
-	userId: z.string().uuid(),
-	locationId: z.string().uuid(),
-})
-
 // Output schemas
 export const PermissionOutSchema = z.object({
 	id: z.string().uuid(),
@@ -52,6 +47,6 @@ export const ListPermissionsOutputSchema = z.array(PermissionOutSchema)
 // Type exports
 export type CreateRoleInput = z.infer<typeof CreateRoleInputSchema>
 export type CreateRoleOutput = z.infer<typeof CreateRoleOutputSchema>
-export type DeleteUserLocationAssignmentInput = z.infer<typeof DeleteUserLocationAssignmentInputSchema>
+export type DeleteUserLocationAssignmentInput = string
 export type PermissionOut = z.infer<typeof PermissionOutSchema>
 export type ListPermissionsOutput = z.infer<typeof ListPermissionsOutputSchema>

@@ -13,7 +13,10 @@ type RoleWithNestedPermissions = RoleRow & {
 
 export interface RoleWithPermissions extends RoleRow {
 	permissionIds?: string[]
-	locationIds?: string[] // location IDs for userId-filtered queries
+	roleLocations?: Array<{
+		locationId: string
+		userLocationAssignmentId: string
+	}>
 }
 
 export interface ListRolesParams {
@@ -23,7 +26,7 @@ export interface ListRolesParams {
 export async function listRoles({ orgId, userId, params }: ListRolesInput): Promise<RoleWithPermissions[]> {
 	const supabase = await createClient()
 
-	let locationIdsByRole = new Map<string, string[]>()
+	let locationsByRole = new Map<string, Array<{ locationId: string; userLocationAssignmentId: string }>>()
 
 	// Build the base query with permissions included if requested
 	let selectFields = `
@@ -50,6 +53,7 @@ export async function listRoles({ orgId, userId, params }: ListRolesInput): Prom
 			.from('user_location_assignments')
 			.select(
 				`
+				id,
 				role_id,
 				location_id,
 				user_organization_memberships!inner(user_id, organization_party_id)
@@ -62,10 +66,14 @@ export async function listRoles({ orgId, userId, params }: ListRolesInput): Prom
 		if (!locAssignments) return []
 
 		const uniqueRoleIds = [...new Set(locAssignments.map((a) => a.role_id).filter(Boolean))]
-		locationIdsByRole = new Map<string, string[]>(
+		locationsByRole = new Map<string, Array<{ locationId: string; userLocationAssignmentId: string }>>(
 			uniqueRoleIds.map((roleId) => {
-				const locationIds = locAssignments.filter((a) => a.role_id === roleId).map((a) => a.location_id)
-				return [roleId, locationIds]
+				const roleAssignments = locAssignments.filter((a) => a.role_id === roleId)
+				const locations = roleAssignments.map((a) => ({
+					locationId: a.location_id,
+					userLocationAssignmentId: a.id,
+				}))
+				return [roleId, locations]
 			})
 		)
 		rolesQuery = rolesQuery.in('id', uniqueRoleIds)
@@ -79,15 +87,15 @@ export async function listRoles({ orgId, userId, params }: ListRolesInput): Prom
 	if (rolesError) throw Error()
 	if (!roleRows) return []
 
-	const locationsByRole: Record<string, string[]> = {}
-	if (userId && locationIdsByRole.size > 0) {
-		for (const [roleId, locationIds] of locationIdsByRole.entries()) {
-			locationsByRole[roleId] = locationIds
+	const roleLocationsByRole: Record<string, Array<{ locationId: string; userLocationAssignmentId: string }>> = {}
+	if (userId && locationsByRole.size > 0) {
+		for (const [roleId, roleLocations] of locationsByRole.entries()) {
+			roleLocationsByRole[roleId] = roleLocations
 		}
 	}
 
 	return (roleRows as unknown as RoleWithNestedPermissions[]).map((role) => {
-		const roleLocations = userId && role.id && locationsByRole[role.id] ? locationsByRole[role.id] : undefined
+		const roleLocations = userId && role.id && roleLocationsByRole[role.id] ? roleLocationsByRole[role.id] : undefined
 		return {
 			...role,
 			...(params?.includeFields?.permissions
@@ -95,7 +103,7 @@ export async function listRoles({ orgId, userId, params }: ListRolesInput): Prom
 						permissionIds: role.role_permissions?.map((rp) => rp.permissions.id).filter(Boolean) || [],
 					}
 				: {}),
-			...(roleLocations && Array.isArray(roleLocations) ? { locationIds: roleLocations } : {}),
+			...(roleLocations && Array.isArray(roleLocations) ? { roleLocations } : {}),
 		}
 	})
 }

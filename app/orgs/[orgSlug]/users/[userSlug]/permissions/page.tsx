@@ -19,6 +19,8 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 		isSuperAdmin(),
 	])
 
+	console.log('userRoles', userRoles)
+
 	return (
 		<PermissionsUI
 			locations={locations}

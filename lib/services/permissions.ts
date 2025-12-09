@@ -1,11 +1,6 @@
 // lib/services/permissions.ts
 import { createRole, deleteUserLocationAssignment, listPermissions } from '@/lib/dal/permissionsRepo'
-import {
-	CreateRoleInput,
-	CreateRoleOutputSchema,
-	DeleteUserLocationAssignmentInput,
-	ListPermissionsOutputSchema,
-} from '@/lib/dtos/permissions'
+import { CreateRoleInput, CreateRoleOutputSchema, ListPermissionsOutputSchema } from '@/lib/dtos/permissions'
 import { ValidationError } from '../errors'
 
 export async function listPermissionsService() {
@@ -38,6 +33,6 @@ export async function createRoleService(input: CreateRoleInput) {
 	return parsedOutput.data
 }
 
-export async function deleteUserLocationAssignmentService(input: DeleteUserLocationAssignmentInput) {
-	return await deleteUserLocationAssignment(input)
+export async function deleteUserLocationAssignmentService(userLocationAssignmentId: string) {
+	return await deleteUserLocationAssignment(userLocationAssignmentId)
 }

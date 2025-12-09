@@ -14,7 +14,7 @@ export async function listRolesService(input: ListRolesInput) {
 		isSystem: role.is_system,
 		isGlobal: role.organization_party_id === null,
 		...(input.params?.includeFields?.permissions ? { permissionIds: role.permissionIds } : {}),
-		...(role.locationIds ? { locationIds: role.locationIds } : {}),
+		...(role.roleLocations ? { roleLocations: role.roleLocations } : {}),
 	}))
 	return mapped
 }
