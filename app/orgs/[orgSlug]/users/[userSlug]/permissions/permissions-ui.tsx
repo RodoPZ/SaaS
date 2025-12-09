@@ -1,5 +1,9 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -12,58 +16,60 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { ActionResponse } from '@/lib/actions/response'
 import { Can } from '@/lib/casl/Can'
+import { handleFormResponse, toToastError } from '@/lib/client-utils'
 import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/dtos/locations'
-import { ListPermissionsOutput } from '@/lib/dtos/permissions'
-import { GetRolesOutput, RoleOut } from '@/lib/dtos/roles'
+import {
+	CreateRoleInput,
+	CreateRoleInputSchema,
+	CreateRoleOutput,
+	ListPermissionsOutput,
+	PermissionOut,
+} from '@/lib/dtos/permissions'
+import { ListRolesOutput, RoleOut } from '@/lib/dtos/roles'
+import { NotFoundError } from '@/lib/errors'
 import { Edit, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { createUserLocationPermissions, deleteUserLocationAssignment } from './actions'
+import { deleteUserLocationAssignment } from './actions'
 
-const toResources = (slugs: readonly string[]) => Array.from(new Set(slugs.map((s) => s.split('.')[0]))).sort()
+const customRoleFormSchema = z.object({
+	name: z.string().min(1, {
+		message: 'Role name is required.',
+	}),
+})
+
+type CustomRoleFormData = z.infer<typeof customRoleFormSchema>
 
 export function PermissionsUI({
 	locations,
-	roles,
+	userRoles,
+	allAvailableRoles,
 	permissions,
 	userId,
 	orgId,
-	userRoles,
 	userIsSuperAdmin,
+	createRole,
 }: {
 	locations: ListLocationsByOrgIdOutput
-	roles: GetRolesOutput
+	userRoles: ListRolesOutput
+	allAvailableRoles: ListRolesOutput
 	permissions: ListPermissionsOutput
 	userId: string
 	orgId: string
-	userRoles: GetRolesOutput
 	userIsSuperAdmin: boolean
+	createRole: (input: CreateRoleInput) => Promise<ActionResponse<CreateRoleOutput>>
 }) {
 	const search = useSearchParams()
-
-	// Check if we're viewing a specific location or the list
 	const locationSlug = search.get('location')
-
-	// Get all permission slugs from permissions prop (only LOCATION scoped)
-	const locationPermissions = useMemo(() => permissions.filter((p) => p.scope === 'LOCATION'), [permissions])
-	const permissionSlugs = useMemo(() => locationPermissions.map((permission) => permission.slug), [locationPermissions])
-
-	// Create mapping from slug to ID for quick lookup
-	const permissionSlugToId = useMemo(() => {
-		const mapping: Record<string, string> = {}
-		locationPermissions.forEach((permission) => {
-			mapping[permission.slug] = permission.id
-		})
-		return mapping
-	}, [locationPermissions])
 
 	// If no locationSlug, show list view
 	if (!locationSlug) {
@@ -78,29 +84,42 @@ export function PermissionsUI({
 		)
 	}
 
+	const location = locations.find((loc: LocationOut) => loc.slug === locationSlug)
+	if (!location) throw new NotFoundError()
+	const locationUserRole = userRoles.find((role: RoleOut) => role.locationIds?.includes(location.id))
+	const rolePermissions = locationUserRole?.permissionIds?.map((permissionId) =>
+		permissions.find((p) => p.id === permissionId)
+	)
+	const role = locationUserRole
+		? {
+				...locationUserRole,
+				permissions: rolePermissions?.filter((p): p is PermissionOut => p !== undefined) ?? [],
+				location: location,
+			}
+		: null
+
 	// If locationSlug exists, show permissions for that location
 	return (
 		<LocationPermissions
-			locationSlug={locationSlug}
-			locations={locations}
-			roles={roles}
-			permissionSlugs={permissionSlugs}
-			permissionSlugToId={permissionSlugToId}
+			location={location}
+			role={role}
+			allAvailableRoles={allAvailableRoles}
+			permissions={permissions}
 			userId={userId}
-			userRoles={userRoles}
+			createRole={createRole}
 		/>
 	)
 }
 
 function LocationsList({
 	locations,
-	userRoles,
 	orgId,
 	userId,
 	userIsSuperAdmin,
+	userRoles,
 }: {
 	locations: ListLocationsByOrgIdOutput
-	userRoles: GetRolesOutput
+	userRoles: ListRolesOutput
 	orgId: string
 	userId: string
 	userIsSuperAdmin: boolean
@@ -180,9 +199,7 @@ function LocationsList({
 							<TableBody>
 								{locations.map((loc) => {
 									// Find the role assigned to this location for the user
-									const userRoleForLocation = userRoles.find((role: RoleOut) =>
-										role.locations?.some((location: { party_id: string }) => location.party_id === loc.id)
-									)
+									const userRoleForLocation = userRoles.find((role: RoleOut) => role.locationIds?.includes(loc.id))
 									return (
 										<TableRow key={loc.id}>
 											<TableCell className="font-medium">{loc.name}</TableCell>
@@ -259,249 +276,177 @@ function LocationsList({
 }
 
 function LocationPermissions({
-	locationSlug,
-	locations,
-	roles,
-	permissionSlugs,
-	permissionSlugToId,
+	location,
+	role,
+	allAvailableRoles,
+	permissions,
 	userId,
-	userRoles,
+	createRole,
 }: {
-	locationSlug: string
-	locations: ListLocationsByOrgIdOutput
-	roles: GetRolesOutput
-	permissionSlugs: string[]
-	permissionSlugToId: Record<string, string>
+	location: LocationOut
+	role: (RoleOut & { location: LocationOut; permissions: ListPermissionsOutput }) | null
+	allAvailableRoles: ListRolesOutput
+	permissions: ListPermissionsOutput
 	userId: string
-	userRoles: GetRolesOutput
+	createRole: (input: CreateRoleInput) => Promise<ActionResponse<CreateRoleOutput>>
 }) {
 	const router = useRouter()
 	const pathname = usePathname()
-
-	const resources = useMemo(() => toResources(permissionSlugs), [permissionSlugs])
-
-	// Find user's primary role (prefer roles with permissions, then fallback to any user role)
-	const userOrgRole = userRoles.find((role) => role.permissions && role.permissions.length > 0) || userRoles[0] // Fallback to first user role
-
-	// Check if user has existing permissions for this location
-	const existingUserPermissions = useMemo(() => {
-		const currentLoc = locations.find((loc: LocationOut) => loc.slug === locationSlug)
-		if (!currentLoc || !userRoles.length) return null
-
-		// Find roles that have this location assigned to the user
-		const relevantRoles = userRoles.filter((role) => role.locations?.some((loc) => loc.party_id === currentLoc.id))
-
-		if (relevantRoles.length === 0) return null
-
-		// Collect all permission slugs from relevant roles
-		const permissionSlugs = new Set<string>()
-		relevantRoles.forEach((role) => {
-			role.permissions.forEach((permission) => {
-				permissionSlugs.add(permission.slug)
-			})
-		})
-
-		return permissionSlugs
-	}, [locationSlug, locations, userRoles])
+	const isNewRole = !role || !role.id
 
 	// selection state - start with existing user permissions or admin role permissions
-	const [selected, setSelected] = useState<Set<string>>(new Set())
-	const [selectedRoleId, setSelectedRoleId] = useState<string>('')
+	const [selectedPermissions, setSelectedPermissions] = useState<PermissionOut[]>([])
+	const [selectedRole, setSelectedRole] = useState<RoleOut | null>(null)
 
 	// modal state for custom role creation
 	const [isCustomRoleModalOpen, setIsCustomRoleModalOpen] = useState(false)
-	const [customRoleName, setCustomRoleName] = useState('')
+
+	// Form for custom role creation
+	const customRoleForm = useForm<CustomRoleFormData>({
+		resolver: zodResolver(customRoleFormSchema),
+		defaultValues: {
+			name: '',
+		},
+	})
 
 	// Track original role permissions to detect modifications
-	const [originalRolePermissions, setOriginalRolePermissions] = useState<Set<string>>(new Set())
+	const [originalRolePermissions, setOriginalRolePermissions] = useState<PermissionOut[]>([])
+	const permissionsByResource = useMemo(() => {
+		return permissions.reduce((acc: Record<string, PermissionOut[]>, p: PermissionOut) => {
+			acc[p.resource] = [...(acc[p.resource] || []), p]
+			return acc
+		}, {})
+	}, [permissions])
 
-	// Initialize permissions based on user's org role (prioritized) or existing location permissions
+	// Initialize all
 	useEffect(() => {
-		if (userOrgRole) {
-			// Always start with user's organization role selected
-			const permissionSlugs = userOrgRole.permissions.map((p) => p.slug)
-			const permissionSet = new Set(permissionSlugs)
-			setSelected(permissionSet)
-			setOriginalRolePermissions(permissionSet)
-			setSelectedRoleId(userOrgRole.id)
-		} else if (existingUserPermissions && existingUserPermissions.size > 0) {
-			// Fallback to existing location permissions if user has no org role
-			setSelected(new Set(existingUserPermissions))
-			setOriginalRolePermissions(new Set(existingUserPermissions))
-			setSelectedRoleId('') // No specific role selected when using existing permissions
+		if (isNewRole) {
+			const customRole = allAvailableRoles.find((role: RoleOut) => role.slug === 'custom')
+			setSelectedPermissions([])
+			setOriginalRolePermissions([])
+			setSelectedRole(customRole ?? null)
+			return
 		}
-	}, [existingUserPermissions, userOrgRole])
+
+		setSelectedPermissions(role.permissions ?? [])
+		setOriginalRolePermissions(role.permissions ?? [])
+		setSelectedRole(role ?? null)
+	}, [role])
 
 	// When a role is selected, populate permissions based on that role
 	const applyRole = (roleId: string) => {
-		const role = roles.find((role: RoleOut) => role.id === roleId)
-		if (role) {
-			if (role.slug === 'custom') {
-				// Custom role - reset all checkboxes for manual selection
-				setSelected(new Set())
-				setOriginalRolePermissions(new Set())
-				setSelectedRoleId(roleId)
-				return
-			}
-			// Extract permission slugs from the role's permissions
-			const permissionSlugs = role.permissions.map((p) => p.slug)
-			const permissionSet = new Set(permissionSlugs)
-			setSelected(permissionSet)
-			setOriginalRolePermissions(permissionSet)
-		} else {
-			// If no role selected, clear all permissions
-			setSelected(new Set())
-			setOriginalRolePermissions(new Set())
-		}
-		setSelectedRoleId(roleId)
+		const role = allAvailableRoles.find((role: RoleOut) => role.id === roleId)
+
+		if (!role) return
+
+		const rolesPermissions: PermissionOut[] = (role.permissionIds ?? [])
+			.map((permissionId) => permissions.find((permission) => permission.id === permissionId))
+			.filter((permission): permission is PermissionOut => permission !== undefined)
+
+		setSelectedPermissions(rolesPermissions)
+		setOriginalRolePermissions(rolesPermissions)
+		setSelectedRole(role ?? null)
 	}
 
-	const toggle = (slug: string) => {
-		setSelected((prev) => {
-			const next = new Set(prev)
-			if (next.has(slug)) {
-				next.delete(slug)
+	const toggle = (permission: PermissionOut) => {
+		setSelectedPermissions((prev: PermissionOut[]) => {
+			if (prev.some((p) => p.id === permission.id)) {
+				return prev.filter((p) => p.id !== permission.id)
 			} else {
-				next.add(slug)
+				return [...prev, permission]
 			}
-			return next
 		})
 	}
 
-	const isReadChecked = (res: string) => selected.has(`${res}.read`)
-	const isWriteChecked = (res: string) => selected.has(`${res}.write`)
+	const isReadChecked = (permissionId: string) => selectedPermissions.some((p) => p.id === permissionId)
+	const isWriteChecked = (permissionId: string) => selectedPermissions.some((p) => p.id === permissionId)
+
+	const readPermissions = permissions.filter((p) => p.action === 'read')
+	const writePermissions = permissions.filter((p) => p.action === 'write')
+
+	const allReadChecked = readPermissions.every((p) => selectedPermissions.some((p2) => p2.id === p.id))
+	const someReadChecked = readPermissions.some((p) => selectedPermissions.some((p2) => p2.id === p.id))
+	const allWriteChecked = writePermissions.every((p) => selectedPermissions.some((p2) => p2.id === p.id))
+	const someWriteChecked = writePermissions.some((p) => selectedPermissions.some((p2) => p2.id === p.id))
 
 	const toggleAllRead = () => {
-		const allReadSlugs = resources.map((res) => `${res}.read`)
-		const allReadSelected = allReadSlugs.every((slug) => selected.has(slug))
-
-		setSelected((prev) => {
-			const next = new Set(prev)
-			if (allReadSelected) {
-				// Uncheck all read permissions
-				allReadSlugs.forEach((slug) => next.delete(slug))
-			} else {
-				// Check all read permissions
-				allReadSlugs.forEach((slug) => next.add(slug))
-			}
-			return next
+		setSelectedPermissions((prev: PermissionOut[]) => {
+			const filtered = prev.filter((p) => p.action !== 'read')
+			return allReadChecked ? filtered : [...filtered, ...readPermissions]
 		})
 	}
 
 	const toggleAllWrite = () => {
-		const allWriteSlugs = resources.map((res) => `${res}.write`)
-		const allWriteSelected = allWriteSlugs.every((slug) => selected.has(slug))
-
-		setSelected((prev) => {
-			const next = new Set(prev)
-			if (allWriteSelected) {
-				// Uncheck all write permissions
-				allWriteSlugs.forEach((slug) => next.delete(slug))
-			} else {
-				// Check all write permissions
-				allWriteSlugs.forEach((slug) => next.add(slug))
-			}
-			return next
+		setSelectedPermissions((prev: PermissionOut[]) => {
+			const filtered = prev.filter((p) => p.action !== 'write')
+			return allWriteChecked ? filtered : [...filtered, ...writePermissions]
 		})
 	}
-
-	const allReadChecked = resources.every((res) => selected.has(`${res}.read`))
-	const someReadChecked = resources.some((res) => selected.has(`${res}.read`))
-	const allWriteChecked = resources.every((res) => selected.has(`${res}.write`))
-	const someWriteChecked = resources.some((res) => selected.has(`${res}.write`))
 
 	// Check if current selection differs from the original permissions
 	const isModifiedFromOriginal = () => {
 		return (
-			selected.size !== originalRolePermissions.size ||
-			![...selected].every((slug) => originalRolePermissions.has(slug))
+			selectedPermissions.length !== originalRolePermissions.length ||
+			!selectedPermissions.every((p) => originalRolePermissions.some((p2) => p2.id === p.id))
 		)
 	}
 
+	// TODO: Make a function or something that checks if trying to save a custom role with permissions
+	//  that are already assigned to a role
 	const onSave = async () => {
-		const selectedRole = roles.find((role: RoleOut) => role.id === selectedRoleId)
-
+		if (!createRole) return
 		// If permissions have been modified from the original permissions, prompt to create custom role
 		if (isModifiedFromOriginal()) {
 			setIsCustomRoleModalOpen(true)
-		} else if (selectedRole?.slug === 'custom') {
-			// Custom role selected but not modified - still open modal
-			setIsCustomRoleModalOpen(true)
-		} else if (selectedRoleId && selectedRole) {
-			// Normal save for predefined roles (no modifications)
-			try {
-				const result = await createUserLocationPermissions({
-					userId,
-					locationId: locationForDisplay!.id,
-					roleId: selectedRoleId,
-				})
-
-				if (result.success) {
-					toast.success('Permissions saved successfully!')
-					goBack()
-				} else {
-					toast.error(`Error: ${result.error}`)
-				}
-			} catch (error) {
-				toast.error(`Error saving permissions: ${error}`)
-			}
 		} else {
-			// No role selected (using existing permissions) - prompt to create custom role
-			setIsCustomRoleModalOpen(true)
+			// Validate input with Zod
+			const input = {
+				userId,
+				locationId: location.id,
+				roleId: selectedRole?.id,
+			}
+
+			const validationResult = CreateRoleInputSchema.safeParse(input)
+			if (!validationResult.success) return toToastError(validationResult.error)
+
+			const result = await createRole(validationResult.data)
+			handleFormResponse(result, () => router.push(pathname))
 		}
 	}
 
-	const onSaveCustomRole = async () => {
-		if (!customRoleName.trim()) {
-			toast.error('Please enter a name for the custom role')
-			return
+	const onSaveCustomRole = async (values: CustomRoleFormData) => {
+		if (!createRole) return
+
+		const permissionIds = Array.from(selectedPermissions.map((p) => p.id))
+
+		// Validate input with Zod
+		const input = {
+			userId,
+			locationId: location.id,
+			name: values.name.trim(),
+			permissionIds,
 		}
 
-		try {
-			const permissionIds = Array.from(selected)
-				.map((slug) => permissionSlugToId[slug])
-				.filter(Boolean)
-
-			const result = await createUserLocationPermissions({
-				userId,
-				locationId: locationForDisplay!.id,
-				createCustom: true,
-				customRoleName: customRoleName.trim(),
-				permissionIds,
-			})
-
-			if (result.success) {
-				toast.success(`Custom role "${customRoleName}" created and assigned successfully!`)
-				// Reset modal state
-				setIsCustomRoleModalOpen(false)
-				setCustomRoleName('')
-				goBack()
-			} else {
-				toast.error(`Error: ${result.error}`)
-			}
-		} catch (error) {
-			toast.error(`Error creating custom role: ${error}`)
+		const validationResult = CreateRoleInputSchema.safeParse(input)
+		if (!validationResult.success) {
+			return toToastError(validationResult.error)
 		}
+
+		const result = await createRole(validationResult.data)
+		handleFormResponse(result, () => router.push(pathname))
 	}
 
 	const onCancelCustomRole = () => {
 		setIsCustomRoleModalOpen(false)
-		setCustomRoleName('')
+		customRoleForm.reset()
 	}
-
-	const goBack = () => {
-		router.push(pathname)
-	}
-
-	const locationForDisplay = locations.find((loc: LocationOut) => loc.slug === locationSlug)
-	const locationName = locationForDisplay?.name || 'Unknown Location'
 
 	return (
 		<div className="space-y-6 p-6">
 			<div className="flex items-start justify-between gap-4">
 				<div>
 					<h1 className="text-2xl font-semibold tracking-tight">Permissions</h1>
-					<p className="text-sm text-muted-foreground">Managing permissions for {locationName}</p>
+					<p className="text-sm text-muted-foreground">Managing permissions for {location.name}</p>
 				</div>
 				<Button onClick={onSave}>Save</Button>
 			</div>
@@ -511,7 +456,7 @@ function LocationPermissions({
 					<div className="flex items-center justify-between">
 						<div>
 							<CardTitle className="text-base">Read / Write Permissions</CardTitle>
-							{existingUserPermissions && (
+							{!!role && (
 								<p className="text-xs text-muted-foreground mt-1">
 									Pre-filled with user&apos;s existing permissions for this location
 								</p>
@@ -519,18 +464,16 @@ function LocationPermissions({
 						</div>
 						<div className="flex items-center gap-2">
 							<span className="text-sm text-muted-foreground">Role:</span>
-							<Select value={selectedRoleId} onValueChange={applyRole}>
+							<Select value={selectedRole?.id ?? ''} onValueChange={applyRole}>
 								<SelectTrigger className="w-[200px]">
-									<SelectValue
-										placeholder={existingUserPermissions ? 'Select a role to override...' : 'Select a role...'}
-									/>
+									<SelectValue placeholder={role ? 'Select a role to override...' : 'Select a role...'} />
 								</SelectTrigger>
 								<SelectContent>
-									{roles.map((role: RoleOut) => (
+									{allAvailableRoles.map((role: RoleOut) => (
 										<SelectItem key={role.id} value={role.id}>
 											{role.name || role.slug}
 											<span className="ml-2 text-xs text-muted-foreground">
-												{role.slug === 'custom' ? '(manual selection)' : `(${role.permissions.length} permissions)`}
+												{role.slug === 'custom' ? '(manual selection)' : `(${role.permissionIds?.length} permissions)`}
 											</span>
 										</SelectItem>
 									))}
@@ -578,36 +521,40 @@ function LocationPermissions({
 							</TableRow>
 						</TableHeader>
 						<TableBody>
-							{resources.map((res) => {
-								const readSlug = `${res}.read`
-								const writeSlug = `${res}.write`
+							{Object.entries(permissionsByResource).map(([resource, permissions], index) => {
+								const readPermission = permissions.find((p) => p.action === 'read')
+								const writePermission = permissions.find((p) => p.action === 'write')
 								return (
-									<TableRow key={res}>
+									<TableRow key={`${resource}-${index}`}>
 										<TableCell className="font-medium capitalize">
-											{res === 'user' ? 'Users' : res === 'location' ? 'Locations' : res}
+											{resource === 'users' ? 'Users' : resource === 'locations' ? 'Locations' : resource}
 										</TableCell>
 										<TableCell className="text-muted-foreground">
 											{/* Replace with i18n lookup like t(`permissions.${res}.desc`) */}
-											{res === 'user' && 'View or edit members'}
-											{res === 'location' && 'View or edit locations'}
-											{res === 'products' && 'View or edit product catalog'}
-											{res === 'orders' && 'View or edit orders'}
-											{res === 'inventory' && 'View or adjust inventory'}
+											{resource === 'users' && 'View or edit members'}
+											{resource === 'locations' && 'View or edit locations'}
+											{resource === 'products' && 'View or edit product catalog'}
+											{resource === 'orders' && 'View or edit orders'}
+											{resource === 'inventory' && 'View or adjust inventory'}
 										</TableCell>
-										<TableCell className="text-center">
-											<Checkbox
-												checked={isReadChecked(res)}
-												onCheckedChange={() => toggle(readSlug)}
-												aria-label={`${res} read`}
-											/>
-										</TableCell>
-										<TableCell className="text-center">
-											<Checkbox
-												checked={isWriteChecked(res)}
-												onCheckedChange={() => toggle(writeSlug)}
-												aria-label={`${res} write`}
-											/>
-										</TableCell>
+										{readPermission && (
+											<TableCell className="text-center">
+												<Checkbox
+													checked={isReadChecked(readPermission.id)}
+													onCheckedChange={() => toggle(readPermission)}
+													aria-label={`${resource} read`}
+												/>
+											</TableCell>
+										)}
+										{writePermission && (
+											<TableCell className="text-center">
+												<Checkbox
+													checked={isWriteChecked(writePermission.id)}
+													onCheckedChange={() => toggle(writePermission)}
+													aria-label={`${resource} write`}
+												/>
+											</TableCell>
+										)}
 									</TableRow>
 								)
 							})}
@@ -627,28 +574,31 @@ function LocationPermissions({
 							you sure you want to proceed?
 						</DialogDescription>
 					</DialogHeader>
-					<div className="grid gap-4 py-4">
-						<div className="grid grid-cols-4 items-center gap-4">
-							<Label htmlFor="role-name" className="text-right">
-								Role Name
-							</Label>
-							<Input
-								id="role-name"
-								value={customRoleName}
-								onChange={(e) => setCustomRoleName(e.target.value)}
-								className="col-span-3"
-								placeholder="Enter a name for the custom role"
+					<Form {...customRoleForm}>
+						<form onSubmit={customRoleForm.handleSubmit(onSaveCustomRole)} className="space-y-4">
+							<FormField
+								control={customRoleForm.control}
+								name="name"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Role Name</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter a name for the custom role" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
 							/>
-						</div>
-					</div>
-					<DialogFooter>
-						<Button variant="outline" onClick={onCancelCustomRole}>
-							Cancel
-						</Button>
-						<Button onClick={onSaveCustomRole} disabled={!customRoleName.trim()}>
-							Create Custom Role
-						</Button>
-					</DialogFooter>
+							<DialogFooter>
+								<Button type="button" variant="outline" onClick={onCancelCustomRole}>
+									Cancel
+								</Button>
+								<Button type="submit" disabled={customRoleForm.formState.isSubmitting}>
+									{customRoleForm.formState.isSubmitting ? 'Creating...' : 'Create Custom Role'}
+								</Button>
+							</DialogFooter>
+						</form>
+					</Form>
 				</DialogContent>
 			</Dialog>
 		</div>

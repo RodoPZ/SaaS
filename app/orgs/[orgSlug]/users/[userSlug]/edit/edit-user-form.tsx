@@ -5,13 +5,14 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { updateUser } from '@/app/orgs/[orgSlug]/users/actions'
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { UserOut } from '@/lib/dtos/users'
+import { ActionResponse } from '@/lib/actions/response'
+import { handleFormResponse } from '@/lib/client-utils'
+import { UpdateUserInput, UserOut } from '@/lib/dtos/users'
 
 const formSchema = z.object({
 	firstName: z.string().min(1, {
@@ -25,8 +26,16 @@ const formSchema = z.object({
 	birthdate: z.string().optional(),
 })
 
-export function EditUserForm({ user, orgSlug, userSlug }: { user: UserOut; orgSlug: string; userSlug: string }) {
+interface EditUserFormProps {
+	user: UserOut
+	orgSlug: string
+	userSlug: string
+	updateUser?: (input: UpdateUserInput) => Promise<ActionResponse<UserOut>>
+}
+
+export function EditUserForm({ user, orgSlug, userSlug, updateUser }: EditUserFormProps) {
 	const router = useRouter()
+	const isNewRecord = !user.id
 
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
@@ -40,23 +49,21 @@ export function EditUserForm({ user, orgSlug, userSlug }: { user: UserOut; orgSl
 	})
 
 	async function onSubmit(values: z.infer<typeof formSchema>) {
-		try {
-			await updateUser({
-				userId: user.id,
-				firstName: values.firstName,
-				lastName: values.lastName,
-				middleName: values.middleName,
-				gender: values.gender,
-				birthdate: values.birthdate,
-			})
+		if (isNewRecord || !updateUser) return
 
-			// Redirect back to the user page
-			router.push(`/orgs/${orgSlug}/users/${userSlug}`)
-		} catch (error) {
-			console.error('Failed to update user:', error)
-			// TODO: Add error modal
-			alert('Failed to update user. Please try again.')
+		const userData = {
+			firstName: values.firstName,
+			lastName: values.lastName,
+			middleName: values.middleName,
+			gender: values.gender,
+			birthdate: values.birthdate,
 		}
+
+		const result = await updateUser({
+			userId: user.id,
+			...userData,
+		})
+		handleFormResponse(result, () => router.push(`/orgs/${orgSlug}/users/${userSlug}`))
 	}
 
 	return (

@@ -18,7 +18,18 @@ export function UsersTableRow({ user, isCurrentUser = false }: { user: UserOut; 
 		>
 			<TableCell className="font-medium flex items-center gap-2">
 				{user.name}
-				{isCurrentUser && <User className="size-4 text-muted-foreground" />}
+				{isCurrentUser && (
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<span className="inline-block">
+								<User className="size-4 text-muted-foreground" />
+							</span>
+						</TooltipTrigger>
+						<TooltipContent>
+							<p>Current User</p>
+						</TooltipContent>
+					</Tooltip>
+				)}
 			</TableCell>
 			<TableCell>{user.email}</TableCell>
 			<TableCell>{user.isSuperAdmin ? 'Super Admin' : 'Personalized'}</TableCell>

@@ -1,18 +1,44 @@
 // app/users/actions.ts
 'use server'
 
-import { UpdateUserInputSchema } from '@/lib/dtos/users'
+import { response } from '@/lib/actions/response'
+import { ListUsersOutput, UpdateUserInputSchema, UserOut } from '@/lib/dtos/users'
+import { ValidationError } from '@/lib/errors'
 import { listUsersService, showUserService, updateUserService } from '@/lib/services/users'
 
+export async function listUsersSafe(organizationId: string) {
+	try {
+		const users = await listUsersService(organizationId)
+		return response<ListUsersOutput>(users)
+	} catch (error) {
+		const err = error instanceof Error ? error : new Error()
+		return response(err)
+	}
+}
+
 export async function listUsers(organizationId: string) {
-	return listUsersService(organizationId)
+	const { data, error } = await listUsersSafe(organizationId)
+	if (error) throw error
+	return data
+}
+
+export async function showUserSafe(userId: string) {
+	try {
+		const user = await showUserService(userId)
+		return response<UserOut>(user)
+	} catch (error) {
+		const err = error instanceof Error ? error : new Error()
+		return response(err)
+	}
 }
 
 export async function showUser(userId: string) {
-	return showUserService(userId)
+	const { data, error } = await showUserSafe(userId)
+	if (error) throw error
+	return data
 }
 
-export async function updateUser(userData: {
+export async function updateUserSafe(userData: {
 	userId: string
 	firstName: string
 	lastName: string
@@ -20,7 +46,14 @@ export async function updateUser(userData: {
 	gender?: string
 	birthdate?: string
 }) {
-	const input = UpdateUserInputSchema.parse(userData)
+	try {
+		const parsedInput = UpdateUserInputSchema.safeParse(userData)
+		if (!parsedInput.success) throw new ValidationError(parsedInput.error.issues[0].path.join('.'))
 
-	return updateUserService(input)
+		const result = await updateUserService(parsedInput.data)
+		return response<UserOut>(result)
+	} catch (error) {
+		const err = error instanceof Error ? error : new Error()
+		return response(err)
+	}
 }

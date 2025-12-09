@@ -1,113 +1,101 @@
 // lib/dal/rolesRepo.ts
 import { createClient } from '@/lib/supabase/server'
+import { ListRolesInput } from '../dtos/roles'
 import { Database } from '../types/database'
 
 type PermissionRow = Database['public']['Tables']['permissions']['Row']
-type LocationRow = Database['public']['Tables']['locations']['Row']
-type AssignableRoleViewRow = Database['public']['Views']['v_assignable_roles']['Row']
-
-type LocationMinimalRow = Pick<LocationRow, 'party_id' | 'name' | 'kind' | 'code'>
-
-export interface RoleWithPermissions extends AssignableRoleViewRow {
-	permissions: PermissionRow[]
-	locations?: LocationMinimalRow[] // for userId-filtered queries
+type RoleRow = Database['public']['Tables']['roles']['Row']
+type RoleWithNestedPermissions = RoleRow & {
+	role_permissions?: Array<{
+		permissions: PermissionRow
+	}>
 }
 
-export async function listRoles(
-	orgId: string,
-	userId?: string,
-	options: { includeSystemRoles?: boolean } = {}
-): Promise<RoleWithPermissions[]> {
+export interface RoleWithPermissions extends RoleRow {
+	permissionIds?: string[]
+	locationIds?: string[] // location IDs for userId-filtered queries
+}
+
+export interface ListRolesParams {
+	includeFields: { permissions?: boolean }
+}
+
+export async function listRoles({ orgId, userId, params }: ListRolesInput): Promise<RoleWithPermissions[]> {
 	const supabase = await createClient()
 
-	let allUserRoleIds: string[] = []
-	let locationAssignments: Array<{ role_id: string; location: LocationMinimalRow }> = []
+	let locationIdsByRole = new Map<string, string[]>()
+
+	// Build the base query with permissions included if requested
+	let selectFields = `
+		id,
+		organization_party_id,
+		slug,
+		name,
+		is_system,
+		created_at,
+		updated_at
+	`
+
+	if (params?.includeFields?.permissions) {
+		selectFields += `,
+		role_permissions(
+			permissions(id)
+		)`
+	}
+
+	let rolesQuery = supabase.from('v_assignable_roles').select(selectFields)
 
 	if (userId) {
-		const { data: memberships, error: membershipError } = await supabase
-			.from('user_organization_memberships')
-			.select('id')
-			.eq('user_id', userId)
-			.eq('organization_party_id', orgId)
-		if (membershipError) throw membershipError
-		if (!memberships?.length) return []
-
-		const membershipIds = memberships.map((m) => m.id)
-
 		const { data: locAssignments, error: locError } = await supabase
 			.from('user_location_assignments')
 			.select(
 				`
 				role_id,
-				locations!inner(
-					party_id,
-					name,
-					kind,
-					code
-				)
+				location_id,
+				user_organization_memberships!inner(user_id, organization_party_id)
 			`
 			)
-			.in('membership_id', membershipIds)
-			.overrideTypes<{ locations: LocationMinimalRow }[]>()
+			.eq('user_organization_memberships.user_id', userId)
+			.eq('user_organization_memberships.organization_party_id', orgId)
+
 		if (locError) throw locError
+		if (!locAssignments) return []
 
-		const locRoleIds = (locAssignments || []).map((assignment) => assignment.role_id)
-		allUserRoleIds = [...new Set(locRoleIds)]
-
-		locationAssignments = (locAssignments || []).map((assignment) => ({
-			role_id: assignment.role_id,
-			location: assignment.locations as LocationMinimalRow,
-		}))
-	}
-
-	let rolesQuery = supabase.from('v_assignable_roles').select<'*', AssignableRoleViewRow>('*')
-
-	if (allUserRoleIds.length > 0) {
-		rolesQuery = rolesQuery.in('id', allUserRoleIds)
-	} else if (options.includeSystemRoles) {
+		const uniqueRoleIds = [...new Set(locAssignments.map((a) => a.role_id).filter(Boolean))]
+		locationIdsByRole = new Map<string, string[]>(
+			uniqueRoleIds.map((roleId) => {
+				const locationIds = locAssignments.filter((a) => a.role_id === roleId).map((a) => a.location_id)
+				return [roleId, locationIds]
+			})
+		)
+		rolesQuery = rolesQuery.in('id', uniqueRoleIds)
+	} else if (orgId) {
 		rolesQuery = rolesQuery.or(`organization_party_id.eq.${orgId},organization_party_id.is.null`)
-	} else {
-		rolesQuery = rolesQuery.eq('organization_party_id', orgId)
 	}
 
+	// Order by replicating the view's sort_key logic: system roles first, then alphabetical
 	const { data: roleRows, error: rolesError } = await rolesQuery.order('sort_key', { ascending: true })
-	if (rolesError) throw rolesError
 
-	const finalRoleIds = roleRows?.map((role) => role.id) || []
+	if (rolesError) throw Error()
+	if (!roleRows) return []
 
-	const { data: rolePermissions, error: permissionsError } = await supabase
-		.from('role_permissions')
-		.select('role_id, permissions(*)')
-		.in('role_id', finalRoleIds)
-
-	if (permissionsError) throw permissionsError
-
-	const permissionsByRole = (rolePermissions || []).reduce(
-		(acc, rolePermission) => {
-			const roleId = rolePermission.role_id
-			if (roleId) {
-				if (!acc[roleId]) acc[roleId] = []
-				acc[roleId].push(rolePermission.permissions as unknown as PermissionRow)
-			}
-			return acc
-		},
-		{} as Record<string, PermissionRow[]>
-	)
-
-	const locationsByRole: Record<string, LocationRow[]> = {}
-	if (userId && locationAssignments.length > 0) {
-		for (const assignment of locationAssignments) {
-			const roleId = assignment.role_id
-			if (!locationsByRole[roleId]) {
-				locationsByRole[roleId] = []
-			}
-			locationsByRole[roleId].push(assignment.location as LocationRow)
+	const locationsByRole: Record<string, string[]> = {}
+	if (userId && locationIdsByRole.size > 0) {
+		for (const [roleId, locationIds] of locationIdsByRole.entries()) {
+			locationsByRole[roleId] = locationIds
 		}
 	}
 
-	return (roleRows || []).map((role) => ({
-		...role,
-		permissions: role.id ? permissionsByRole[role.id] || [] : [],
-		...(userId && role.id && locationsByRole[role.id] ? { locations: locationsByRole[role.id] } : {}),
-	}))
+	return (roleRows as unknown as RoleWithNestedPermissions[]).map((role) => {
+		const roleLocations = userId && role.id && locationsByRole[role.id] ? locationsByRole[role.id] : undefined
+		return {
+			...role,
+			...(params?.includeFields?.permissions
+				? {
+						permissionIds: role.role_permissions?.map((rp) => rp.permissions.id).filter(Boolean) || [],
+					}
+				: {}),
+			...(roleLocations && Array.isArray(roleLocations) ? { locationIds: roleLocations } : {}),
+		}
+	})
 }

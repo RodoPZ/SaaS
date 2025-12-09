@@ -1,11 +1,13 @@
 // lib/services/users.ts
 import { listUsersByOrganization, showUserById, updateUser } from '@/lib/dal/usersRepo'
-import { ListUsersOutputSchema, UpdateUserInput, UpdateUserInputSchema, UserOutSchema } from '@/lib/dtos/users'
+import { ListUsersOutputSchema, UpdateUserInput, UserOutSchema } from '@/lib/dtos/users'
+import { ParameterMissingError, ValidationError } from '../errors'
 
 export async function listUsersService(organizationId: string) {
+	if (!organizationId) throw new ParameterMissingError('organizationId')
+
 	// Get raw data from repository
 	const rawRows = await listUsersByOrganization(organizationId)
-	if (!rawRows) return []
 
 	// Transform raw database structure to business objects
 	const mappedUsers = rawRows
@@ -33,16 +35,17 @@ export async function listUsersService(organizationId: string) {
 		.filter((user) => user !== null)
 
 	// Validate output against DTO to guarantee shape
-	return ListUsersOutputSchema.parse(mappedUsers)
+	const parsedOutput = ListUsersOutputSchema.safeParse(mappedUsers)
+	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
+	return parsedOutput.data
 }
 
 // New service function to get a specific user by ID
 export async function showUserService(userId: string) {
+	if (!userId) throw new ParameterMissingError('userId')
+
 	// Get raw data from repository
 	const user = await showUserById(userId)
-
-	// If no user found, return null
-	if (!user) return null
 
 	// Create display name from first and last name
 	const person = user.party.persons
@@ -62,22 +65,23 @@ export async function showUserService(userId: string) {
 	}
 
 	// Validate output against DTO to guarantee shape
-	return UserOutSchema.parse(mappedUser)
+	const parsedOutput = UserOutSchema.safeParse(mappedUser)
+	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
+	return parsedOutput.data
 }
 
 // Service function to update a user
 export async function updateUserService(input: UpdateUserInput) {
-	// Validate input against DTO
-	const validatedInput = UpdateUserInputSchema.parse(input)
-
 	// Update user in repository
-	const result = await updateUser(validatedInput.userId, {
-		firstName: validatedInput.firstName,
-		middleName: validatedInput.middleName || '',
-		lastName: validatedInput.lastName,
-		gender: validatedInput.gender,
-		birthdate: validatedInput.birthdate,
+	const result = await updateUser(input.userId, {
+		firstName: input.firstName,
+		middleName: input.middleName || '',
+		lastName: input.lastName,
+		gender: input.gender,
+		birthdate: input.birthdate,
 	})
 
-	return result
+	const validatedOutput = UserOutSchema.safeParse(result)
+	if (!validatedOutput.success) throw new ValidationError(validatedOutput.error.issues[0].path.join('.'))
+	return validatedOutput.data
 }

@@ -9,12 +9,7 @@ export default async function UserPage({ params }: { params: Promise<{ orgSlug: 
 
 	// Resolve user slug to user ID on server side
 	const userId = await resolveUserIdBySlug(userSlug)
-
 	const user = await showUser(userId)
-
-	if (!user) {
-		return <div>User not found</div>
-	}
 
 	return (
 		<Card>

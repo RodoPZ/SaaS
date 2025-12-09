@@ -1,12 +1,11 @@
 -- RPC function to assign permissions to a user for a specific location
 -- Handles both system roles and custom role creation
 
-CREATE OR REPLACE FUNCTION assign_user_location_permissions(
+CREATE OR REPLACE FUNCTION create_role(
   p_user_id uuid,
   p_location_id uuid,
   p_role_id uuid DEFAULT NULL,
-  p_create_custom boolean DEFAULT false,
-  p_custom_role_name text DEFAULT NULL,
+  p_name text DEFAULT NULL,
   p_permission_ids uuid[] DEFAULT NULL
 )
 RETURNS jsonb
@@ -41,13 +40,17 @@ BEGIN
   END IF;
 
   -- Handle role assignment
-  IF p_create_custom AND p_custom_role_name IS NOT NULL AND p_permission_ids IS NOT NULL THEN
+  IF p_role_id IS NOT NULL THEN
+    -- Use the provided role ID directly
+    v_role_id := p_role_id;
+
+  ELSIF p_name IS NOT NULL AND p_permission_ids IS NOT NULL THEN
     -- Create custom role
     INSERT INTO roles (organization_party_id, slug, name, is_system)
     VALUES (
       v_organization_party_id,
-      lower(regexp_replace(trim(p_custom_role_name), '[^a-zA-Z0-9]+', '-', 'g')),
-      trim(p_custom_role_name),
+      lower(regexp_replace(trim(p_name), '[^a-zA-Z0-9]+', '-', 'g')),
+      trim(p_name),
       false
     )
     RETURNING id INTO v_new_role_id;
@@ -58,12 +61,8 @@ BEGIN
 
     v_role_id := v_new_role_id;
 
-  ELSIF p_role_id IS NOT NULL THEN
-    -- Use the provided role ID directly
-    v_role_id := p_role_id;
-
   ELSE
-    RAISE EXCEPTION 'Either role_id or (create_custom with custom_role_name and permission_ids) must be provided';
+    RAISE EXCEPTION 'Either role_id or (name and permission_ids) must be provided';
   END IF;
 
   -- Assign role to user for this location
@@ -80,7 +79,7 @@ BEGIN
     'membership_id', v_membership_id,
     'location_id', v_location_party_id,
     'role_id', v_role_id,
-    'custom_role_created', p_create_custom
+    'name', p_name
   ) INTO v_result;
 
   RETURN v_result;

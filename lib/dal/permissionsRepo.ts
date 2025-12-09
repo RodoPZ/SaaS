@@ -1,5 +1,6 @@
 // lib/dal/permissionsRepo.ts
 import { createClient } from '@/lib/supabase/server'
+import { NotFoundError } from '../errors'
 import { Database } from '../types/database'
 
 type PermissionRow = Database['public']['Tables']['permissions']['Row']
@@ -9,31 +10,30 @@ export async function listPermissions(): Promise<PermissionRow[]> {
 
 	const { data, error } = await supabase.from('permissions').select('*').order('resource').order('action')
 
-	if (error) throw error
+	if (error) throw new Error()
 
 	return data || []
 }
 
-export async function createUserLocationPermissions(input: {
+export async function createRole(input: {
 	userId: string
 	locationId: string
 	roleId?: string
-	createCustom?: boolean
-	customRoleName?: string
+	name?: string
 	permissionIds?: string[]
 }) {
 	const supabase = await createClient()
 
-	const { data, error } = await supabase.rpc('assign_user_location_permissions', {
+	const { data, error } = await supabase.rpc('create_role', {
 		p_user_id: input.userId,
 		p_location_id: input.locationId,
 		p_role_id: input.roleId,
-		p_create_custom: input.createCustom,
-		p_custom_role_name: input.customRoleName,
+		p_name: input.name,
 		p_permission_ids: input.permissionIds,
 	})
 
-	if (error) throw error
+	if (error) throw new Error()
+	if (!data) throw new NotFoundError()
 
 	return data
 }

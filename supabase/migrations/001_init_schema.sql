@@ -67,8 +67,8 @@ CREATE TABLE "locations" (
 CREATE TABLE "permissions" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "slug" text UNIQUE NOT NULL,
-  "resource" text,
-  "action" text,
+  "resource" text NOT NULL,
+  "action" text NOT NULL,
   "scope" "PermissionScope" NOT NULL DEFAULT 'LOCATION'
 );
 

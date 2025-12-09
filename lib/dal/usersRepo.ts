@@ -1,6 +1,7 @@
 // lib/dal/usersRepo.ts
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
+import { NotFoundError } from '../errors'
 
 type UserRow = Database['public']['Tables']['users']['Row']
 type PartyRow = Database['public']['Tables']['party']['Row']
@@ -26,7 +27,7 @@ export type UpdateUserData = {
 	birthdate?: string
 }
 
-export async function listUsersByOrganization(organizationId: string): Promise<MembershipWithUser[] | null> {
+export async function listUsersByOrganization(organizationId: string): Promise<MembershipWithUser[]> {
 	const supabase = await createClient()
 
 	// First, get the user memberships
@@ -55,13 +56,13 @@ export async function listUsersByOrganization(organizationId: string): Promise<M
 		.eq('organization_party_id', organizationId)
 		.overrideTypes<MembershipWithUser[]>()
 
-	if (membershipsError) throw membershipsError
-	if (!memberships) return null
+	if (membershipsError) throw new Error()
+	if (!memberships) return []
 
 	return memberships
 }
 
-export async function showUserById(userId: string): Promise<UserWithPartyPerson | null> {
+export async function showUserById(userId: string): Promise<UserWithPartyPerson> {
 	const supabase = await createClient()
 
 	// Get the user by ID including email and party info
@@ -88,24 +89,25 @@ export async function showUserById(userId: string): Promise<UserWithPartyPerson 
 		.maybeSingle()
 		.overrideTypes<UserWithPartyPerson>()
 
-	if (userError) throw userError
+	if (userError) throw new Error()
+	if (!user) throw new NotFoundError()
 
 	return user
 }
 
 // Function to update user information
-export async function updateUser(userId: string, data: UpdateUserData): Promise<PersonRow | null> {
+export async function updateUser(userId: string, data: UpdateUserData): Promise<PersonRow> {
 	const supabase = await createClient()
 
 	// Get the user to find their party_id
-	const { data: user, error: userError } = await supabase
+	const { data: userData, error: userError } = await supabase
 		.from('users')
 		.select('party_id')
 		.eq('id', userId)
 		.maybeSingle()
 
-	if (userError) throw userError
-	if (!user) return null
+	if (userError) throw new Error()
+	if (!userData) throw new NotFoundError()
 
 	// Prepare the update data
 	const updateData: PersonUpdate = {
@@ -120,10 +122,11 @@ export async function updateUser(userId: string, data: UpdateUserData): Promise<
 	const { data: updatedPerson, error: personError } = await supabase
 		.from('persons')
 		.update(updateData)
-		.eq('party_id', user.party_id)
+		.eq('party_id', userData.party_id)
 		.single()
 
-	if (personError) throw personError
+	if (personError) throw new Error()
+	if (!updatedPerson) throw new NotFoundError()
 
 	return updatedPerson
 }

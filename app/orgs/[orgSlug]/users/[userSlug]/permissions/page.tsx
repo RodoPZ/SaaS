@@ -1,7 +1,7 @@
 import { listLocations } from '@/app/orgs/[orgSlug]/locations/actions'
 import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
 import { resolveOrgIdBySlug, resolveUserIdBySlug } from '@/lib/resolvers'
-import { listPermissions, listRoles, listUserRoles } from './actions'
+import { createRoleSafe, listPermissions, listRoles } from './actions'
 import { PermissionsUI } from './permissions-ui'
 
 export default async function Page({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {
@@ -11,23 +11,24 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 	const [orgId, userId] = await Promise.all([resolveOrgIdBySlug(orgSlug), resolveUserIdBySlug(userSlug)])
 
 	// Fetch locations, roles, permissions, and user-specific roles with locations
-	const [locations, roles, permissions, userRoles, userIsSuperAdmin] = await Promise.all([
+	const [locations, userRoles, roles, permissions, userIsSuperAdmin] = await Promise.all([
 		listLocations(orgId),
-		listRoles(orgId, true), // Include system roles for role selection
+		listRoles({ orgId, userId, params: { includeFields: { permissions: true } } }),
+		listRoles({ orgId, params: { includeFields: { permissions: true } } }),
 		listPermissions(),
-		listUserRoles(userId, orgId), // User roles with location assignments
 		isSuperAdmin(),
 	])
 
 	return (
 		<PermissionsUI
 			locations={locations}
-			roles={roles}
+			userRoles={userRoles}
+			allAvailableRoles={roles}
 			permissions={permissions}
 			userId={userId}
 			orgId={orgId}
-			userRoles={userRoles}
 			userIsSuperAdmin={userIsSuperAdmin}
+			createRole={createRoleSafe}
 		/>
 	)
 }

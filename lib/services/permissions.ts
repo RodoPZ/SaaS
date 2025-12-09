@@ -1,11 +1,12 @@
 // lib/services/permissions.ts
-import { createUserLocationPermissions, deleteUserLocationAssignment, listPermissions } from '@/lib/dal/permissionsRepo'
+import { createRole, deleteUserLocationAssignment, listPermissions } from '@/lib/dal/permissionsRepo'
 import {
-	AssignUserLocationPermissionsInput,
-	AssignUserLocationPermissionsOutputSchema,
+	CreateRoleInput,
+	CreateRoleOutputSchema,
 	DeleteUserLocationAssignmentInput,
 	ListPermissionsOutputSchema,
 } from '@/lib/dtos/permissions'
+import { ValidationError } from '../errors'
 
 export async function listPermissionsService() {
 	// Get raw data from repository
@@ -21,15 +22,20 @@ export async function listPermissionsService() {
 	}))
 
 	// Validate output against DTO to guarantee shape
-	return ListPermissionsOutputSchema.parse(mappedPermissions)
+	const parsedOutput = ListPermissionsOutputSchema.safeParse(mappedPermissions)
+	// TODO: Send parsed output directly to the validation error handler
+	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
+	return parsedOutput.data
 }
 
-export async function createUserLocationPermissionsService(input: AssignUserLocationPermissionsInput) {
+export async function createRoleService(input: CreateRoleInput) {
 	// Call repository function
-	const result = await createUserLocationPermissions(input)
+	const result = await createRole(input)
 
 	// Validate output against DTO
-	return AssignUserLocationPermissionsOutputSchema.parse(result)
+	const parsedOutput = CreateRoleOutputSchema.safeParse(result)
+	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
+	return parsedOutput.data
 }
 
 export async function deleteUserLocationAssignmentService(input: DeleteUserLocationAssignmentInput) {

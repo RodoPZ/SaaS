@@ -11,6 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ActionResponse } from '@/lib/actions/response'
+import { handleFormResponse } from '@/lib/client-utils'
 import {
 	CreateLocationInput,
 	CreateLocationOutput,
@@ -19,7 +20,6 @@ import {
 	UpdateLocationInput,
 	UpdateLocationOutput,
 } from '@/lib/dtos/locations'
-import { toast } from 'sonner'
 
 const formSchema = z.object({
 	name: z.string().min(1, {
@@ -69,29 +69,21 @@ export function LocationForm({ orgId, orgSlug, location, createLocation, updateL
 			...(values.code && { code: values.code }),
 		}
 
-		let result
-		if (isNewRecord && createLocation) {
-			// Create mode
-			result = await createLocation({
-				orgId,
-				...locationData,
-			})
-		} else if (updateLocation && location) {
-			// Edit mode
-			result = await updateLocation({
-				locationId: location.id,
-				...locationData,
-			})
-		}
+		const result = isNewRecord
+			? createLocation &&
+				(await createLocation({
+					orgId,
+					...locationData,
+				}))
+			: updateLocation &&
+				(await updateLocation({
+					locationId: location.id,
+					...locationData,
+				}))
 
 		if (!result) return
-		if (result.error) {
-			toast.error(`Error: ${result.status} - ${result.status === 500 ? 'Internal Server Error' : result.error.message}`)
-			return
-		}
 
-		// Redirect to the location's page using its slug directly
-		router.push(`/orgs/${orgSlug}/locations/${result.data.slug}`)
+		handleFormResponse(result, () => router.push(`/orgs/${orgSlug}/locations/${result.data?.slug}`))
 	}
 
 	return (

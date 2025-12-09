@@ -623,23 +623,23 @@ export type Database = {
       }
       permissions: {
         Row: {
-          action: string | null
+          action: string
           id: string
-          resource: string | null
+          resource: string
           scope: Database["public"]["Enums"]["PermissionScope"]
           slug: string
         }
         Insert: {
-          action?: string | null
+          action: string
           id?: string
-          resource?: string | null
+          resource: string
           scope?: Database["public"]["Enums"]["PermissionScope"]
           slug: string
         }
         Update: {
-          action?: string | null
+          action?: string
           id?: string
-          resource?: string | null
+          resource?: string
           scope?: Database["public"]["Enums"]["PermissionScope"]
           slug?: string
         }
@@ -1226,12 +1226,14 @@ export type Database = {
     Views: {
       v_assignable_roles: {
         Row: {
+          created_at: string | null
           id: string | null
           is_system: boolean | null
           name: string | null
           organization_party_id: string | null
           slug: string | null
           sort_key: number | null
+          updated_at: string | null
         }
         Relationships: [
           {
@@ -1250,17 +1252,6 @@ export type Database = {
         Returns: string
       }
       _slugify_name: { Args: { name: string }; Returns: string }
-      assign_user_location_permissions: {
-        Args: {
-          p_create_custom?: boolean
-          p_custom_role_name?: string
-          p_location_id: string
-          p_permission_ids?: string[]
-          p_role_id?: string
-          p_user_id: string
-        }
-        Returns: Json
-      }
       create_location: {
         Args: {
           p_code?: string
@@ -1300,6 +1291,16 @@ export type Database = {
           party_slug: string
           trade_name: string
         }[]
+      }
+      create_role: {
+        Args: {
+          p_location_id: string
+          p_name?: string
+          p_permission_ids?: string[]
+          p_role_id?: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       create_single_org_for_user: {
         Args: {
