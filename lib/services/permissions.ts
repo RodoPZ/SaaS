@@ -27,9 +27,19 @@ export async function createRoleService(input: CreateRoleInput) {
 	// Call repository function
 	const result = await createRole(input)
 
+	// Transform snake_case to camelCase for frontend consistency
+	const transformed = {
+		membershipId: result.membership_id,
+		locationId: result.location_id,
+		roleId: result.role_id,
+		name: result.name,
+		customRoleCreated: result.custom_role_created,
+	}
+
 	// Validate output against DTO
-	const parsedOutput = CreateRoleOutputSchema.safeParse(result)
+	const parsedOutput = CreateRoleOutputSchema.safeParse(transformed)
 	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
+
 	return parsedOutput.data
 }
 

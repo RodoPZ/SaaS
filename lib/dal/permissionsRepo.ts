@@ -31,8 +31,7 @@ export async function createRole(input: {
 		p_name: input.name,
 		p_permission_ids: input.permissionIds,
 	})
-
-	if (error) throw new Error()
+	if (error) throw new Error(error.code)
 	if (!data) throw new NotFoundError()
 
 	return data

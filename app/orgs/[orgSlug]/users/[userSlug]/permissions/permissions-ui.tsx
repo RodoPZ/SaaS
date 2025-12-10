@@ -39,7 +39,6 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { deleteUserLocationAssignmentSafe } from './actions'
 
 const customRoleFormSchema = z.object({
 	name: z.string().min(1, {
@@ -57,6 +56,7 @@ export function PermissionsUI({
 	userId,
 	userIsSuperAdmin,
 	createRole,
+	deleteUserLocationAssignment,
 }: {
 	locations: ListLocationsByOrgIdOutput
 	userRoles: ListRolesOutput
@@ -65,13 +65,21 @@ export function PermissionsUI({
 	userId: string
 	userIsSuperAdmin: boolean
 	createRole: (input: CreateRoleInput) => Promise<ActionResponse<CreateRoleOutput>>
+	deleteUserLocationAssignment: (userLocationAssignmentId: string) => Promise<ActionResponse<null>>
 }) {
 	const search = useSearchParams()
 	const locationSlug = search.get('location')
 
 	// If no locationSlug, show list view
 	if (!locationSlug) {
-		return <LocationsList locations={locations} userRoles={userRoles} userIsSuperAdmin={userIsSuperAdmin} />
+		return (
+			<LocationsList
+				locations={locations}
+				userRoles={userRoles}
+				userIsSuperAdmin={userIsSuperAdmin}
+				deleteUserLocationAssignment={deleteUserLocationAssignment}
+			/>
+		)
 	}
 
 	const location = locations.find((loc: LocationOut) => loc.slug === locationSlug)
@@ -107,10 +115,12 @@ function LocationsList({
 	locations,
 	userIsSuperAdmin,
 	userRoles,
+	deleteUserLocationAssignment,
 }: {
 	locations: ListLocationsByOrgIdOutput
 	userRoles: ListRolesOutput
 	userIsSuperAdmin: boolean
+	deleteUserLocationAssignment: (userLocationAssignmentId: string) => Promise<ActionResponse<null>>
 }) {
 	const router = useRouter()
 	const pathname = usePathname()
@@ -147,7 +157,7 @@ function LocationsList({
 			return
 		}
 
-		const response = await deleteUserLocationAssignmentSafe(assignmentId)
+		const response = await deleteUserLocationAssignment(assignmentId)
 		handleFormResponse(response, onClearPermissionsSuccess)
 	}
 
@@ -281,6 +291,7 @@ function LocationsList({
 						<DialogDescription>
 							⚠️ WARNING: This will remove ALL permissions for <strong>{locationToClear?.name}</strong>!
 							<br />
+							The role will not be deleted.
 							<br />
 							This action cannot be undone.
 						</DialogDescription>
@@ -457,6 +468,8 @@ function LocationPermissions({
 		}
 
 		const result = await createRole(validationResult.data)
+		if (result.error && result.error.message === '23505')
+			return toast.error('Role name already exists, please choose a different name')
 		handleFormResponse(result, () => router.push(pathname))
 	}
 

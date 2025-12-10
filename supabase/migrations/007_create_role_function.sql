@@ -74,21 +74,12 @@ BEGIN
     updated_at = now();
 
   -- Return result
-  SELECT jsonb_build_object(
-    'success', true,
+  RETURN jsonb_build_object(
     'membership_id', v_membership_id,
     'location_id', v_location_party_id,
     'role_id', v_role_id,
-    'name', p_name
-  ) INTO v_result;
-
-  RETURN v_result;
-
-EXCEPTION
-  WHEN OTHERS THEN
-    RETURN jsonb_build_object(
-      'success', false,
-      'error', SQLERRM
-    );
+    'name', p_name,
+    'custom_role_created', CASE WHEN v_new_role_id IS NOT NULL THEN true ELSE false END
+  );
 END;
 $$;

@@ -1,7 +1,7 @@
 import { listLocations } from '@/app/orgs/[orgSlug]/locations/actions'
 import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
 import { resolveOrgIdBySlug, resolveUserIdBySlug } from '@/lib/resolvers'
-import { createRoleSafe, listPermissions, listRoles } from './actions'
+import { createRoleSafe, deleteUserLocationAssignmentSafe, listPermissions, listRoles } from './actions'
 import { PermissionsUI } from './permissions-ui'
 
 export default async function Page({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {
@@ -19,8 +19,6 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 		isSuperAdmin(),
 	])
 
-	console.log('userRoles', userRoles)
-
 	return (
 		<PermissionsUI
 			locations={locations}
@@ -30,6 +28,7 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 			userId={userId}
 			userIsSuperAdmin={userIsSuperAdmin}
 			createRole={createRoleSafe}
+			deleteUserLocationAssignment={deleteUserLocationAssignmentSafe}
 		/>
 	)
 }

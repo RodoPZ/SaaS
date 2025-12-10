@@ -33,13 +33,11 @@ export const PermissionOutSchema = z.object({
 })
 
 export const CreateRoleOutputSchema = z.object({
-	success: z.boolean(),
-	membershipId: z.string().uuid().optional(),
-	locationId: z.string().uuid().optional(),
-	roleId: z.string().uuid().optional(),
-	roleSlug: z.string().optional(),
-	customRoleCreated: z.boolean().optional(),
-	error: z.string().optional(),
+	membershipId: z.string().uuid(),
+	locationId: z.string().uuid(),
+	roleId: z.string().uuid(),
+	name: z.string().nullable(),
+	customRoleCreated: z.boolean(),
 })
 
 export const ListPermissionsOutputSchema = z.array(PermissionOutSchema)
