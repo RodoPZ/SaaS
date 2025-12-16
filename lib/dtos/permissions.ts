@@ -1,6 +1,9 @@
 // lib/dtos/permissions.ts
 import { z } from 'zod'
 
+export const UserLocationAssignmentIdSchema = z.string().uuid()
+export type UserLocationAssignmentId = z.infer<typeof UserLocationAssignmentIdSchema>
+
 // Input schemas
 export const CreateRoleInputSchema = z
 	.object({

@@ -1,6 +1,7 @@
 // lib/dal/permissionsRepo.ts
 import { createClient } from '@/lib/supabase/server'
-import { BadRequestError } from '../errors'
+import { UserLocationAssignmentId } from '../dtos/permissions'
+import { BadRequestError, NotFoundError } from '../errors'
 import { Database } from '../types/database'
 
 type PermissionRow = Database['public']['Tables']['permissions']['Row']
@@ -50,10 +51,18 @@ export async function createRole(input: {
 	return data
 }
 
-export async function deleteUserLocationAssignment(userLocationAssignmentId: string) {
+export async function deleteUserLocationAssignmentRepo(userLocationAssignmentId: UserLocationAssignmentId) {
 	const supabase = await createClient()
 
-	// Delete the location assignment directly by ID - RLS will handle authorization
+	const { data: existingAssignment, error: checkError } = await supabase
+		.from('user_location_assignments')
+		.select('id')
+		.eq('id', userLocationAssignmentId)
+		.maybeSingle()
+
+	if (checkError) throw checkError
+	if (!existingAssignment) throw new NotFoundError()
+
 	const { error } = await supabase.from('user_location_assignments').delete().eq('id', userLocationAssignmentId)
 
 	if (error) throw error
@@ -70,5 +79,5 @@ export async function listPermissionsByRoleIdsRaw(input: { roleIds: string[] }):
 		.in('role_id', input.roleIds)
 
 	if (rolePermissionsError) throw rolePermissionsError
-	return (rolePermissionRows as unknown as RolePermissionIdRow[]) ?? []
+	return rolePermissionRows
 }
