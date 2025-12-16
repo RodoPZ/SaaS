@@ -2,7 +2,7 @@
 
 import { buildAbilityFromRules } from '@/lib/casl/ability' // your CASL builder
 import { getRulesForUser } from '@/lib/casl/getRules' // queries DB
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/shared/supabase/server'
 
 export async function getAbilityFor(locationId?: string) {
 	const rules = await getRulesForUser(locationId)

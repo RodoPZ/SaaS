@@ -1,6 +1,6 @@
 import { UsersTable } from '@/components/users/table'
-import { resolveOrgIdBySlug } from '@/lib/resolvers'
-import { createClient } from '@/lib/supabase/server'
+import { resolveOrgIdBySlug } from '@/lib/shared/resolvers'
+import { createClient } from '@/lib/shared/supabase/server'
 import { listUsersAction } from './actions'
 
 export default async function Page({ params }: { params: { orgSlug: string } }) {

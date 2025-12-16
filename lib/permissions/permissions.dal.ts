@@ -1,8 +1,8 @@
 // lib/permissions/permissions.dal.ts
 import { BadRequestError, NotFoundError } from '@/lib/errors'
 import { UserLocationAssignmentId } from '@/lib/permissions/permissions.dtos'
-import { createClient } from '@/lib/supabase/server'
-import { Database } from '@/lib/types/database'
+import { createClient } from '@/lib/shared/supabase/server'
+import { Database } from '@/lib/shared/types/database'
 
 type PermissionRow = Database['public']['Tables']['permissions']['Row']
 

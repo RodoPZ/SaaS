@@ -11,7 +11,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ActionResponse } from '@/lib/actions/response'
-import { handleFormResponse } from '@/lib/client-utils'
 import {
 	CreateLocationInput,
 	CreateLocationOutput,
@@ -20,6 +19,7 @@ import {
 	UpdateLocationInput,
 	UpdateLocationOutput,
 } from '@/lib/locations/locations.dtos'
+import { handleFormResponse } from '@/lib/shared/client-utils'
 
 const formSchema = z.object({
 	name: z.string().min(1, {

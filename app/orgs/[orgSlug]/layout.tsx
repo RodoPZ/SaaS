@@ -4,7 +4,7 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { AbilityProvider } from '@/lib/casl/AbilityProvider'
 import { getRulesForUser } from '@/lib/casl/getRules'
-import { resolveOrgIdBySlug } from '@/lib/resolvers'
+import { resolveOrgIdBySlug } from '@/lib/shared/resolvers'
 import { NextIntlClientProvider } from 'next-intl'
 import { showOrganizationAction } from '../actions'
 

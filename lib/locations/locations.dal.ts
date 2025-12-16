@@ -2,8 +2,8 @@
 import { NotFoundError } from '@/lib/errors'
 import { LOCATION_KINDS, LocationId } from '@/lib/locations/locations.dtos'
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
-import { createClient } from '@/lib/supabase/server'
-import type { Database } from '@/lib/types/database'
+import { createClient } from '@/lib/shared/supabase/server'
+import type { Database } from '@/lib/shared/types/database'
 
 type LocationRow = Database['public']['Tables']['locations']['Row']
 

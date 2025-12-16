@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/shared/supabase/server'
 
 export type UserLocationAssignmentRow = {
 	id: string

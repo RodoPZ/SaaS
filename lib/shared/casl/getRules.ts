@@ -1,5 +1,5 @@
 // lib/dal/getRulesForUser.ts
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/shared/supabase/server'
 import { PERMISSION_MAP } from './permissionMap'
 import type { Rule } from './types'
 

@@ -1,5 +1,5 @@
 import { showUserAction, updateUserAction } from '@/app/orgs/[orgSlug]/users/actions'
-import { resolveUserIdBySlug } from '@/lib/resolvers'
+import { resolveUserIdBySlug } from '@/lib/shared/resolvers'
 import { EditUserForm } from './edit-user-form'
 
 export default async function EditUserPage({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {

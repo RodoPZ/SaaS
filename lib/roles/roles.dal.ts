@@ -1,6 +1,6 @@
 // lib/roles/roles.dal.ts
-import { createClient } from '@/lib/supabase/server'
-import type { Database } from '@/lib/types/database'
+import { createClient } from '@/lib/shared/supabase/server'
+import type { Database } from '@/lib/shared/types/database'
 
 export type AssignableRoleRow = Database['public']['Views']['v_assignable_roles']['Row']
 
