@@ -1,6 +1,6 @@
 'use client'
 
-import { deleteLocation } from '@/app/orgs/[orgSlug]/locations/actions'
+import { deleteLocationAction } from '@/lib/locations/locations.actions'
 import { Trash2 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -30,7 +30,7 @@ export function LocationCardActions({ locationId }: LocationCardActionsProps) {
 	const handleDelete = async () => {
 		try {
 			setIsDeleting(true)
-			await deleteLocation(locationId)
+			await deleteLocationAction(locationId)
 			toast.success('Location deleted successfully')
 			// Navigate back to locations list
 			router.push(pathname.replace(/\/[^/]+$/, ''))

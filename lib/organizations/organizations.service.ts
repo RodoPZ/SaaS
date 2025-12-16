@@ -1,6 +1,6 @@
-// lib/services/organizations.ts
-import { showOrganizationByIdRepo } from '@/lib/dal/organizationsRepo'
-import { OrganizationId, OrganizationOut, OrganizationOutSchema } from '@/lib/dtos/organizations'
+// lib/organizations/organizations.service.ts
+import { showOrganizationByIdRepo } from '@/lib/organizations/organizations.dal'
+import { OrganizationId, OrganizationOut, OrganizationOutSchema } from '@/lib/organizations/organizations.dtos'
 
 /**
  * # Checklist

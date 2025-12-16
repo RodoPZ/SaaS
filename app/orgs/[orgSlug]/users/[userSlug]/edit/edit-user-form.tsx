@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator'
 import { ActionResponse } from '@/lib/actions/response'
 import { handleFormResponse } from '@/lib/client-utils'
-import { UpdateUserInput, UserOut } from '@/lib/dtos/users'
+import { UpdateUserInput, UserOut } from '@/lib/users/users.dtos'
 
 const formSchema = z.object({
 	firstName: z.string().min(1, {

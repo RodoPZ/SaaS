@@ -1,4 +1,4 @@
-// lib/dtos/organizations.ts
+// lib/organizations/organizations.dtos.ts
 import { z } from 'zod'
 
 export const OrganizationOutSchema = z.object({

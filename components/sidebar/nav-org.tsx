@@ -3,7 +3,7 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
-import { OrganizationOut } from '@/lib/dtos/organizations'
+import { OrganizationOut } from '@/lib/organizations/organizations.dtos'
 
 export function NavOrg({ organization }: { organization: OrganizationOut }) {
 	return (

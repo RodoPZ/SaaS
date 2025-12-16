@@ -3,10 +3,10 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Can } from '@/lib/casl/Can'
 import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
+import { listLocationsAction } from '@/lib/locations/locations.actions'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
-import { listLocationsAction } from './actions'
 
 export default async function LocationsPage({ params }: { params: { orgSlug: string } }) {
 	const { orgSlug } = await params

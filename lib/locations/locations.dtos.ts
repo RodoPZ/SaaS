@@ -1,5 +1,5 @@
+import { OrganizationIdSchema } from '@/lib/organizations/organizations.dtos'
 import { z } from 'zod'
-import { OrganizationIdSchema } from './organizations'
 
 // Location kinds enum
 export const LOCATION_KINDS = ['STORE', 'WAREHOUSE', 'OFFICE', 'KIOSK'] as const

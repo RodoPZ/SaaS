@@ -1,9 +1,9 @@
-// lib/dal/usersRepo.ts
+// lib/users/users.dal.ts
+import { NotFoundError } from '@/lib/errors'
+import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
-import { OrganizationId } from '../dtos/organizations'
-import { UserId } from '../dtos/users'
-import { NotFoundError } from '../errors'
+import { UserId } from '@/lib/users/users.dtos'
 
 type UserRow = Database['public']['Tables']['users']['Row']
 type PartyRow = Database['public']['Tables']['party']['Row']

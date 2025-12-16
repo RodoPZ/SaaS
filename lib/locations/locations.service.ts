@@ -1,11 +1,13 @@
-// lib/services/locations.ts
+// lib/locations/locations.service.ts
+import { getAbilityFor } from '@/lib/casl/buildAbility.server'
+import { ForbiddenError } from '@/lib/errors'
 import {
 	createLocationRepo,
 	deleteLocationRepo,
 	listLocationsByOrgIdRepo,
 	showLocationRepo,
 	updateLocationRepo,
-} from '@/lib/dal/locationsRepo'
+} from '@/lib/locations/locations.dal'
 import {
 	CreateLocationInput,
 	CreateLocationOutputSchema,
@@ -14,10 +16,8 @@ import {
 	LocationOutSchema,
 	UpdateLocationInput,
 	UpdateLocationOutputSchema,
-} from '@/lib/dtos/locations'
-import { OrganizationId } from '@/lib/dtos/organizations'
-import { getAbilityFor } from '../casl/buildAbility.server'
-import { ForbiddenError } from '../errors'
+} from '@/lib/locations/locations.dtos'
+import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 
 export async function listLocationsService(orgId: OrganizationId) {
 	const rawLocations = await listLocationsByOrgIdRepo(orgId)

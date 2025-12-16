@@ -1,4 +1,4 @@
-// lib/dtos/permissions.ts
+// lib/permissions/permissions.dtos.ts
 import { z } from 'zod'
 
 export const UserLocationAssignmentIdSchema = z.string().uuid()

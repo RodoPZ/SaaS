@@ -1,6 +1,6 @@
 import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { UsersTableRow } from '@/components/users/tableRow'
-import { UserOut } from '@/lib/dtos/users'
+import { UserOut } from '@/lib/users/users.dtos'
 
 export function UsersTable({ users, currentUserId }: { users: UserOut[]; currentUserId?: string }) {
 	return (

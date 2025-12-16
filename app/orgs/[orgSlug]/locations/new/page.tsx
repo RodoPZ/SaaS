@@ -1,6 +1,6 @@
-import { createLocationSafe } from '@/app/orgs/[orgSlug]/locations/actions'
 import { LocationForm } from '@/components/locations/location-form'
 import { getAbilityFor } from '@/lib/casl/buildAbility.server'
+import { createLocationAction } from '@/lib/locations/locations.actions'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { ForbiddenError } from '@casl/ability'
 
@@ -13,5 +13,5 @@ export default async function AddLocationPage({ params }: { params: Promise<{ or
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
 
-	return <LocationForm orgId={orgId} orgSlug={orgSlug} createLocation={createLocationSafe} />
+	return <LocationForm orgId={orgId} orgSlug={orgSlug} createLocation={createLocationAction} />
 }

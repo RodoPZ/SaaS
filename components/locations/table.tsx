@@ -1,6 +1,6 @@
 import { LocationsTableRow } from '@/components/locations/tableRow'
 import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/dtos/locations'
+import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/locations/locations.dtos'
 
 export function LocationsTable({ locations }: { locations: ListLocationsByOrgIdOutput }) {
 	return (

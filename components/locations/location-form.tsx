@@ -19,7 +19,7 @@ import {
 	LocationOut,
 	UpdateLocationInput,
 	UpdateLocationOutput,
-} from '@/lib/dtos/locations'
+} from '@/lib/locations/locations.dtos'
 
 const formSchema = z.object({
 	name: z.string().min(1, {

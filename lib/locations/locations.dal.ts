@@ -1,9 +1,9 @@
-// lib/dal/locationsRepo.ts
-import { LOCATION_KINDS, LocationId } from '@/lib/dtos/locations'
+// lib/locations/locations.dal.ts
+import { NotFoundError } from '@/lib/errors'
+import { LOCATION_KINDS, LocationId } from '@/lib/locations/locations.dtos'
+import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
-import { OrganizationId } from '../dtos/organizations'
-import { NotFoundError } from '../errors'
 
 type LocationRow = Database['public']['Tables']['locations']['Row']
 

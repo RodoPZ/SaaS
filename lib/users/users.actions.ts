@@ -1,10 +1,10 @@
-// app/users/actions.ts
+// lib/users/users.actions.ts
 'use server'
 
 import { runAction } from '@/lib/actions/actionWrapper'
-import { OrganizationIdSchema } from '@/lib/dtos/organizations'
-import { ListUsersOutput, UpdateUserInputSchema, UserIdSchema, UserOut } from '@/lib/dtos/users'
-import { listUsersService, showUserService, updateUserService } from '@/lib/services/users'
+import { OrganizationIdSchema } from '@/lib/organizations/organizations.dtos'
+import { ListUsersOutput, UpdateUserInputSchema, UserIdSchema, UserOut } from '@/lib/users/users.dtos'
+import { listUsersService, showUserService, updateUserService } from '@/lib/users/users.service'
 
 export async function listUsersAction(organizationId: unknown) {
 	return runAction<ListUsersOutput, typeof OrganizationIdSchema>(

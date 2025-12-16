@@ -15,7 +15,7 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from '@/components/ui/sidebar'
-import { OrganizationOut } from '@/lib/dtos/organizations'
+import { OrganizationOut } from '@/lib/organizations/organizations.dtos'
 import { useParams, useRouter } from 'next/navigation'
 import { NavProjects } from './nav-projects'
 

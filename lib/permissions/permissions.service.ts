@@ -1,11 +1,15 @@
-// lib/services/permissions.ts
-import { createRoleRepo, deleteUserLocationAssignmentRepo, listPermissionsRepo } from '@/lib/dal/permissionsRepo'
+// lib/permissions/permissions.service.ts
+import {
+	createRoleRepo,
+	deleteUserLocationAssignmentRepo,
+	listPermissionsRepo,
+} from '@/lib/permissions/permissions.dal'
 import {
 	CreateRoleInput,
 	CreateRoleOutputSchema,
 	ListPermissionsOutputSchema,
 	UserLocationAssignmentId,
-} from '@/lib/dtos/permissions'
+} from '@/lib/permissions/permissions.dtos'
 
 export async function listPermissionsService() {
 	// Get raw data from repository

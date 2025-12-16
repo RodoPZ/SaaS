@@ -1,4 +1,4 @@
-// lib/dal/rolesRepo.ts
+// lib/roles/roles.dal.ts
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
 

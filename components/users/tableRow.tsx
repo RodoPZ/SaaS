@@ -1,5 +1,5 @@
 'use client'
-import { UserOut } from '@/lib/dtos/users'
+import { UserOut } from '@/lib/users/users.dtos'
 import { Edit, Shield, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Button } from '../ui/button'

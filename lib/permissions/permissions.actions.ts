@@ -1,15 +1,19 @@
-// app/orgs/[orgId]/users/[userSlug]/permissions/actions.ts
+// lib/permissions/permissions.actions.ts
 'use server'
 
 import { runAction } from '@/lib/actions/actionWrapper'
-import { CreateRoleInputSchema, CreateRoleOutput, UserLocationAssignmentIdSchema } from '@/lib/dtos/permissions'
-import { ListRolesInputSchema, ListRolesOutput } from '@/lib/dtos/roles'
+import {
+	CreateRoleInputSchema,
+	CreateRoleOutput,
+	UserLocationAssignmentIdSchema,
+} from '@/lib/permissions/permissions.dtos'
 import {
 	createRoleService,
 	deleteUserLocationAssignmentService,
 	listPermissionsService,
-} from '@/lib/services/permissions'
-import { listRolesService } from '@/lib/services/roles'
+} from '@/lib/permissions/permissions.service'
+import { ListRolesInputSchema, ListRolesOutput } from '@/lib/roles/roles.dtos'
+import { listRolesService } from '@/lib/roles/roles.service'
 
 export async function listRolesAction(input: unknown) {
 	return runAction<ListRolesOutput, typeof ListRolesInputSchema>(ListRolesInputSchema, input, (parsedInput) =>

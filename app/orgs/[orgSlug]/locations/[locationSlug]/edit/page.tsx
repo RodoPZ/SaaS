@@ -1,8 +1,8 @@
 import { LocationForm } from '@/components/locations/location-form'
 import { getAbilityFor } from '@/lib/casl/buildAbility.server'
+import { showLocationAction, updateLocationAction } from '@/lib/locations/locations.actions'
 import { resolveLocationIdBySlug, resolveOrgIdBySlug } from '@/lib/resolvers'
 import { ForbiddenError } from '@casl/ability'
-import { showLocationAction, updateLocationAction } from '../../actions'
 
 export default async function EditLocationPage({
 	params,

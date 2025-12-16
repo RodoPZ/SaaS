@@ -1,8 +1,8 @@
-// lib/services/roles.ts
-import { listAssignableRolesRawRepo } from '@/lib/dal/rolesRepo'
-import { RoleOutSchema, type ListRolesInput, type ListRolesOutput } from '@/lib/dtos/roles'
-import { listPermissionsByRoleIdsRawRepo } from '../dal/permissionsRepo'
-import { listUserLocationAssignmentsRawRepo } from '../dal/userAssignmentsRepo'
+// lib/roles/roles.service.ts
+import { listPermissionsByRoleIdsRawRepo } from '@/lib/permissions/permissions.dal'
+import { listAssignableRolesRawRepo } from '@/lib/roles/roles.dal'
+import { RoleOutSchema, type ListRolesInput, type ListRolesOutput } from '@/lib/roles/roles.dtos'
+import { listUserLocationAssignmentsRawRepo } from '@/lib/userAssignments/userAssignments.dal'
 
 /**
  * Service: business shape for the UI (permissionIds + roleLocations),

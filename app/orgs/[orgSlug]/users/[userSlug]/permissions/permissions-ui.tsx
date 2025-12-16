@@ -24,22 +24,22 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { ActionResponse } from '@/lib/actions/response'
 import { Can } from '@/lib/casl/Can'
 import { handleFormResponse, toToastError } from '@/lib/client-utils'
-import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/dtos/locations'
+import { NotFoundError } from '@/lib/errors'
+import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/locations/locations.dtos'
+import { createRoleAction } from '@/lib/permissions/permissions.actions'
 import {
 	CreateRoleInput,
 	CreateRoleInputSchema,
 	CreateRoleOutput,
 	ListPermissionsOutput,
 	PermissionOut,
-} from '@/lib/dtos/permissions'
-import { ListRolesOutput, RoleOut } from '@/lib/dtos/roles'
-import { NotFoundError } from '@/lib/errors'
+} from '@/lib/permissions/permissions.dtos'
+import { ListRolesOutput, RoleOut } from '@/lib/roles/roles.dtos'
 import { Edit, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { createRoleAction } from './actions'
 
 const customRoleFormSchema = z.object({
 	name: z.string().min(1, {

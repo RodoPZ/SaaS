@@ -1,5 +1,5 @@
+import type { Rule } from '@/lib/casl/types'
 import { AbilityBuilder, createMongoAbility, MongoAbility } from '@casl/ability'
-import type { Rule } from './types'
 
 export type AppAction = 'read' | 'write' | 'manage'
 export type AppSubject = 'user' | 'location' | 'all'

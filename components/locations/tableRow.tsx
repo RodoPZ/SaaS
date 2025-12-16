@@ -1,5 +1,5 @@
 'use client'
-import { LocationOut } from '@/lib/dtos/locations'
+import { LocationOut } from '@/lib/locations/locations.dtos'
 import { Edit } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Button } from '../ui/button'

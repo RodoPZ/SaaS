@@ -1,7 +1,7 @@
-// lib/services/users.ts
-import { listUsersByOrganizationRepo, showUserByIdRepo, updateUserRepo } from '@/lib/dal/usersRepo'
-import { OrganizationId } from '@/lib/dtos/organizations'
-import { ListUsersOutputSchema, UpdateUserInput, UserId, UserOutSchema } from '@/lib/dtos/users'
+// lib/users/users.service.ts
+import { OrganizationId } from '@/lib/organizations/organizations.dtos'
+import { listUsersByOrganizationRepo, showUserByIdRepo, updateUserRepo } from '@/lib/users/users.dal'
+import { ListUsersOutputSchema, UpdateUserInput, UserId, UserOutSchema } from '@/lib/users/users.dtos'
 
 export async function listUsersService(organizationId: OrganizationId) {
 	// Get raw data from repository
@@ -38,23 +38,24 @@ export async function listUsersService(organizationId: OrganizationId) {
 
 // New service function to get a specific user by ID
 export async function showUserService(userId: UserId) {
-	// Get raw data from repository
-	const user = await showUserByIdRepo(userId)
+	const rawUser = await showUserByIdRepo(userId)
+
+	const user = rawUser.user
+	const person = user.party.persons
 
 	// Create display name from first and last name
-	const person = user.party.persons
 	const displayName = [person.first_name, person.middle_name, person.last_name].filter(Boolean).join(' ')
 
 	const mappedUser = {
 		id: user.id,
 		name: displayName,
 		email: user.email,
-		slug: user.party.slug,
 		firstName: person.first_name,
 		middleName: person.middle_name ?? undefined,
 		lastName: person.last_name,
 		gender: person.gender,
 		birthdate: person.birthdate,
+		slug: user.party.slug,
 		isSuperAdmin: user.is_super_admin,
 	}
 
@@ -62,16 +63,33 @@ export async function showUserService(userId: UserId) {
 	return UserOutSchema.parse(mappedUser)
 }
 
-// Service function to update a user
 export async function updateUserService(input: UpdateUserInput) {
-	// Update user in repository
 	const result = await updateUserRepo(input.userId, {
-		firstName: input.firstName,
-		middleName: input.middleName || '',
-		lastName: input.lastName,
+		first_name: input.firstName,
+		middle_name: input.middleName,
+		last_name: input.lastName,
 		gender: input.gender,
 		birthdate: input.birthdate,
 	})
 
-	return UserOutSchema.parse(result)
+	const user = result.user
+	const person = user.party.persons
+
+	// Create display name from first and last name
+	const displayName = [person.first_name, person.middle_name, person.last_name].filter(Boolean).join(' ')
+
+	const mappedUser = {
+		id: user.id,
+		name: displayName,
+		email: user.email,
+		firstName: person.first_name,
+		middleName: person.middle_name ?? undefined,
+		lastName: person.last_name,
+		gender: person.gender,
+		birthdate: person.birthdate,
+		slug: user.party.slug,
+		isSuperAdmin: user.is_super_admin,
+	}
+
+	return UserOutSchema.parse(mappedUser)
 }

@@ -1,4 +1,4 @@
-// lib/dtos/roles.ts
+// lib/roles/roles.dtos.ts
 import { z } from 'zod'
 
 // Input schemas
