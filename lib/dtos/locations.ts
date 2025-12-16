@@ -1,13 +1,15 @@
 import { z } from 'zod'
+import { OrganizationIdSchema } from './organizations'
 
 // Location kinds enum
 export const LOCATION_KINDS = ['STORE', 'WAREHOUSE', 'OFFICE', 'KIOSK'] as const
 export type LocationKind = (typeof LOCATION_KINDS)[number]
-
+export const LocationIdSchema = z.string().uuid()
+export type LocationId = z.infer<typeof LocationIdSchema>
 // Input DTOs
 
 export const CreateLocationInputSchema = z.object({
-	orgId: z.string().uuid(),
+	orgId: OrganizationIdSchema,
 	name: z.string().min(1),
 	kind: z.enum(LOCATION_KINDS),
 	timezone: z.string().optional(),
@@ -15,7 +17,7 @@ export const CreateLocationInputSchema = z.object({
 })
 
 export const UpdateLocationInputSchema = z.object({
-	locationId: z.string().uuid(),
+	locationId: LocationIdSchema,
 	name: z.string().min(1),
 	kind: z.enum(LOCATION_KINDS),
 	timezone: z.string().optional(),

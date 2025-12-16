@@ -10,16 +10,16 @@ import {
 	CreateLocationInput,
 	CreateLocationOutputSchema,
 	ListLocationsByOrgIdOutputSchema,
+	LocationId,
 	LocationOutSchema,
 	UpdateLocationInput,
 	UpdateLocationOutputSchema,
 } from '@/lib/dtos/locations'
+import { OrganizationId } from '@/lib/dtos/organizations'
 import { getAbilityFor } from '../casl/buildAbility.server'
-import { ForbiddenError, ParameterMissingError, ValidationError } from '../errors'
+import { ForbiddenError } from '../errors'
 
-export async function listLocationsService(orgId: string) {
-	if (!orgId) throw new ParameterMissingError('orgId')
-
+export async function listLocationsService(orgId: OrganizationId) {
 	const rawLocations = await listLocationsByOrgId(orgId)
 
 	// Transform raw database structure to business objects
@@ -34,13 +34,10 @@ export async function listLocationsService(orgId: string) {
 	}))
 
 	// Validate output against DTO to guarantee shape
-	const parsedOutput = ListLocationsByOrgIdOutputSchema.safeParse(mappedLocations)
-	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
-	return parsedOutput.data
+	return ListLocationsByOrgIdOutputSchema.parse(mappedLocations)
 }
 
-export async function showLocationService(locationId: string) {
-	if (!locationId) throw new ParameterMissingError('locationId')
+export async function showLocationService(locationId: LocationId) {
 	const ability = await getAbilityFor(locationId)
 	if (!ability.can('read', 'location', locationId)) throw new ForbiddenError()
 
@@ -58,9 +55,7 @@ export async function showLocationService(locationId: string) {
 	}
 
 	// Validate output against DTO to guarantee shape
-	const parsedOutput = LocationOutSchema.safeParse(mappedLocation)
-	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
-	return parsedOutput.data
+	return LocationOutSchema.parse(mappedLocation)
 }
 
 export async function createLocationService(input: CreateLocationInput) {
@@ -86,9 +81,7 @@ export async function createLocationService(input: CreateLocationInput) {
 	}
 
 	// Validate output against DTO to guarantee shape
-	const validatedOutput = CreateLocationOutputSchema.safeParse(mapped)
-	if (!validatedOutput.success) throw new ValidationError(validatedOutput.error.issues[0].path.join('.'))
-	return validatedOutput.data
+	return CreateLocationOutputSchema.parse(mapped)
 }
 
 export async function updateLocationService(input: UpdateLocationInput) {
@@ -114,14 +107,12 @@ export async function updateLocationService(input: UpdateLocationInput) {
 		is_public: rawLocation.is_public,
 	}
 
-	const validatedOutput = UpdateLocationOutputSchema.safeParse(mappedLocation)
-	if (!validatedOutput.success) throw new ValidationError(validatedOutput.error.issues[0].path.join('.'))
-	return validatedOutput.data
+	return UpdateLocationOutputSchema.parse(mappedLocation)
 }
 
-export async function deleteLocationService(locationId: string): Promise<void> {
+export async function deleteLocationService(locationId: LocationId): Promise<void> {
 	const ability = await getAbilityFor(locationId)
 	if (!ability.can('write', 'location')) throw new ForbiddenError()
 
-	deleteLocation(locationId)
+	await deleteLocation(locationId)
 }

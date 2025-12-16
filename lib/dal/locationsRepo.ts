@@ -1,12 +1,15 @@
 // lib/dal/locationsRepo.ts
-import { LOCATION_KINDS } from '@/lib/dtos/locations'
+import { LOCATION_KINDS, LocationId } from '@/lib/dtos/locations'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
+import { OrganizationId } from '../dtos/organizations'
 import { NotFoundError } from '../errors'
 
 type LocationRow = Database['public']['Tables']['locations']['Row']
 
-export async function listLocationsByOrgId(orgId: string): Promise<(LocationRow & { party?: { slug: string } })[]> {
+export async function listLocationsByOrgId(
+	orgId: OrganizationId
+): Promise<(LocationRow & { party?: { slug: string } })[]> {
 	const supabase = await createClient()
 
 	// Get locations for the organization with party slug
@@ -29,7 +32,7 @@ export async function listLocationsByOrgId(orgId: string): Promise<(LocationRow 
 	return locations || []
 }
 
-export async function showLocation(locationId: string): Promise<LocationRow & { party?: { slug: string } }> {
+export async function showLocation(locationId: LocationId): Promise<LocationRow & { party?: { slug: string } }> {
 	const supabase = await createClient()
 
 	// Get location with party slug
@@ -59,7 +62,7 @@ type CreateLocationData = {
 	code?: string
 }
 
-export async function createLocation(orgId: string, data: CreateLocationData) {
+export async function createLocation(orgId: OrganizationId, data: CreateLocationData) {
 	const supabase = await createClient()
 
 	// Call the RPC function to create location atomically
@@ -88,7 +91,7 @@ type UpdateLocationData = {
 }
 
 export async function updateLocation(
-	locationId: string,
+	locationId: LocationId,
 	data: UpdateLocationData
 ): Promise<LocationRow & { party?: { slug: string } }> {
 	const supabase = await createClient()
@@ -120,7 +123,7 @@ export async function updateLocation(
 	return updatedLocation
 }
 
-export async function deleteLocation(locationId: string): Promise<void> {
+export async function deleteLocation(locationId: LocationId): Promise<void> {
 	const supabase = await createClient()
 
 	// First check if location exists

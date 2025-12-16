@@ -1,17 +1,17 @@
 // app/orgs/[orgSlug]/locations/actions.ts
 'use server'
 
-import { response } from '@/lib/actions/response'
+import { runAction } from '@/lib/actions/actionWrapper'
 import {
 	CreateLocationInputSchema,
 	CreateLocationOutput,
 	ListLocationsByOrgIdOutput,
+	LocationIdSchema,
 	LocationOut,
 	UpdateLocationInputSchema,
 	UpdateLocationOutput,
-	type LocationKind,
 } from '@/lib/dtos/locations'
-import { ValidationError } from '@/lib/errors'
+import { OrganizationIdSchema } from '@/lib/dtos/organizations'
 import {
 	createLocationService,
 	deleteLocationService,
@@ -20,80 +20,38 @@ import {
 	updateLocationService,
 } from '@/lib/services/locations'
 
-export async function listLocationsSafe(orgId: string) {
-	try {
-		const locations = await listLocationsService(orgId)
-		return response<ListLocationsByOrgIdOutput>(locations)
-	} catch (error) {
-		const err = error instanceof Error ? error : new Error()
-		return response(err)
-	}
+export async function listLocations(orgId: unknown) {
+	return runAction<ListLocationsByOrgIdOutput, typeof OrganizationIdSchema>(
+		OrganizationIdSchema,
+		orgId,
+		(parsedOrgId) => listLocationsService(parsedOrgId)
+	)
 }
 
-export async function listLocations(orgId: string) {
-	const { data, error } = await listLocationsSafe(orgId)
-	if (error) throw error
-	return data
+export async function showLocation(locationId: unknown) {
+	return runAction<LocationOut, typeof LocationIdSchema>(LocationIdSchema, locationId, (parsedLocationId) =>
+		showLocationService(parsedLocationId)
+	)
 }
 
-export async function showLocationSafe(locationId: string) {
-	try {
-		const location = await showLocationService(locationId)
-		return response<LocationOut>(location)
-	} catch (error) {
-		const err = error instanceof Error ? error : new Error()
-		return response(err)
-	}
+export async function createLocation(locationData: unknown) {
+	return runAction<CreateLocationOutput, typeof CreateLocationInputSchema>(
+		CreateLocationInputSchema,
+		locationData,
+		(parsedLocationData) => createLocationService(parsedLocationData)
+	)
 }
 
-export async function showLocation(locationId: string) {
-	const { data, error } = await showLocationSafe(locationId)
-	if (error) throw error
-	return data
+export async function updateLocation(locationData: unknown) {
+	return runAction<UpdateLocationOutput, typeof UpdateLocationInputSchema>(
+		UpdateLocationInputSchema,
+		locationData,
+		(parsedLocationData) => updateLocationService(parsedLocationData)
+	)
 }
 
-export async function createLocationSafe(locationData: {
-	orgId: string
-	name: string
-	kind: LocationKind
-	timezone?: string
-	code?: string
-}) {
-	// Parse and validate input
-	try {
-		const parsedInput = CreateLocationInputSchema.safeParse(locationData)
-		if (!parsedInput.success) throw new ValidationError(parsedInput.error.issues[0].path.join('.'))
-
-		// Call service
-		const result = await createLocationService(parsedInput.data)
-		return response<CreateLocationOutput>(result)
-	} catch (error) {
-		const err = error instanceof Error ? error : new Error()
-		return response(err)
-	}
-}
-
-export async function updateLocationSafe(locationData: {
-	locationId: string
-	name: string
-	kind: LocationKind
-	timezone?: string
-	code?: string
-}) {
-	try {
-		// Parse and validate input
-		const parsedInput = UpdateLocationInputSchema.safeParse(locationData)
-		if (!parsedInput.success) throw new ValidationError(parsedInput.error.issues[0].path.join('.'))
-
-		// Call service
-		const result = await updateLocationService(parsedInput.data)
-		return response<UpdateLocationOutput>(result)
-	} catch (error) {
-		const err = error instanceof Error ? error : new Error()
-		return response(err)
-	}
-}
-
-export async function deleteLocation(locationId: string) {
-	deleteLocationService(locationId)
+export async function deleteLocation(locationId: unknown) {
+	return runAction<void, typeof LocationIdSchema>(LocationIdSchema, locationId, (parsedLocationId) =>
+		deleteLocationService(parsedLocationId)
+	)
 }
