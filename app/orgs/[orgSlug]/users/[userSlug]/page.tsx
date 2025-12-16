@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Separator } from '@/components/ui/separator'
 import { UserCardActions } from '@/components/users/user-card-actions'
 import { resolveUserIdBySlug } from '@/lib/resolvers'
-import { showUserAction } from '@/lib/users/users.actions'
+import { showUserAction } from '../actions'
 
 export default async function UserPage({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {
 	const { userSlug } = await params

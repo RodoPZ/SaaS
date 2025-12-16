@@ -1,4 +1,4 @@
-// lib/permissions/permissions.actions.ts
+// app/orgs/[orgId]/users/[userSlug]/permissions/actions.ts
 'use server'
 
 import { runAction } from '@/lib/actions/actionWrapper'

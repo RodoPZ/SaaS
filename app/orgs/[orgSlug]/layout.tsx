@@ -4,9 +4,9 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { AbilityProvider } from '@/lib/casl/AbilityProvider'
 import { getRulesForUser } from '@/lib/casl/getRules'
-import { showOrganizationAction } from '@/lib/organizations/organizations.actions'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { NextIntlClientProvider } from 'next-intl'
+import { showOrganizationAction } from '../actions'
 
 export default async function RootLayout({
 	children,

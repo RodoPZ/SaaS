@@ -1,12 +1,7 @@
+import { listLocationsAction } from '@/app/orgs/[orgSlug]/locations/actions'
 import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
-import { listLocationsAction } from '@/lib/locations/locations.actions'
-import {
-	createRoleAction,
-	deleteUserLocationAssignmentAction,
-	listPermissionsAction,
-	listRolesAction,
-} from '@/lib/permissions/permissions.actions'
 import { resolveOrgIdBySlug, resolveUserIdBySlug } from '@/lib/resolvers'
+import { createRoleAction, deleteUserLocationAssignmentAction, listPermissionsAction, listRolesAction } from './actions'
 import { PermissionsUI } from './permissions-ui'
 
 export default async function Page({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {

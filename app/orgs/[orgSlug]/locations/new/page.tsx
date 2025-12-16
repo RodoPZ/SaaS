@@ -1,8 +1,8 @@
 import { LocationForm } from '@/components/locations/location-form'
 import { getAbilityFor } from '@/lib/casl/buildAbility.server'
-import { createLocationAction } from '@/lib/locations/locations.actions'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { ForbiddenError } from '@casl/ability'
+import { createLocationAction } from '../actions'
 
 export default async function AddLocationPage({ params }: { params: Promise<{ orgSlug: string }> }) {
 	const ability = await getAbilityFor()

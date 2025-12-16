@@ -1,6 +1,6 @@
 'use client'
 
-import { deleteLocationAction } from '@/lib/locations/locations.actions'
+import { deleteLocationAction } from '@/app/orgs/[orgSlug]/locations/actions'
 import { Trash2 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'

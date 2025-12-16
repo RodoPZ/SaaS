@@ -1,4 +1,4 @@
-// lib/organizations/organizations.actions.ts
+// app/orgs/actions.ts
 'use server'
 
 import { runAction } from '@/lib/actions/actionWrapper'

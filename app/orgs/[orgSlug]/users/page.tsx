@@ -1,7 +1,7 @@
 import { UsersTable } from '@/components/users/table'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { createClient } from '@/lib/supabase/server'
-import { listUsersAction } from '@/lib/users/users.actions'
+import { listUsersAction } from './actions'
 
 export default async function Page({ params }: { params: { orgSlug: string } }) {
 	const { orgSlug } = await params

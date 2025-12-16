@@ -40,7 +40,7 @@ export async function listUsersService(organizationId: OrganizationId) {
 export async function showUserService(userId: UserId) {
 	const rawUser = await showUserByIdRepo(userId)
 
-	const user = rawUser.user
+	const user = rawUser
 	const person = user.party.persons
 
 	// Create display name from first and last name
@@ -64,15 +64,19 @@ export async function showUserService(userId: UserId) {
 }
 
 export async function updateUserService(input: UpdateUserInput) {
-	const result = await updateUserRepo(input.userId, {
-		first_name: input.firstName,
-		middle_name: input.middleName,
-		last_name: input.lastName,
+	// Update the person record
+	await updateUserRepo(input.userId, {
+		firstName: input.firstName,
+		middleName: input.middleName,
+		lastName: input.lastName,
 		gender: input.gender,
 		birthdate: input.birthdate,
 	})
 
-	const user = result.user
+	// Fetch the complete updated user data
+	const rawUser = await showUserByIdRepo(input.userId)
+
+	const user = rawUser
 	const person = user.party.persons
 
 	// Create display name from first and last name
