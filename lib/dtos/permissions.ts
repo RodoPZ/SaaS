@@ -9,6 +9,7 @@ export const CreateRoleInputSchema = z
 		roleId: z.string().uuid().optional(),
 		name: z.string().optional(),
 		permissionIds: z.array(z.string().uuid()).optional(),
+		allowDuplicate: z.boolean().optional(),
 	})
 	.refine(
 		(data) => {

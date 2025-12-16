@@ -46,7 +46,7 @@ export async function showOrganizationById(orgId: string): Promise<OrganizationW
 		.maybeSingle()
 
 	if (!data) throw new NotFoundError()
-	if (error) throw new Error()
+	if (error) throw error
 
 	return data as unknown as OrganizationWithParty
 }

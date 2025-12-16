@@ -1020,7 +1020,7 @@ export type Database = {
           created_at: string | null
           id: string
           is_system: boolean
-          name: string | null
+          name: string
           organization_party_id: string | null
           slug: string
           updated_at: string | null
@@ -1029,7 +1029,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_system?: boolean
-          name?: string | null
+          name: string
           organization_party_id?: string | null
           slug: string
           updated_at?: string | null
@@ -1038,7 +1038,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_system?: boolean
-          name?: string | null
+          name?: string
           organization_party_id?: string | null
           slug?: string
           updated_at?: string | null
@@ -1294,6 +1294,7 @@ export type Database = {
       }
       create_role: {
         Args: {
+          p_allow_duplicate?: boolean
           p_location_id: string
           p_name?: string
           p_permission_ids?: string[]

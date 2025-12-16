@@ -1,6 +1,6 @@
 // lib/dal/permissionsRepo.ts
 import { createClient } from '@/lib/supabase/server'
-import { NotFoundError } from '../errors'
+import { BadRequestError } from '../errors'
 import { Database } from '../types/database'
 
 type PermissionRow = Database['public']['Tables']['permissions']['Row']
@@ -15,7 +15,7 @@ export async function listPermissions(): Promise<PermissionRow[]> {
 
 	const { data, error } = await supabase.from('permissions').select('*').order('resource').order('action')
 
-	if (error) throw new Error()
+	if (error) throw error
 
 	return data || []
 }
@@ -26,6 +26,7 @@ export async function createRole(input: {
 	roleId?: string
 	name?: string
 	permissionIds?: string[]
+	allowDuplicate?: boolean
 }) {
 	const supabase = await createClient()
 
@@ -35,9 +36,16 @@ export async function createRole(input: {
 		p_role_id: input.roleId,
 		p_name: input.name,
 		p_permission_ids: input.permissionIds,
+		p_allow_duplicate: input.allowDuplicate ?? false,
 	})
-	if (error) throw new Error(error.code)
-	if (!data) throw new NotFoundError()
+	if (error) {
+		if (error.code === 'CE001') {
+			throw new BadRequestError(error.message, 'DUPLICATED_PERMISSIONS')
+		} else if (error.code === '23505') {
+			throw new BadRequestError(error.message, 'DUPLICATED_RESOURCE')
+		}
+		throw error
+	}
 
 	return data
 }

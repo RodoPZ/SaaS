@@ -56,7 +56,7 @@ export async function listUsersByOrganization(organizationId: string): Promise<M
 		.eq('organization_party_id', organizationId)
 		.overrideTypes<MembershipWithUser[]>()
 
-	if (membershipsError) throw new Error()
+	if (membershipsError) throw membershipsError
 	if (!memberships) return []
 
 	return memberships
@@ -89,7 +89,7 @@ export async function showUserById(userId: string): Promise<UserWithPartyPerson>
 		.maybeSingle()
 		.overrideTypes<UserWithPartyPerson>()
 
-	if (userError) throw new Error()
+	if (userError) throw userError
 	if (!user) throw new NotFoundError()
 
 	return user
@@ -106,7 +106,7 @@ export async function updateUser(userId: string, data: UpdateUserData): Promise<
 		.eq('id', userId)
 		.maybeSingle()
 
-	if (userError) throw new Error()
+	if (userError) throw userError
 	if (!userData) throw new NotFoundError()
 
 	// Prepare the update data
@@ -125,7 +125,7 @@ export async function updateUser(userId: string, data: UpdateUserData): Promise<
 		.eq('party_id', userData.party_id)
 		.single()
 
-	if (personError) throw new Error()
+	if (personError) throw personError
 	if (!updatedPerson) throw new NotFoundError()
 
 	return updatedPerson
