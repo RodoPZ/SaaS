@@ -50,7 +50,7 @@ select
       end
     else 100 + row_number() over (
 			partition by organization_party_id
-			order by lower(name), slug
+			order by lower(name), slug, id
 		)
   end as sort_key
 from roles;

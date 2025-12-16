@@ -76,7 +76,7 @@ CREATE TABLE "roles" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "organization_party_id" uuid REFERENCES "organizations"("party_id") ON DELETE CASCADE,
   "slug" text NOT NULL,
-  "name" text,
+  "name" text NOT NULL,
   "is_system" boolean NOT NULL DEFAULT false,
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
