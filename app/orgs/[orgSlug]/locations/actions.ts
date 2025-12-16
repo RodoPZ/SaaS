@@ -20,7 +20,7 @@ import {
 	updateLocationService,
 } from '@/lib/services/locations'
 
-export async function listLocations(orgId: unknown) {
+export async function listLocationsAction(orgId: unknown) {
 	return runAction<ListLocationsByOrgIdOutput, typeof OrganizationIdSchema>(
 		OrganizationIdSchema,
 		orgId,
@@ -28,13 +28,13 @@ export async function listLocations(orgId: unknown) {
 	)
 }
 
-export async function showLocation(locationId: unknown) {
+export async function showLocationAction(locationId: unknown) {
 	return runAction<LocationOut, typeof LocationIdSchema>(LocationIdSchema, locationId, (parsedLocationId) =>
 		showLocationService(parsedLocationId)
 	)
 }
 
-export async function createLocation(locationData: unknown) {
+export async function createLocationAction(locationData: unknown) {
 	return runAction<CreateLocationOutput, typeof CreateLocationInputSchema>(
 		CreateLocationInputSchema,
 		locationData,
@@ -42,7 +42,7 @@ export async function createLocation(locationData: unknown) {
 	)
 }
 
-export async function updateLocation(locationData: unknown) {
+export async function updateLocationAction(locationData: unknown) {
 	return runAction<UpdateLocationOutput, typeof UpdateLocationInputSchema>(
 		UpdateLocationInputSchema,
 		locationData,
@@ -50,7 +50,7 @@ export async function updateLocation(locationData: unknown) {
 	)
 }
 
-export async function deleteLocation(locationId: unknown) {
+export async function deleteLocationAction(locationId: unknown) {
 	return runAction<void, typeof LocationIdSchema>(LocationIdSchema, locationId, (parsedLocationId) =>
 		deleteLocationService(parsedLocationId)
 	)

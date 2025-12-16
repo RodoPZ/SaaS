@@ -6,7 +6,7 @@ import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
-import { listLocations } from './actions'
+import { listLocationsAction } from './actions'
 
 export default async function LocationsPage({ params }: { params: { orgSlug: string } }) {
 	const { orgSlug } = await params
@@ -14,7 +14,7 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
 
-	const locations = await listLocations(orgId)
+	const locations = await listLocationsAction(orgId)
 	const userIsSuperAdmin = await isSuperAdmin()
 
 	return (

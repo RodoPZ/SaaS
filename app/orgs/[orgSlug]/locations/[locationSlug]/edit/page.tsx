@@ -2,7 +2,7 @@ import { LocationForm } from '@/components/locations/location-form'
 import { getAbilityFor } from '@/lib/casl/buildAbility.server'
 import { resolveLocationIdBySlug, resolveOrgIdBySlug } from '@/lib/resolvers'
 import { ForbiddenError } from '@casl/ability'
-import { showLocation, updateLocationSafe } from '../../actions'
+import { showLocationAction, updateLocationAction } from '../../actions'
 
 export default async function EditLocationPage({
 	params,
@@ -17,7 +17,7 @@ export default async function EditLocationPage({
 	const ability = await getAbilityFor()
 	ForbiddenError.from(ability).throwUnlessCan('write', 'location', locationId)
 
-	const location = await showLocation(locationId)
+	const location = await showLocationAction(locationId)
 
-	return <LocationForm orgId={orgId} orgSlug={orgSlug} location={location} updateLocation={updateLocationSafe} />
+	return <LocationForm orgId={orgId} orgSlug={orgSlug} location={location} updateLocation={updateLocationAction} />
 }

@@ -6,7 +6,7 @@ import { OrganizationIdSchema } from '@/lib/dtos/organizations'
 import { ListUsersOutput, UpdateUserInputSchema, UserIdSchema, UserOut } from '@/lib/dtos/users'
 import { listUsersService, showUserService, updateUserService } from '@/lib/services/users'
 
-export async function listUsers(organizationId: unknown) {
+export async function listUsersAction(organizationId: unknown) {
 	return runAction<ListUsersOutput, typeof OrganizationIdSchema>(
 		OrganizationIdSchema,
 		organizationId,
@@ -14,11 +14,11 @@ export async function listUsers(organizationId: unknown) {
 	)
 }
 
-export async function showUser(userId: unknown) {
+export async function showUserAction(userId: unknown) {
 	return runAction<UserOut, typeof UserIdSchema>(UserIdSchema, userId, (parsedUserId) => showUserService(parsedUserId))
 }
 
-export async function updateUser(userData: unknown) {
+export async function updateUserAction(userData: unknown) {
 	return runAction<UserOut, typeof UpdateUserInputSchema>(UpdateUserInputSchema, userData, (parsedUserData) =>
 		updateUserService(parsedUserData)
 	)

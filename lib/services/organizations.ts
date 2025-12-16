@@ -1,5 +1,5 @@
 // lib/services/organizations.ts
-import { showOrganizationById } from '@/lib/dal/organizationsRepo'
+import { showOrganizationByIdRepo } from '@/lib/dal/organizationsRepo'
 import { OrganizationId, OrganizationOut, OrganizationOutSchema } from '@/lib/dtos/organizations'
 
 /**
@@ -17,7 +17,7 @@ import { OrganizationId, OrganizationOut, OrganizationOutSchema } from '@/lib/dt
  * @returns
  */
 export async function showOrganizationService(orgId: OrganizationId): Promise<OrganizationOut> {
-	const rawData = await showOrganizationById(orgId)
+	const rawData = await showOrganizationByIdRepo(orgId)
 
 	// Map raw data to output format that extends OrganizationOutSchema
 	const mapped = {

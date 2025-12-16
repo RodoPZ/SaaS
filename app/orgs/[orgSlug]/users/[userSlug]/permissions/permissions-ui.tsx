@@ -39,6 +39,7 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { createRoleAction } from './actions'
 
 const customRoleFormSchema = z.object({
 	name: z.string().min(1, {
@@ -426,8 +427,6 @@ function LocationPermissions({
 		)
 	}
 
-	// TODO: Make a function or something that checks if trying to save a custom role with permissions
-	//  that are already assigned to a role
 	const onSave = async () => {
 		if (!createRole) return
 		// If permissions have been modified from the original permissions, prompt to create custom role
@@ -444,7 +443,7 @@ function LocationPermissions({
 			const validationResult = CreateRoleInputSchema.safeParse(input)
 			if (!validationResult.success) return toToastError(validationResult.error)
 
-			const result = await createRole(validationResult.data)
+			const result = await createRoleAction(validationResult.data)
 			handleFormResponse(result, () => router.push(pathname))
 		}
 	}
@@ -467,9 +466,21 @@ function LocationPermissions({
 			return toToastError(validationResult.error)
 		}
 
-		const result = await createRole(validationResult.data)
-		if (result.error && result.error.message === '23505')
-			return toast.error('Role name already exists, please choose a different name')
+		const result = await createRoleAction(validationResult.data)
+		if (result.error) {
+			const error = result.error
+			switch (error.code) {
+				case 'DUPLICATED_RESOURCE':
+					return toast.error('A role with this name already exists, please choose a different name')
+				case 'DUPLICATED_PERMISSIONS': {
+					const roleId = error.message
+					const role = allAvailableRoles.find((role: RoleOut) => role.id === roleId)
+					return toast.error(`A role with these permissions already exists: ${role?.name || role?.slug || roleId}`)
+				}
+				default:
+					return toToastError(result)
+			}
+		}
 		handleFormResponse(result, () => router.push(pathname))
 	}
 

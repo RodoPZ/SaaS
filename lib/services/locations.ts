@@ -1,10 +1,10 @@
 // lib/services/locations.ts
 import {
-	createLocation,
-	deleteLocation,
-	listLocationsByOrgId,
-	showLocation,
-	updateLocation,
+	createLocationRepo,
+	deleteLocationRepo,
+	listLocationsByOrgIdRepo,
+	showLocationRepo,
+	updateLocationRepo,
 } from '@/lib/dal/locationsRepo'
 import {
 	CreateLocationInput,
@@ -20,7 +20,7 @@ import { getAbilityFor } from '../casl/buildAbility.server'
 import { ForbiddenError } from '../errors'
 
 export async function listLocationsService(orgId: OrganizationId) {
-	const rawLocations = await listLocationsByOrgId(orgId)
+	const rawLocations = await listLocationsByOrgIdRepo(orgId)
 
 	// Transform raw database structure to business objects
 	const mappedLocations = rawLocations.map((location) => ({
@@ -41,7 +41,7 @@ export async function showLocationService(locationId: LocationId) {
 	const ability = await getAbilityFor(locationId)
 	if (!ability.can('read', 'location', locationId)) throw new ForbiddenError()
 
-	const rawLocation = await showLocation(locationId)
+	const rawLocation = await showLocationRepo(locationId)
 
 	// Transform raw database structure to business objects
 	const mappedLocation = {
@@ -62,7 +62,7 @@ export async function createLocationService(input: CreateLocationInput) {
 	const ability = await getAbilityFor(input.orgId)
 	if (!ability.can('write', 'location')) throw new ForbiddenError()
 
-	const locationData = await createLocation(input.orgId, {
+	const locationData = await createLocationRepo(input.orgId, {
 		name: input.name,
 		kind: input.kind,
 		timezone: input.timezone,
@@ -89,7 +89,7 @@ export async function updateLocationService(input: UpdateLocationInput) {
 	if (!ability.can('write', 'location', input.locationId)) throw new ForbiddenError()
 
 	// Get raw location data from repository
-	const rawLocation = await updateLocation(input.locationId, {
+	const rawLocation = await updateLocationRepo(input.locationId, {
 		name: input.name,
 		kind: input.kind,
 		timezone: input.timezone,
@@ -114,5 +114,5 @@ export async function deleteLocationService(locationId: LocationId): Promise<voi
 	const ability = await getAbilityFor(locationId)
 	if (!ability.can('write', 'location')) throw new ForbiddenError()
 
-	await deleteLocation(locationId)
+	await deleteLocationRepo(locationId)
 }

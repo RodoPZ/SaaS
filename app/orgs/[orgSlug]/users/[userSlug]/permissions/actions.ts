@@ -11,17 +11,17 @@ import {
 } from '@/lib/services/permissions'
 import { listRolesService } from '@/lib/services/roles'
 
-export async function listRoles(input: unknown) {
+export async function listRolesAction(input: unknown) {
 	return runAction<ListRolesOutput, typeof ListRolesInputSchema>(ListRolesInputSchema, input, (parsedInput) =>
 		listRolesService(parsedInput)
 	)
 }
 
-export async function listPermissions() {
+export async function listPermissionsAction() {
 	return runAction(() => listPermissionsService())
 }
 
-export async function createRole(input: unknown) {
+export async function createRoleAction(input: unknown) {
 	return runAction<CreateRoleOutput, typeof CreateRoleInputSchema>(CreateRoleInputSchema, input, (parsedInput) =>
 		createRoleService(parsedInput)
 	)

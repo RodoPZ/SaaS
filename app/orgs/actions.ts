@@ -18,7 +18,7 @@ import { showOrganizationService } from '@/lib/services/organizations'
  * @returns
  */
 
-export async function showOrganization(orgId: unknown) {
+export async function showOrganizationAction(orgId: unknown) {
 	return runAction<OrganizationOut, typeof OrganizationIdSchema>(OrganizationIdSchema, orgId, (parsedOrgId) =>
 		showOrganizationService(parsedOrgId)
 	)

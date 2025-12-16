@@ -1,4 +1,4 @@
-import { showUser, updateUserSafe } from '@/app/orgs/[orgSlug]/users/actions'
+import { showUserAction, updateUserAction } from '@/app/orgs/[orgSlug]/users/actions'
 import { resolveUserIdBySlug } from '@/lib/resolvers'
 import { EditUserForm } from './edit-user-form'
 
@@ -8,7 +8,7 @@ export default async function EditUserPage({ params }: { params: Promise<{ orgSl
 
 	// Resolve user slug to user ID on server side
 	const userId = await resolveUserIdBySlug(userSlug)
-	const user = await showUser(userId)
+	const user = await showUserAction(userId)
 
-	return <EditUserForm user={user} orgSlug={orgSlug} userSlug={userSlug} updateUser={updateUserSafe} />
+	return <EditUserForm user={user} orgSlug={orgSlug} userSlug={userSlug} updateUser={updateUserAction} />
 }

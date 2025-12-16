@@ -4,7 +4,7 @@ import { Separator } from '@/components/ui/separator'
 import { getAbilityFor } from '@/lib/casl/buildAbility.server'
 import { resolveLocationIdBySlug } from '@/lib/resolvers'
 import { ForbiddenError } from '@casl/ability'
-import { showLocation } from '../actions'
+import { showLocationAction } from '../actions'
 
 export default async function LocationPage({ params }: { params: Promise<{ orgSlug: string; locationSlug: string }> }) {
 	const ability = await getAbilityFor()
@@ -17,7 +17,7 @@ export default async function LocationPage({ params }: { params: Promise<{ orgSl
 	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
 
 	// Fetch the location data
-	const location = await showLocation(locationId)
+	const location = await showLocationAction(locationId)
 
 	return (
 		<Card>

@@ -1,7 +1,7 @@
-import { listLocations } from '@/app/orgs/[orgSlug]/locations/actions'
+import { listLocationsAction } from '@/app/orgs/[orgSlug]/locations/actions'
 import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
 import { resolveOrgIdBySlug, resolveUserIdBySlug } from '@/lib/resolvers'
-import { createRoleSafe, deleteUserLocationAssignmentSafe, listPermissions, listRoles } from './actions'
+import { createRoleAction, deleteUserLocationAssignmentAction, listPermissionsAction, listRolesAction } from './actions'
 import { PermissionsUI } from './permissions-ui'
 
 export default async function Page({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {
@@ -12,10 +12,10 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 
 	// Fetch locations, roles, permissions, and user-specific roles with locations
 	const [locations, userRoles, roles, permissions, userIsSuperAdmin] = await Promise.all([
-		listLocations(orgId),
-		listRoles({ orgId, userId, params: { includeFields: { permissions: true } } }),
-		listRoles({ orgId, params: { includeFields: { permissions: true } } }),
-		listPermissions(),
+		listLocationsAction(orgId),
+		listRolesAction({ orgId, userId, params: { includeFields: { permissions: true } } }),
+		listRolesAction({ orgId, params: { includeFields: { permissions: true } } }),
+		listPermissionsAction(),
 		isSuperAdmin(),
 	])
 
@@ -27,8 +27,8 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 			permissions={permissions}
 			userId={userId}
 			userIsSuperAdmin={userIsSuperAdmin}
-			createRole={createRoleSafe}
-			deleteUserLocationAssignment={deleteUserLocationAssignmentSafe}
+			createRole={createRoleAction}
+			deleteUserLocationAssignment={deleteUserLocationAssignmentAction}
 		/>
 	)
 }

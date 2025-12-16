@@ -1,14 +1,14 @@
 import { UsersTable } from '@/components/users/table'
 import { resolveOrgIdBySlug } from '@/lib/resolvers'
 import { createClient } from '@/lib/supabase/server'
-import { listUsers } from './actions'
+import { listUsersAction } from './actions'
 
 export default async function Page({ params }: { params: { orgSlug: string } }) {
 	const { orgSlug } = await params
 
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
-	const users = await listUsers(orgId)
+	const users = await listUsersAction(orgId)
 
 	// Get current user ID
 	const supabase = await createClient()

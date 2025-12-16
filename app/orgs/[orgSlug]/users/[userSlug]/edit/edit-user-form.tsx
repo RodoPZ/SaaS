@@ -59,7 +59,7 @@ export function EditUserForm({ user, orgSlug, userSlug, updateUser }: EditUserFo
 			birthdate: values.birthdate,
 		}
 
-		const result = await updateUser({
+		const result = await updateUserAction({
 			userId: user.id,
 			...userData,
 		})

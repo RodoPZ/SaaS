@@ -10,7 +10,7 @@ export type UserLocationAssignmentRow = {
 	}
 }
 
-export async function listUserLocationAssignmentsRaw(input: {
+export async function listUserLocationAssignmentsRawRepo(input: {
 	orgId: string
 	userId: string
 }): Promise<UserLocationAssignmentRow[]> {

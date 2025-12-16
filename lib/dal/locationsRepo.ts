@@ -7,7 +7,7 @@ import { NotFoundError } from '../errors'
 
 type LocationRow = Database['public']['Tables']['locations']['Row']
 
-export async function listLocationsByOrgId(
+export async function listLocationsByOrgIdRepo(
 	orgId: OrganizationId
 ): Promise<(LocationRow & { party?: { slug: string } })[]> {
 	const supabase = await createClient()
@@ -32,7 +32,7 @@ export async function listLocationsByOrgId(
 	return locations || []
 }
 
-export async function showLocation(locationId: LocationId): Promise<LocationRow & { party?: { slug: string } }> {
+export async function showLocationRepo(locationId: LocationId): Promise<LocationRow & { party?: { slug: string } }> {
 	const supabase = await createClient()
 
 	// Get location with party slug
@@ -62,7 +62,7 @@ type CreateLocationData = {
 	code?: string
 }
 
-export async function createLocation(orgId: OrganizationId, data: CreateLocationData) {
+export async function createLocationRepo(orgId: OrganizationId, data: CreateLocationData) {
 	const supabase = await createClient()
 
 	// Call the RPC function to create location atomically
@@ -90,7 +90,7 @@ type UpdateLocationData = {
 	code?: string
 }
 
-export async function updateLocation(
+export async function updateLocationRepo(
 	locationId: LocationId,
 	data: UpdateLocationData
 ): Promise<LocationRow & { party?: { slug: string } }> {
@@ -123,7 +123,7 @@ export async function updateLocation(
 	return updatedLocation
 }
 
-export async function deleteLocation(locationId: LocationId): Promise<void> {
+export async function deleteLocationRepo(locationId: LocationId): Promise<void> {
 	const supabase = await createClient()
 
 	// First check if location exists

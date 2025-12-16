@@ -1,5 +1,5 @@
 // lib/services/permissions.ts
-import { createRole, deleteUserLocationAssignmentRepo, listPermissions } from '@/lib/dal/permissionsRepo'
+import { createRoleRepo, deleteUserLocationAssignmentRepo, listPermissionsRepo } from '@/lib/dal/permissionsRepo'
 import {
 	CreateRoleInput,
 	CreateRoleOutputSchema,
@@ -9,7 +9,7 @@ import {
 
 export async function listPermissionsService() {
 	// Get raw data from repository
-	const rawPermissions = await listPermissions()
+	const rawPermissions = await listPermissionsRepo()
 
 	// Transform raw database structure to business objects
 	const mappedPermissions = rawPermissions.map((permission) => ({
@@ -26,7 +26,7 @@ export async function listPermissionsService() {
 
 export async function createRoleService(input: CreateRoleInput) {
 	// Call repository function
-	const result = await createRole(input)
+	const result = await createRoleRepo(input)
 
 	// Transform snake_case to camelCase for frontend consistency
 	const transformed = {

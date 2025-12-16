@@ -11,7 +11,7 @@ export type RolePermissionIdRow = {
 	permission_id: string
 }
 
-export async function listPermissions(): Promise<PermissionRow[]> {
+export async function listPermissionsRepo(): Promise<PermissionRow[]> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase.from('permissions').select('*').order('resource').order('action')
@@ -21,7 +21,7 @@ export async function listPermissions(): Promise<PermissionRow[]> {
 	return data || []
 }
 
-export async function createRole(input: {
+export async function createRoleRepo(input: {
 	userId: string
 	locationId: string
 	roleId?: string
@@ -68,7 +68,7 @@ export async function deleteUserLocationAssignmentRepo(userLocationAssignmentId:
 	if (error) throw error
 }
 
-export async function listPermissionsByRoleIdsRaw(input: { roleIds: string[] }): Promise<RolePermissionIdRow[]> {
+export async function listPermissionsByRoleIdsRawRepo(input: { roleIds: string[] }): Promise<RolePermissionIdRow[]> {
 	if (input.roleIds.length === 0) return []
 
 	const supabase = await createClient()

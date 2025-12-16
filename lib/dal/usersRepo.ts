@@ -29,7 +29,7 @@ export type UpdateUserData = {
 	birthdate?: string
 }
 
-export async function listUsersByOrganization(organizationId: OrganizationId): Promise<MembershipWithUser[]> {
+export async function listUsersByOrganizationRepo(organizationId: OrganizationId): Promise<MembershipWithUser[]> {
 	const supabase = await createClient()
 
 	// First, get the user memberships
@@ -64,7 +64,7 @@ export async function listUsersByOrganization(organizationId: OrganizationId): P
 	return memberships
 }
 
-export async function showUserById(userId: UserId): Promise<UserWithPartyPerson> {
+export async function showUserByIdRepo(userId: UserId): Promise<UserWithPartyPerson> {
 	const supabase = await createClient()
 
 	// Get the user by ID including email and party info
@@ -98,7 +98,7 @@ export async function showUserById(userId: UserId): Promise<UserWithPartyPerson>
 }
 
 // Function to update user information
-export async function updateUser(userId: UserId, data: UpdateUserData): Promise<PersonRow> {
+export async function updateUserRepo(userId: UserId, data: UpdateUserData): Promise<PersonRow> {
 	const supabase = await createClient()
 
 	// Get the user to find their party_id

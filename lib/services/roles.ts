@@ -1,8 +1,8 @@
 // lib/services/roles.ts
-import { listAssignableRolesRaw } from '@/lib/dal/rolesRepo'
+import { listAssignableRolesRawRepo } from '@/lib/dal/rolesRepo'
 import { RoleOutSchema, type ListRolesInput, type ListRolesOutput } from '@/lib/dtos/roles'
-import { listPermissionsByRoleIdsRaw } from '../dal/permissionsRepo'
-import { listUserLocationAssignmentsRaw } from '../dal/userAssignmentsRepo'
+import { listPermissionsByRoleIdsRawRepo } from '../dal/permissionsRepo'
+import { listUserLocationAssignmentsRawRepo } from '../dal/userAssignmentsRepo'
 
 /**
  * Service: business shape for the UI (permissionIds + roleLocations),
@@ -14,7 +14,7 @@ export async function listRolesService(input: ListRolesInput): Promise<ListRoles
 	const roleLocationsByRoleId = new Map<string, Array<{ locationId: string; userLocationAssignmentId: string }>>()
 
 	if (input.userId) {
-		const assignmentRows = await listUserLocationAssignmentsRaw({
+		const assignmentRows = await listUserLocationAssignmentsRawRepo({
 			orgId: input.orgId,
 			userId: input.userId,
 		})
@@ -44,7 +44,7 @@ export async function listRolesService(input: ListRolesInput): Promise<ListRoles
 	}
 
 	// Load roles (system + org roles), optionally restricted to the user’s assigned role ids.
-	const roleRows = await listAssignableRolesRaw({
+	const roleRows = await listAssignableRolesRawRepo({
 		orgId: input.orgId,
 		roleIds: roleIdsFilter,
 	})
@@ -56,7 +56,7 @@ export async function listRolesService(input: ListRolesInput): Promise<ListRoles
 
 	const includePermissions = Boolean(input.params?.includeFields?.permissions)
 	if (includePermissions && roleIds.length > 0) {
-		const rolePermissionRows = await listPermissionsByRoleIdsRaw({ roleIds })
+		const rolePermissionRows = await listPermissionsByRoleIdsRawRepo({ roleIds })
 
 		for (const roleId of roleIds) {
 			permissionIdsByRoleId.set(roleId, [])

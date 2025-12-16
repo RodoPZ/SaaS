@@ -8,7 +8,7 @@ export type AssignableRoleRow = Database['public']['Views']['v_assignable_roles'
  * DAL #1: roles visible/assignable in an org (system + org roles),
  * optionally restricted to specific role ids.
  */
-export async function listAssignableRolesRaw(input: {
+export async function listAssignableRolesRawRepo(input: {
 	orgId: string
 	roleIds?: string[]
 }): Promise<AssignableRoleRow[]> {

@@ -1,11 +1,11 @@
 // lib/services/users.ts
-import { listUsersByOrganization, showUserById, updateUser } from '@/lib/dal/usersRepo'
+import { listUsersByOrganizationRepo, showUserByIdRepo, updateUserRepo } from '@/lib/dal/usersRepo'
 import { OrganizationId } from '@/lib/dtos/organizations'
 import { ListUsersOutputSchema, UpdateUserInput, UserId, UserOutSchema } from '@/lib/dtos/users'
 
 export async function listUsersService(organizationId: OrganizationId) {
 	// Get raw data from repository
-	const rawRows = await listUsersByOrganization(organizationId)
+	const rawRows = await listUsersByOrganizationRepo(organizationId)
 
 	// Transform raw database structure to business objects
 	const mappedUsers = rawRows
@@ -39,7 +39,7 @@ export async function listUsersService(organizationId: OrganizationId) {
 // New service function to get a specific user by ID
 export async function showUserService(userId: UserId) {
 	// Get raw data from repository
-	const user = await showUserById(userId)
+	const user = await showUserByIdRepo(userId)
 
 	// Create display name from first and last name
 	const person = user.party.persons
@@ -65,7 +65,7 @@ export async function showUserService(userId: UserId) {
 // Service function to update a user
 export async function updateUserService(input: UpdateUserInput) {
 	// Update user in repository
-	const result = await updateUser(input.userId, {
+	const result = await updateUserRepo(input.userId, {
 		firstName: input.firstName,
 		middleName: input.middleName || '',
 		lastName: input.lastName,

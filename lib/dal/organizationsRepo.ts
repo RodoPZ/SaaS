@@ -27,7 +27,7 @@ type OrganizationWithParty = Pick<OrganizationRow, 'party_id' | 'legal_name' | '
  * @param orgId
  * @returns
  */
-export async function showOrganizationById(orgId: OrganizationId): Promise<OrganizationWithParty> {
+export async function showOrganizationByIdRepo(orgId: OrganizationId): Promise<OrganizationWithParty> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase
