@@ -1,7 +1,7 @@
 import { LocationCardActions } from '@/components/locations/location-card-actions'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
-import { getAbilityFor } from '@/lib/casl/buildAbility.server'
+import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
 import { resolveLocationIdBySlug } from '@/lib/shared/resolvers'
 import { ForbiddenError } from '@casl/ability'
 import { showLocationAction } from '../actions'

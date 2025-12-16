@@ -1,9 +1,9 @@
 // app/orgs/actions.ts
 'use server'
 
-import { runAction } from '@/lib/actions/actionWrapper'
 import { OrganizationIdSchema, OrganizationOut } from '@/lib/organizations/organizations.dtos'
 import { showOrganizationService } from '@/lib/organizations/organizations.service'
+import { runAction } from '@/lib/shared/actions/actionWrapper'
 
 /**
  * # Checklist

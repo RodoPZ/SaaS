@@ -1,7 +1,6 @@
 // app/orgs/[orgSlug]/locations/actions.ts
 'use server'
 
-import { runAction } from '@/lib/actions/actionWrapper'
 import {
 	CreateLocationInputSchema,
 	CreateLocationOutput,
@@ -19,6 +18,7 @@ import {
 	updateLocationService,
 } from '@/lib/locations/locations.service'
 import { OrganizationIdSchema } from '@/lib/organizations/organizations.dtos'
+import { runAction } from '@/lib/shared/actions/actionWrapper'
 
 export async function listLocationsAction(orgId: unknown) {
 	return runAction<ListLocationsByOrgIdOutput, typeof OrganizationIdSchema>(

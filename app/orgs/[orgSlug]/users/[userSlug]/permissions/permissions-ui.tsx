@@ -21,9 +21,6 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { ActionResponse } from '@/lib/actions/response'
-import { Can } from '@/lib/casl/Can'
-import { NotFoundError } from '@/lib/errors'
 import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/locations/locations.dtos'
 import {
 	CreateRoleInput,
@@ -33,7 +30,10 @@ import {
 	PermissionOut,
 } from '@/lib/permissions/permissions.dtos'
 import { ListRolesOutput, RoleOut } from '@/lib/roles/roles.dtos'
+import { ActionResponse } from '@/lib/shared/actions/response'
+import { Can } from '@/lib/shared/casl/Can'
 import { handleFormResponse, toToastError } from '@/lib/shared/client-utils'
+import { NotFoundError } from '@/lib/shared/errors'
 import { Edit, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'

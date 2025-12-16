@@ -1,6 +1,6 @@
 // lib/permissions/permissions.dal.ts
-import { BadRequestError, NotFoundError } from '@/lib/errors'
 import { UserLocationAssignmentId } from '@/lib/permissions/permissions.dtos'
+import { BadRequestError, NotFoundError } from '@/lib/shared/errors'
 import { createClient } from '@/lib/shared/supabase/server'
 import { Database } from '@/lib/shared/types/database'
 

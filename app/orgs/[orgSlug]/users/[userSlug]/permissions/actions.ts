@@ -1,7 +1,6 @@
 // app/orgs/[orgId]/users/[userSlug]/permissions/actions.ts
 'use server'
 
-import { runAction } from '@/lib/actions/actionWrapper'
 import {
 	CreateRoleInputSchema,
 	CreateRoleOutput,
@@ -14,6 +13,7 @@ import {
 } from '@/lib/permissions/permissions.service'
 import { ListRolesInputSchema, ListRolesOutput } from '@/lib/roles/roles.dtos'
 import { listRolesService } from '@/lib/roles/roles.service'
+import { runAction } from '@/lib/shared/actions/actionWrapper'
 
 export async function listRolesAction(input: unknown) {
 	return runAction<ListRolesOutput, typeof ListRolesInputSchema>(ListRolesInputSchema, input, (parsedInput) =>

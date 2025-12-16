@@ -1,8 +1,8 @@
 // app/users/actions.ts
 'use server'
 
-import { runAction } from '@/lib/actions/actionWrapper'
 import { OrganizationIdSchema } from '@/lib/organizations/organizations.dtos'
+import { runAction } from '@/lib/shared/actions/actionWrapper'
 import { ListUsersOutput, UpdateUserInputSchema, UserIdSchema, UserOut } from '@/lib/users/users.dtos'
 import { listUsersService, showUserService, updateUserService } from '@/lib/users/users.service'
 

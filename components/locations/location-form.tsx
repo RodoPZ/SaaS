@@ -10,7 +10,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ActionResponse } from '@/lib/actions/response'
 import {
 	CreateLocationInput,
 	CreateLocationOutput,
@@ -19,6 +18,7 @@ import {
 	UpdateLocationInput,
 	UpdateLocationOutput,
 } from '@/lib/locations/locations.dtos'
+import { ActionResponse } from '@/lib/shared/actions/response'
 import { handleFormResponse } from '@/lib/shared/client-utils'
 
 const formSchema = z.object({

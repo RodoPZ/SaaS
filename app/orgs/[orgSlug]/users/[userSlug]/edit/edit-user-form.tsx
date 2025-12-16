@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { ActionResponse } from '@/lib/actions/response'
+import { ActionResponse } from '@/lib/shared/actions/response'
 import { handleFormResponse } from '@/lib/shared/client-utils'
 import { UpdateUserInput, UserOut } from '@/lib/users/users.dtos'
 

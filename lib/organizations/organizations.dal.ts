@@ -1,6 +1,6 @@
 // lib/organizations/organizations.dal.ts
-import { NotFoundError } from '@/lib/errors'
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
+import { NotFoundError } from '@/lib/shared/errors'
 import { createClient } from '@/lib/shared/supabase/server'
 import { Database } from '@/lib/shared/types/database'
 

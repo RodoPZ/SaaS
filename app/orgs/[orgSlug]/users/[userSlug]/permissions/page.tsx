@@ -1,5 +1,5 @@
 import { listLocationsAction } from '@/app/orgs/[orgSlug]/locations/actions'
-import { isSuperAdmin } from '@/lib/casl/buildAbility.server'
+import { isSuperAdmin } from '@/lib/shared/casl/buildAbility.server'
 import { resolveOrgIdBySlug, resolveUserIdBySlug } from '@/lib/shared/resolvers'
 import { createRoleAction, deleteUserLocationAssignmentAction, listPermissionsAction, listRolesAction } from './actions'
 import { PermissionsUI } from './permissions-ui'

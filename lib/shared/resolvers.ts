@@ -1,7 +1,7 @@
 // lib/resolvers.ts
-import { NotFoundError } from '@/lib/errors'
 import { createClient } from '@/lib/shared/supabase/server'
 import type { Database } from '@/lib/shared/types/database'
+import { NotFoundError } from './errors'
 
 type PartyRow = Database['public']['Tables']['party']['Row']
 type UsersRow = Database['public']['Tables']['users']['Row']

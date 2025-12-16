@@ -1,5 +1,5 @@
 import { LocationForm } from '@/components/locations/location-form'
-import { getAbilityFor } from '@/lib/casl/buildAbility.server'
+import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
 import { resolveLocationIdBySlug, resolveOrgIdBySlug } from '@/lib/shared/resolvers'
 import { ForbiddenError } from '@casl/ability'
 import { showLocationAction, updateLocationAction } from '../../actions'

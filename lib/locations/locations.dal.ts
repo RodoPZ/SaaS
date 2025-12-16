@@ -1,7 +1,7 @@
 // lib/locations/locations.dal.ts
-import { NotFoundError } from '@/lib/errors'
 import { LOCATION_KINDS, LocationId } from '@/lib/locations/locations.dtos'
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
+import { NotFoundError } from '@/lib/shared/errors'
 import { createClient } from '@/lib/shared/supabase/server'
 import type { Database } from '@/lib/shared/types/database'
 
