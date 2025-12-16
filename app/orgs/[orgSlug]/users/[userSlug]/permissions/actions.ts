@@ -12,13 +12,11 @@ import {
 } from '@/lib/services/permissions'
 import { listRolesService } from '@/lib/services/roles'
 
-export async function listRolesSafe({ orgId, userId, params }: ListRolesInput) {
+export async function listRolesSafe(input: unknown) {
 	try {
 		// Parse and validate input
-		const parsedInput = ListRolesInputSchema.safeParse({ orgId, userId, params })
-		if (!parsedInput.success) throw new ValidationError(parsedInput.error.issues[0].path.join('.'))
-
-		const result = await listRolesService(parsedInput.data)
+		const parsedInput = ListRolesInputSchema.parse(input)
+		const result = await listRolesService(parsedInput)
 		return response<ListRolesOutput>(result)
 	} catch (error) {
 		const err = error instanceof Error ? error : new Error()

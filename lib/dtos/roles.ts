@@ -19,7 +19,7 @@ export const ListRolesInputSchema = z.object({
 export const RoleOutSchema = z.object({
 	id: z.string().uuid(),
 	slug: z.string(),
-	name: z.string().nullable(),
+	name: z.string(),
 	isSystem: z.boolean(),
 	isGlobal: z.boolean(),
 	permissionIds: z.array(z.string().uuid()).optional(),

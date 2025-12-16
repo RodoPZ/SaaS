@@ -5,6 +5,11 @@ import { Database } from '../types/database'
 
 type PermissionRow = Database['public']['Tables']['permissions']['Row']
 
+export type RolePermissionIdRow = {
+	role_id: string
+	permission_id: string
+}
+
 export async function listPermissions(): Promise<PermissionRow[]> {
 	const supabase = await createClient()
 
@@ -43,5 +48,19 @@ export async function deleteUserLocationAssignment(userLocationAssignmentId: str
 	// Delete the location assignment directly by ID - RLS will handle authorization
 	const { error } = await supabase.from('user_location_assignments').delete().eq('id', userLocationAssignmentId)
 
-	if (error) throw new Error()
+	if (error) throw error
+}
+
+export async function listPermissionsByRoleIdsRaw(input: { roleIds: string[] }): Promise<RolePermissionIdRow[]> {
+	if (input.roleIds.length === 0) return []
+
+	const supabase = await createClient()
+
+	const { data: rolePermissionRows, error: rolePermissionsError } = await supabase
+		.from('role_permissions')
+		.select('role_id, permission_id')
+		.in('role_id', input.roleIds)
+
+	if (rolePermissionsError) throw rolePermissionsError
+	return (rolePermissionRows as unknown as RolePermissionIdRow[]) ?? []
 }
