@@ -1,6 +1,8 @@
 // lib/dal/usersRepo.ts
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/types/database'
+import { OrganizationId } from '../dtos/organizations'
+import { UserId } from '../dtos/users'
 import { NotFoundError } from '../errors'
 
 type UserRow = Database['public']['Tables']['users']['Row']
@@ -27,7 +29,7 @@ export type UpdateUserData = {
 	birthdate?: string
 }
 
-export async function listUsersByOrganization(organizationId: string): Promise<MembershipWithUser[]> {
+export async function listUsersByOrganization(organizationId: OrganizationId): Promise<MembershipWithUser[]> {
 	const supabase = await createClient()
 
 	// First, get the user memberships
@@ -62,7 +64,7 @@ export async function listUsersByOrganization(organizationId: string): Promise<M
 	return memberships
 }
 
-export async function showUserById(userId: string): Promise<UserWithPartyPerson> {
+export async function showUserById(userId: UserId): Promise<UserWithPartyPerson> {
 	const supabase = await createClient()
 
 	// Get the user by ID including email and party info
@@ -96,7 +98,7 @@ export async function showUserById(userId: string): Promise<UserWithPartyPerson>
 }
 
 // Function to update user information
-export async function updateUser(userId: string, data: UpdateUserData): Promise<PersonRow> {
+export async function updateUser(userId: UserId, data: UpdateUserData): Promise<PersonRow> {
 	const supabase = await createClient()
 
 	// Get the user to find their party_id

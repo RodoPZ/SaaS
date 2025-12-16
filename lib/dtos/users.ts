@@ -2,8 +2,11 @@ import { z } from 'zod'
 
 // Input DTOs
 
+export const UserIdSchema = z.string().uuid()
+export type UserId = z.infer<typeof UserIdSchema>
+
 export const UpdateUserInputSchema = z.object({
-	userId: z.string().uuid(),
+	userId: UserIdSchema,
 	firstName: z.string().min(1, 'First name is required'),
 	middleName: z.string().optional(),
 	lastName: z.string().min(1, 'Last name is required'),
@@ -16,7 +19,7 @@ export type UpdateUserInput = z.infer<typeof UpdateUserInputSchema>
 // Output DTOs
 
 export const UserOutSchema = z.object({
-	id: z.string().uuid(),
+	id: UserIdSchema,
 	name: z.string(),
 	email: z.string(),
 	slug: z.string(),

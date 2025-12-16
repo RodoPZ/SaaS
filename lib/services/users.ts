@@ -1,11 +1,9 @@
 // lib/services/users.ts
 import { listUsersByOrganization, showUserById, updateUser } from '@/lib/dal/usersRepo'
-import { ListUsersOutputSchema, UpdateUserInput, UserOutSchema } from '@/lib/dtos/users'
-import { ParameterMissingError, ValidationError } from '../errors'
+import { OrganizationId } from '@/lib/dtos/organizations'
+import { ListUsersOutputSchema, UpdateUserInput, UserId, UserOutSchema } from '@/lib/dtos/users'
 
-export async function listUsersService(organizationId: string) {
-	if (!organizationId) throw new ParameterMissingError('organizationId')
-
+export async function listUsersService(organizationId: OrganizationId) {
 	// Get raw data from repository
 	const rawRows = await listUsersByOrganization(organizationId)
 
@@ -35,15 +33,11 @@ export async function listUsersService(organizationId: string) {
 		.filter((user) => user !== null)
 
 	// Validate output against DTO to guarantee shape
-	const parsedOutput = ListUsersOutputSchema.safeParse(mappedUsers)
-	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
-	return parsedOutput.data
+	return ListUsersOutputSchema.parse(mappedUsers)
 }
 
 // New service function to get a specific user by ID
-export async function showUserService(userId: string) {
-	if (!userId) throw new ParameterMissingError('userId')
-
+export async function showUserService(userId: UserId) {
 	// Get raw data from repository
 	const user = await showUserById(userId)
 
@@ -65,9 +59,7 @@ export async function showUserService(userId: string) {
 	}
 
 	// Validate output against DTO to guarantee shape
-	const parsedOutput = UserOutSchema.safeParse(mappedUser)
-	if (!parsedOutput.success) throw new ValidationError(parsedOutput.error.issues[0].path.join('.'))
-	return parsedOutput.data
+	return UserOutSchema.parse(mappedUser)
 }
 
 // Service function to update a user
@@ -81,7 +73,5 @@ export async function updateUserService(input: UpdateUserInput) {
 		birthdate: input.birthdate,
 	})
 
-	const validatedOutput = UserOutSchema.safeParse(result)
-	if (!validatedOutput.success) throw new ValidationError(validatedOutput.error.issues[0].path.join('.'))
-	return validatedOutput.data
+	return UserOutSchema.parse(result)
 }
