@@ -28,3 +28,42 @@ export async function listAssignableRolesRawRepo(input: {
 	if (rolesError) throw rolesError
 	return roleRows ?? []
 }
+
+// lib/roles/roles.repo.ts
+
+export type UpsertUserLocationRoleRepoInput = {
+	userId: string
+	locationId: string
+	roleId?: string
+	name?: string
+	permissionIds?: string[]
+	allowDuplicate?: boolean
+}
+
+export type UpsertUserLocationRoleRepoResult = {
+	membership_id: string
+	location_id: string
+	role_id: string
+	name: string | null
+	custom_role_created: boolean
+}
+
+export async function upsertUserLocationRoleRepo(
+	input: UpsertUserLocationRoleRepoInput
+): Promise<UpsertUserLocationRoleRepoResult> {
+	const supabase = await createClient()
+
+	const { data: rpcResult, error: rpcError } = await supabase.rpc('create_role', {
+		p_user_id: input.userId,
+		p_location_id: input.locationId,
+		p_role_id: input.roleId ?? null,
+		p_name: input.name ?? null,
+		p_permission_ids: input.permissionIds ?? null,
+		p_allow_duplicate: input.allowDuplicate ?? false,
+	})
+
+	if (rpcError) throw rpcError
+	if (!rpcResult) throw new Error('RPC returned null')
+
+	return rpcResult as unknown as UpsertUserLocationRoleRepoResult
+}

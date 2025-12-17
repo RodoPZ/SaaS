@@ -29,18 +29,18 @@ BEGIN
   FROM locations l
   WHERE l.party_id = p_location_id;
 
-  IF v_organization_party_id IS NULL THEN
-    RAISE EXCEPTION 'Location with id % not found', p_location_id;
-  END IF;
+	IF v_organization_party_id IS NULL THEN
+		RAISE EXCEPTION USING ERRCODE = 'NF001', MESSAGE = 'LOCATION_NOT_FOUND';
+	END IF;
 
   -- Ensure user has membership in the organization
   SELECT id INTO v_membership_id
   FROM user_organization_memberships
   WHERE user_id = p_user_id AND organization_party_id = v_organization_party_id;
 
-  IF v_membership_id IS NULL THEN
-    RAISE EXCEPTION 'User is not a member of this organization';
-  END IF;
+	IF v_membership_id IS NULL THEN
+		RAISE EXCEPTION USING ERRCODE = 'FB001', MESSAGE = 'NOT_IN_ORG';
+	END IF;
 
   -- Handle role assignment
   IF p_role_id IS NOT NULL THEN

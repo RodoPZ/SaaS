@@ -1,9 +1,11 @@
 // lib/roles/roles.service.ts
 import { listPermissionsByRoleIdsRawRepo } from '@/lib/permissions/permissions.dal'
-import { listAssignableRolesRawRepo } from '@/lib/roles/roles.dal'
+import { CreateRoleOutputSchema, type CreateRoleInput, type CreateRoleOutput } from '@/lib/permissions/permissions.dtos'
+import { listAssignableRolesRawRepo, upsertUserLocationRoleRepo } from '@/lib/roles/roles.dal'
 import { RoleOutSchema, type ListRolesInput, type ListRolesOutput } from '@/lib/roles/roles.dtos'
+import { BadRequestError, ForbiddenError, NotFoundError } from '@/lib/shared/errors'
 import { listUserLocationAssignmentsRawRepo } from '@/lib/userAssignments/userAssignments.dal'
-
+import type { PostgrestError } from '@supabase/supabase-js'
 /**
  * Service: business shape for the UI (permissionIds + roleLocations),
  * output validated with DTO.
@@ -94,4 +96,52 @@ export async function listRolesService(input: ListRolesInput): Promise<ListRoles
 	})
 
 	return mapped
+}
+
+export async function upsertUserLocationRoleService(input: CreateRoleInput): Promise<CreateRoleOutput> {
+	let rawResult
+
+	try {
+		rawResult = await upsertUserLocationRoleRepo({
+			userId: input.userId,
+			locationId: input.locationId,
+			roleId: input.roleId,
+			name: input.name,
+			permissionIds: input.permissionIds,
+			allowDuplicate: input.allowDuplicate,
+		})
+	} catch (error) {
+		// Inline mapping — used once, stays here
+		if (typeof error === 'object' && error !== null && 'code' in error) {
+			const rpcError = error as PostgrestError
+
+			if (rpcError.code === 'NF001') {
+				throw new NotFoundError()
+			}
+
+			if (rpcError.code === 'FB001') {
+				throw new ForbiddenError()
+			}
+
+			if (rpcError.code === 'CE001') {
+				throw new BadRequestError('Role with same permissions already exists', 'DUPLICATED_PERMISSIONS')
+			}
+
+			if (rpcError.code === '23505') {
+				throw new BadRequestError('Duplicated resource', 'DUPLICATED_RESOURCE')
+			}
+		}
+
+		throw error instanceof Error ? error : new Error('Internal server error')
+	}
+
+	const mapped = {
+		membershipId: rawResult.membership_id,
+		locationId: rawResult.location_id,
+		roleId: rawResult.role_id,
+		name: rawResult.name,
+		customRoleCreated: rawResult.custom_role_created,
+	}
+
+	return CreateRoleOutputSchema.parse(mapped)
 }

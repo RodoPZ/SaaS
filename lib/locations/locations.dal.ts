@@ -1,11 +1,11 @@
 // lib/locations/locations.dal.ts
 import { LOCATION_KINDS, LocationId } from '@/lib/locations/locations.dtos'
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
-import { NotFoundError } from '@/lib/shared/errors'
 import { createClient } from '@/lib/shared/supabase/server'
 import type { Database } from '@/lib/shared/types/database'
 
 type LocationRow = Database['public']['Tables']['locations']['Row']
+type CreateLocationRow = Database['public']['Functions']['create_location']['Returns'][number]
 
 export async function listLocationsByOrgIdRepo(
 	orgId: OrganizationId
@@ -32,7 +32,9 @@ export async function listLocationsByOrgIdRepo(
 	return locations || []
 }
 
-export async function showLocationRepo(locationId: LocationId): Promise<LocationRow & { party?: { slug: string } }> {
+export async function showLocationRepo(
+	locationId: LocationId
+): Promise<(LocationRow & { party?: { slug: string } }) | null> {
 	const supabase = await createClient()
 
 	// Get location with party slug
@@ -50,9 +52,8 @@ export async function showLocationRepo(locationId: LocationId): Promise<Location
 		.maybeSingle()
 
 	if (locationError) throw locationError
-	if (!location) throw new NotFoundError()
 
-	return location
+	return location ?? null
 }
 
 type CreateLocationData = {
@@ -62,24 +63,25 @@ type CreateLocationData = {
 	code?: string
 }
 
-export async function createLocationRepo(orgId: OrganizationId, data: CreateLocationData) {
+export async function createLocationRepo(
+	orgId: OrganizationId,
+	data: CreateLocationData
+): Promise<CreateLocationRow | null> {
 	const supabase = await createClient()
 
-	// Call the RPC function to create location atomically
 	const { data: result, error: rpcError } = await supabase.rpc('create_location', {
 		p_org_party_id: orgId,
 		p_name: data.name,
 		p_kind: data.kind,
-		p_code: data.code || null,
-		p_timezone: data.timezone || null,
-		p_is_public: true, // Default to public
-		p_slug: null, // Let the function generate the slug
+		p_code: data.code ?? null,
+		p_timezone: data.timezone ?? null,
+		p_is_public: true,
+		p_slug: null,
 	})
 
 	if (rpcError) throw rpcError
-	if (!result) throw new NotFoundError()
 
-	// The RPC returns an array, get the first result
+	if (!result || result.length === 0) return null
 	return result[0]
 }
 
@@ -93,7 +95,7 @@ type UpdateLocationData = {
 export async function updateLocationRepo(
 	locationId: LocationId,
 	data: UpdateLocationData
-): Promise<LocationRow & { party?: { slug: string } }> {
+): Promise<(LocationRow & { party?: { slug: string } }) | null> {
 	const supabase = await createClient()
 
 	// Update the location
@@ -118,26 +120,20 @@ export async function updateLocationRepo(
 		.maybeSingle()
 
 	if (updateError) throw updateError
-	if (!updatedLocation) throw new NotFoundError()
-
-	return updatedLocation
+	return updatedLocation ?? null
 }
 
-export async function deleteLocationRepo(locationId: LocationId): Promise<void> {
+export async function deleteLocationRepo(locationId: LocationId): Promise<{ deleted: boolean }> {
 	const supabase = await createClient()
 
-	// First check if location exists
-	const { data: existingLocation, error: checkError } = await supabase
-		.from('locations')
-		.select('party_id')
-		.eq('party_id', locationId)
-		.maybeSingle()
-
-	if (checkError) throw checkError
-	if (!existingLocation) throw new NotFoundError()
-
-	// Delete the party (which cascades to delete the location and all related data)
-	const { error: deleteError } = await supabase.from('party').delete().eq('id', locationId)
+	// Delete party row; FK cascade deletes locations row.
+	const { data: deletedRows, error: deleteError } = await supabase
+		.from('party')
+		.delete()
+		.eq('id', locationId)
+		.select('id') // return deleted rows so we can know if it deleted anything
 
 	if (deleteError) throw deleteError
+
+	return { deleted: (deletedRows?.length ?? 0) > 0 }
 }

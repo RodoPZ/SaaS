@@ -11,6 +11,3 @@ export type OrganizationOut = z.infer<typeof OrganizationOutSchema>
 
 export const OrganizationIdSchema = z.string().uuid()
 export type OrganizationId = z.infer<typeof OrganizationIdSchema>
-
-export const OrganizationSlugSchema = z.string()
-export type OrganizationSlug = z.infer<typeof OrganizationSlugSchema>

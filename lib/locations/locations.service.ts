@@ -17,7 +17,8 @@ import {
 } from '@/lib/locations/locations.dtos'
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
-import { ForbiddenError } from '@/lib/shared/errors'
+import { ForbiddenError } from '@casl/ability'
+import { NotFoundError } from '../shared/errors'
 
 export async function listLocationsService(orgId: OrganizationId) {
 	const rawLocations = await listLocationsByOrgIdRepo(orgId)
@@ -39,9 +40,10 @@ export async function listLocationsService(orgId: OrganizationId) {
 
 export async function showLocationService(locationId: LocationId) {
 	const ability = await getAbilityFor(locationId)
-	if (!ability.can('read', 'location', locationId)) throw new ForbiddenError()
+	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
 
 	const rawLocation = await showLocationRepo(locationId)
+	if (!rawLocation) throw new NotFoundError()
 
 	// Transform raw database structure to business objects
 	const mappedLocation = {
@@ -60,7 +62,7 @@ export async function showLocationService(locationId: LocationId) {
 
 export async function createLocationService(input: CreateLocationInput) {
 	const ability = await getAbilityFor(input.orgId)
-	if (!ability.can('write', 'location')) throw new ForbiddenError()
+	ForbiddenError.from(ability).throwUnlessCan('write', 'location')
 
 	const locationData = await createLocationRepo(input.orgId, {
 		name: input.name,
@@ -68,6 +70,8 @@ export async function createLocationService(input: CreateLocationInput) {
 		timezone: input.timezone,
 		code: input.code,
 	})
+
+	if (!locationData) throw new NotFoundError()
 
 	// Map to output format
 	const mapped = {
@@ -86,7 +90,7 @@ export async function createLocationService(input: CreateLocationInput) {
 
 export async function updateLocationService(input: UpdateLocationInput) {
 	const ability = await getAbilityFor(input.locationId)
-	if (!ability.can('write', 'location', input.locationId)) throw new ForbiddenError()
+	ForbiddenError.from(ability).throwUnlessCan('write', 'location', input.locationId)
 
 	// Get raw location data from repository
 	const rawLocation = await updateLocationRepo(input.locationId, {
@@ -95,6 +99,8 @@ export async function updateLocationService(input: UpdateLocationInput) {
 		timezone: input.timezone,
 		code: input.code,
 	})
+
+	if (!rawLocation) throw new NotFoundError()
 
 	// Transform raw database structure to business objects
 	const mappedLocation = {
@@ -112,7 +118,8 @@ export async function updateLocationService(input: UpdateLocationInput) {
 
 export async function deleteLocationService(locationId: LocationId): Promise<void> {
 	const ability = await getAbilityFor(locationId)
-	if (!ability.can('write', 'location')) throw new ForbiddenError()
+	ForbiddenError.from(ability).throwUnlessCan('write', 'location')
 
-	await deleteLocationRepo(locationId)
+	const { deleted } = await deleteLocationRepo(locationId)
+	if (!deleted) throw new NotFoundError()
 }

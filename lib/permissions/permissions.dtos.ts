@@ -49,6 +49,5 @@ export const ListPermissionsOutputSchema = z.array(PermissionOutSchema)
 // Type exports
 export type CreateRoleInput = z.infer<typeof CreateRoleInputSchema>
 export type CreateRoleOutput = z.infer<typeof CreateRoleOutputSchema>
-export type DeleteUserLocationAssignmentInput = string
 export type PermissionOut = z.infer<typeof PermissionOutSchema>
 export type ListPermissionsOutput = z.infer<typeof ListPermissionsOutputSchema>

@@ -2,6 +2,7 @@
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 import { listUsersByOrganizationRepo, showUserByIdRepo, updateUserRepo } from '@/lib/users/users.dal'
 import { ListUsersOutputSchema, UpdateUserInput, UserId, UserOutSchema } from '@/lib/users/users.dtos'
+import { NotFoundError } from '../shared/errors'
 
 export async function listUsersService(organizationId: OrganizationId) {
 	// Get raw data from repository
@@ -40,6 +41,8 @@ export async function listUsersService(organizationId: OrganizationId) {
 export async function showUserService(userId: UserId) {
 	const rawUser = await showUserByIdRepo(userId)
 
+	if (!rawUser) throw new NotFoundError()
+
 	const user = rawUser
 	const person = user.party.persons
 
@@ -64,22 +67,25 @@ export async function showUserService(userId: UserId) {
 }
 
 export async function updateUserService(input: UpdateUserInput) {
-	// Update the person record
-	await updateUserRepo(input.userId, {
-		firstName: input.firstName,
-		middleName: input.middleName,
-		lastName: input.lastName,
-		gender: input.gender,
-		birthdate: input.birthdate,
-	})
+	// 1) Service prepares DB update shape
+	const updateData = {
+		first_name: input.firstName,
+		last_name: input.lastName,
+		...(input.middleName !== undefined ? { middle_name: input.middleName ?? null } : {}),
+		...(input.gender !== undefined ? { gender: input.gender ?? null } : {}),
+		...(input.birthdate !== undefined ? { birthdate: input.birthdate ?? null } : {}),
+	}
 
-	// Fetch the complete updated user data
-	const rawUser = await showUserByIdRepo(input.userId)
+	// 2) DAL does only DB work (and should return null if not found)
+	const updatedPerson = await updateUserRepo(input.userId, updateData)
+	if (!updatedPerson) throw new NotFoundError()
 
-	const user = rawUser
+	// 3) Fetch full user row for response shape (or skip this if your repo can return enough)
+	const user = await showUserByIdRepo(input.userId)
+	if (!user) throw new NotFoundError()
+
 	const person = user.party.persons
 
-	// Create display name from first and last name
 	const displayName = [person.first_name, person.middle_name, person.last_name].filter(Boolean).join(' ')
 
 	const mappedUser = {

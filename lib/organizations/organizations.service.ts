@@ -1,6 +1,7 @@
 // lib/organizations/organizations.service.ts
 import { showOrganizationByIdRepo } from '@/lib/organizations/organizations.dal'
 import { OrganizationId, OrganizationOut, OrganizationOutSchema } from '@/lib/organizations/organizations.dtos'
+import { NotFoundError } from '../shared/errors'
 
 /**
  * # Checklist
@@ -18,6 +19,8 @@ import { OrganizationId, OrganizationOut, OrganizationOutSchema } from '@/lib/or
  */
 export async function showOrganizationService(orgId: OrganizationId): Promise<OrganizationOut> {
 	const rawData = await showOrganizationByIdRepo(orgId)
+
+	if (!rawData) throw new NotFoundError()
 
 	// Map raw data to output format that extends OrganizationOutSchema
 	const mapped = {

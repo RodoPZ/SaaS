@@ -1,6 +1,5 @@
 // lib/users/users.dal.ts
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
-import { NotFoundError } from '@/lib/shared/errors'
 import { createClient } from '@/lib/shared/supabase/server'
 import type { Database } from '@/lib/shared/types/database'
 import { UserId } from '@/lib/users/users.dtos'
@@ -64,7 +63,7 @@ export async function listUsersByOrganizationRepo(organizationId: OrganizationId
 	return memberships
 }
 
-export async function showUserByIdRepo(userId: UserId): Promise<UserWithPartyPerson> {
+export async function showUserByIdRepo(userId: UserId): Promise<UserWithPartyPerson | null> {
 	const supabase = await createClient()
 
 	// Get the user by ID including email and party info
@@ -92,43 +91,29 @@ export async function showUserByIdRepo(userId: UserId): Promise<UserWithPartyPer
 		.overrideTypes<UserWithPartyPerson>()
 
 	if (userError) throw userError
-	if (!user) throw new NotFoundError()
 
-	return user
+	return user ?? null
 }
 
-// Function to update user information
-export async function updateUserRepo(userId: UserId, data: UpdateUserData): Promise<PersonRow> {
+export async function updateUserRepo(userId: UserId, updateData: PersonUpdate): Promise<PersonRow | null> {
 	const supabase = await createClient()
 
-	// Get the user to find their party_id
-	const { data: userData, error: userError } = await supabase
+	const { data: userRow, error: userError } = await supabase
 		.from('users')
 		.select('party_id')
 		.eq('id', userId)
 		.maybeSingle()
 
 	if (userError) throw userError
-	if (!userData) throw new NotFoundError()
+	if (!userRow?.party_id) return null
 
-	// Prepare the update data
-	const updateData: PersonUpdate = {
-		first_name: data.firstName,
-		last_name: data.lastName,
-		...(data.middleName !== undefined && data.middleName !== null ? { middle_name: data.middleName } : {}),
-		...(data.gender !== undefined && data.gender !== null ? { gender: data.gender } : {}),
-		...(data.birthdate !== undefined && data.birthdate !== null ? { birthdate: data.birthdate } : {}),
-	}
-
-	// Update the person's information
+	// 2) Update the person's record linked to that party_id
 	const { data: updatedPerson, error: personError } = await supabase
 		.from('persons')
 		.update(updateData)
-		.eq('party_id', userData.party_id)
-		.single()
+		.eq('party_id', userRow.party_id)
+		.maybeSingle()
 
 	if (personError) throw personError
-	if (!updatedPerson) throw new NotFoundError()
-
-	return updatedPerson
+	return updatedPerson ?? null
 }

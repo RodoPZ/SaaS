@@ -1,6 +1,5 @@
 // lib/organizations/organizations.dal.ts
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
-import { NotFoundError } from '@/lib/shared/errors'
 import { createClient } from '@/lib/shared/supabase/server'
 import { Database } from '@/lib/shared/types/database'
 
@@ -27,7 +26,7 @@ type OrganizationWithParty = Pick<OrganizationRow, 'party_id' | 'legal_name' | '
  * @param orgId
  * @returns
  */
-export async function showOrganizationByIdRepo(orgId: OrganizationId): Promise<OrganizationWithParty> {
+export async function showOrganizationByIdRepo(orgId: OrganizationId): Promise<OrganizationWithParty | null> {
 	const supabase = await createClient()
 
 	const { data, error } = await supabase
@@ -48,7 +47,6 @@ export async function showOrganizationByIdRepo(orgId: OrganizationId): Promise<O
 		.overrideTypes<OrganizationWithParty>()
 
 	if (error) throw error
-	if (!data) throw new NotFoundError()
 
-	return data
+	return data ?? null
 }
