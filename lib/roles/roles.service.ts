@@ -3,7 +3,7 @@ import { listPermissionsByRoleIdsRawRepo } from '@/lib/permissions/permissions.d
 import { CreateRoleOutputSchema, type CreateRoleInput, type CreateRoleOutput } from '@/lib/permissions/permissions.dtos'
 import { listAssignableRolesRawRepo, upsertUserLocationRoleRepo } from '@/lib/roles/roles.dal'
 import { RoleOutSchema, type ListRolesInput, type ListRolesOutput } from '@/lib/roles/roles.dtos'
-import { BadRequestError, ForbiddenError, NotFoundError } from '@/lib/shared/errors'
+import { BadRequestError, ERROR_CODES, ForbiddenError, NotFoundError } from '@/lib/shared/errors'
 import { listUserLocationAssignmentsRawRepo } from '@/lib/userAssignments/userAssignments.dal'
 import type { PostgrestError } from '@supabase/supabase-js'
 /**
@@ -124,11 +124,11 @@ export async function upsertUserLocationRoleService(input: CreateRoleInput): Pro
 			}
 
 			if (rpcError.code === 'CE001') {
-				throw new BadRequestError('Role with same permissions already exists', 'DUPLICATED_PERMISSIONS')
+				throw new BadRequestError(rpcError.message, ERROR_CODES.DUPLICATED_PERMISSIONS)
 			}
 
 			if (rpcError.code === '23505') {
-				throw new BadRequestError('Duplicated resource', 'DUPLICATED_RESOURCE')
+				throw new BadRequestError('Role with same name already exists', ERROR_CODES.DUPLICATED_RESOURCE)
 			}
 		}
 
