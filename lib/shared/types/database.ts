@@ -397,54 +397,6 @@ export type Database = {
           },
         ]
       }
-      location_price_overrides: {
-        Row: {
-          amount_cents: number
-          created_at: string | null
-          currency: string
-          effective_at: string | null
-          id: string
-          location_id: string
-          updated_at: string | null
-          variant_id: string
-        }
-        Insert: {
-          amount_cents: number
-          created_at?: string | null
-          currency?: string
-          effective_at?: string | null
-          id?: string
-          location_id: string
-          updated_at?: string | null
-          variant_id: string
-        }
-        Update: {
-          amount_cents?: number
-          created_at?: string | null
-          currency?: string
-          effective_at?: string | null
-          id?: string
-          location_id?: string
-          updated_at?: string | null
-          variant_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "location_price_overrides_location_id_fkey"
-            columns: ["location_id"]
-            isOneToOne: false
-            referencedRelation: "locations"
-            referencedColumns: ["party_id"]
-          },
-          {
-            foreignKeyName: "location_price_overrides_variant_id_fkey"
-            columns: ["variant_id"]
-            isOneToOne: false
-            referencedRelation: "product_variants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       locations: {
         Row: {
           code: string | null
@@ -821,7 +773,7 @@ export type Database = {
           currency: string
           effective_at: string | null
           id: string
-          organization_party_id: string
+          location_id: string
           tax_included: boolean
           updated_at: string | null
           variant_id: string
@@ -832,7 +784,7 @@ export type Database = {
           currency?: string
           effective_at?: string | null
           id?: string
-          organization_party_id: string
+          location_id: string
           tax_included?: boolean
           updated_at?: string | null
           variant_id: string
@@ -843,17 +795,17 @@ export type Database = {
           currency?: string
           effective_at?: string | null
           id?: string
-          organization_party_id?: string
+          location_id?: string
           tax_included?: boolean
           updated_at?: string | null
           variant_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "product_variant_prices_organization_party_id_fkey"
-            columns: ["organization_party_id"]
+            foreignKeyName: "product_variant_prices_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "locations"
             referencedColumns: ["party_id"]
           },
           {
@@ -874,7 +826,6 @@ export type Database = {
           is_active: boolean
           metadata: Json | null
           name: string
-          organization_party_id: string
           product_id: string
           sku: string
           unit: string
@@ -888,7 +839,6 @@ export type Database = {
           is_active?: boolean
           metadata?: Json | null
           name?: string
-          organization_party_id: string
           product_id: string
           sku: string
           unit?: string
@@ -902,7 +852,6 @@ export type Database = {
           is_active?: boolean
           metadata?: Json | null
           name?: string
-          organization_party_id?: string
           product_id?: string
           sku?: string
           unit?: string
@@ -910,16 +859,9 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "product_variants_organization_party_id_fkey"
-            columns: ["organization_party_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["party_id"]
-          },
-          {
             foreignKeyName: "product_variants_product_id_fkey"
             columns: ["product_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
@@ -932,9 +874,9 @@ export type Database = {
           description: string | null
           id: string
           is_active: boolean
+          location_id: string
           metadata: Json | null
           name: string
-          organization_party_id: string
           slug: string
           tags: Json | null
           updated_at: string | null
@@ -945,9 +887,9 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean
+          location_id: string
           metadata?: Json | null
           name: string
-          organization_party_id: string
           slug: string
           tags?: Json | null
           updated_at?: string | null
@@ -958,19 +900,19 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean
+          location_id?: string
           metadata?: Json | null
           name?: string
-          organization_party_id?: string
           slug?: string
           tags?: Json | null
           updated_at?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "products_organization_party_id_fkey"
-            columns: ["organization_party_id"]
+            foreignKeyName: "products_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "locations"
             referencedColumns: ["party_id"]
           },
         ]

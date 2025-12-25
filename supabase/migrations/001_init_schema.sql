@@ -115,7 +115,7 @@ CREATE TABLE "user_location_assignments" (
 
 CREATE TABLE "products" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
+	"location_id" uuid NOT NULL REFERENCES "locations"("party_id") ON DELETE CASCADE,
   "slug" text NOT NULL,
   "name" text NOT NULL,
   "description" text,
@@ -125,13 +125,12 @@ CREATE TABLE "products" (
   "is_active" boolean NOT NULL DEFAULT true,
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
-  CONSTRAINT products_org_slug_unique UNIQUE ("organization_party_id","slug")
+	CONSTRAINT products_location_slug_unique UNIQUE ("location_id","slug")
 );
 
 CREATE TABLE "product_variants" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "product_id" uuid NOT NULL REFERENCES "products"("id") ON DELETE CASCADE,
-  "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
   "sku" text NOT NULL,
   "name" text NOT NULL DEFAULT 'Default',
   "attributes" jsonb,
@@ -141,8 +140,7 @@ CREATE TABLE "product_variants" (
   "is_active" boolean NOT NULL DEFAULT true,
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
-  CONSTRAINT product_variants_one_per_product UNIQUE ("product_id"),
-  CONSTRAINT product_variants_org_sku_unique UNIQUE ("organization_party_id","sku")
+	CONSTRAINT product_variants_product_sku_unique UNIQUE ("product_id","sku")
 );
 
 CREATE TABLE "product_categories" (
@@ -168,7 +166,7 @@ CREATE TABLE "product_category_map" (
 
 CREATE TABLE "product_variant_prices" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "organization_party_id" uuid NOT NULL REFERENCES "organizations"("party_id") ON DELETE CASCADE,
+	"location_id" uuid NOT NULL REFERENCES "locations"("party_id") ON DELETE CASCADE,
   "variant_id" uuid NOT NULL REFERENCES "product_variants"("id") ON DELETE CASCADE,
   "currency" char(3) NOT NULL DEFAULT 'USD',
   "amount_cents" int NOT NULL,
@@ -176,19 +174,7 @@ CREATE TABLE "product_variant_prices" (
   "effective_at" timestamp DEFAULT now(),
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
-  CONSTRAINT pv_prices_unique UNIQUE ("organization_party_id","variant_id","currency")
-);
-
-CREATE TABLE "location_price_overrides" (
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "location_id" uuid NOT NULL REFERENCES "locations"("party_id") ON DELETE CASCADE,
-  "variant_id" uuid NOT NULL REFERENCES "product_variants"("id") ON DELETE CASCADE,
-  "currency" char(3) NOT NULL DEFAULT 'USD',
-  "amount_cents" int NOT NULL,
-  "effective_at" timestamp DEFAULT now(),
-  "created_at" timestamp DEFAULT now(),
-  "updated_at" timestamp DEFAULT now(),
-  CONSTRAINT lpo_unique UNIQUE ("location_id","variant_id","currency")
+  CONSTRAINT pv_prices_unique UNIQUE ("location_id","variant_id","currency")
 );
 
 CREATE TABLE "discounts" (
@@ -316,10 +302,8 @@ CREATE INDEX ON "user_organization_memberships" ("organization_party_id");
 CREATE INDEX ON "user_location_assignments" ("membership_id");
 CREATE INDEX ON "user_location_assignments" ("location_id");
 
-CREATE INDEX ON "products" ("organization_party_id");
 CREATE INDEX ON "products" ("brand");
 
-CREATE INDEX ON "product_variants" ("organization_party_id");
 CREATE INDEX ON "product_variants" ("barcode");
 
 CREATE INDEX ON "product_categories" ("organization_party_id");
@@ -328,12 +312,8 @@ CREATE INDEX ON "product_categories" ("parent_id");
 CREATE INDEX ON "product_category_map" ("product_id");
 CREATE INDEX ON "product_category_map" ("category_id");
 
-CREATE INDEX ON "product_variant_prices" ("organization_party_id");
 CREATE INDEX ON "product_variant_prices" ("variant_id");
 CREATE INDEX ON "product_variant_prices" ("variant_id","currency","effective_at");
-
-CREATE INDEX ON "location_price_overrides" ("location_id");
-CREATE INDEX ON "location_price_overrides" ("variant_id");
 
 CREATE INDEX ON "discounts" ("organization_party_id");
 CREATE INDEX ON "discounts" ("is_active","starts_at","ends_at");
@@ -357,6 +337,8 @@ CREATE INDEX ON "discount_redemptions" ("created_at");
 CREATE INDEX ON "party_contact" ("party_id");
 CREATE INDEX ON "party_contact" ("contact_mechanism_id");
 CREATE INDEX ON "party_contact" ("party_id","is_primary");
+
+CREATE INDEX ON "products" ("location_id");
 
 /* ---------- Partial unique indexes that cannot be inline ---------- */
 CREATE UNIQUE INDEX ON "party" ("slug") WHERE "kind" = 'PERSON';
