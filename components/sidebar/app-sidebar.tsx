@@ -1,6 +1,6 @@
 'use client'
 
-import { Building, Command, Users } from 'lucide-react'
+import { Building, Command, Package, Settings, Users, type LucideIcon } from 'lucide-react'
 import * as React from 'react'
 
 import { NavOrg } from '@/components/sidebar/nav-org'
@@ -19,8 +19,26 @@ import { OrganizationOut } from '@/lib/organizations/organizations.dtos'
 import { useParams, useRouter } from 'next/navigation'
 import { NavProjects } from './nav-projects'
 
+// Menu item type
+type MenuItem = {
+	title: string
+	url: string
+	icon: LucideIcon
+	isActive: boolean
+	items: {
+		title: string
+		url: string
+		icon: LucideIcon
+		items?: {
+			title: string
+			url: string
+			icon: LucideIcon
+		}[]
+	}[]
+}
+
 // This is sample data
-const data = {
+const data: Record<string, MenuItem> = {
 	users: {
 		title: 'Users',
 		url: 'users',
@@ -44,6 +62,31 @@ const data = {
 				title: 'Listado de ubicaciones',
 				url: 'locations',
 				icon: Building,
+			},
+		],
+	},
+	products: {
+		title: 'Products',
+		url: 'products',
+		icon: Package,
+		isActive: false,
+		items: [
+			{
+				title: 'Listado de productos',
+				url: 'products',
+				icon: Package,
+			},
+			{
+				title: 'Config',
+				url: 'products/config',
+				icon: Settings,
+				items: [
+					{
+						title: 'Base Products',
+						url: 'products/config/base-products',
+						icon: Package,
+					},
+				],
 			},
 		],
 	},
@@ -122,9 +165,15 @@ export function AppSidebar({
 				</SidebarHeader>
 				<SidebarContent>
 					<NavProjects
-						subMenuItems={Object.values(activeItem.items).map((item) => ({
+						subMenuItems={activeItem.items.map((item) => ({
 							...item,
 							url: `/orgs/${orgSlug}/${item.url}`,
+							...(item.items && {
+								items: item.items.map((subItem) => ({
+									...subItem,
+									url: `/orgs/${orgSlug}/${subItem.url}`,
+								})),
+							}),
 						}))}
 						title={activeItem.title}
 					/>

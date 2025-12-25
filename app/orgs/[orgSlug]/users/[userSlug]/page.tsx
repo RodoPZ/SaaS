@@ -38,18 +38,15 @@ export default async function UserPage({ params }: { params: Promise<{ orgSlug: 
 				</div>
 			</CardHeader>
 			<CardContent className="grid grid-cols-[100px_auto_1fr] grid-rows-3 gap-2 items-center min-h-16">
-				{/* Labels column - explicit positioning */}
 				<div className="col-start-1 row-start-1 text-right font-medium">Email</div>
 				<div className="col-start-1 row-start-2 text-right font-medium">Slug</div>
 				<div className="col-start-1 row-start-3 text-right font-medium">ID</div>
-				{/* Separator column - spans all rows */}
 				<div className="col-start-2 row-start-1 row-span-3 flex items-center justify-center">
 					<Separator
 						orientation="vertical"
 						className="mr-2 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-0.5"
-					/>{' '}
+					/>
 				</div>
-				{/* Values column - explicit positioning */}
 				<div className="col-start-3 row-start-1 text-left">{userData.email}</div>
 				<div className="col-start-3 row-start-2 text-left">{userData.slug}</div>
 				<div className="col-start-3 row-start-3 text-left">{userData.id}</div>
