@@ -1,7 +1,9 @@
 import { LocationForm } from '@/components/locations/location-form'
 import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
+import { ERROR_CODES } from '@/lib/shared/errors'
 import { resolveLocationIdBySlug, resolveOrgIdBySlug } from '@/lib/shared/resolvers'
 import { ForbiddenError } from '@casl/ability'
+import { notFound } from 'next/navigation'
 import { showLocationAction, updateLocationAction } from '../../actions'
 
 export default async function EditLocationPage({
@@ -19,5 +21,12 @@ export default async function EditLocationPage({
 
 	const location = await showLocationAction(locationId)
 
-	return <LocationForm orgId={orgId} orgSlug={orgSlug} location={location} updateLocation={updateLocationAction} />
+	if (location.error) {
+		if (location.error.code === ERROR_CODES.NOT_FOUND) {
+			return notFound()
+		}
+		throw new Error(location.error.message)
+	}
+
+	return <LocationForm orgId={orgId} orgSlug={orgSlug} location={location.data} updateLocation={updateLocationAction} />
 }

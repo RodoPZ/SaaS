@@ -19,12 +19,3 @@ export const toToastError = (error: ActionResponse<unknown> | ZodError): void =>
 	}
 	toast.error(`Error: ${error.status} - ${error.status === 500 ? 'Internal Server Error' : error.error.message}`)
 }
-
-export const handleFormResponse = (result: ActionResponse<unknown>, onSuccess?: () => void): void => {
-	if (result.error) {
-		toToastError(result)
-		return
-	}
-
-	if (onSuccess) onSuccess()
-}

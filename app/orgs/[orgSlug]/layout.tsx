@@ -4,8 +4,10 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { AbilityProvider } from '@/lib/shared/casl/AbilityProvider'
 import { getRulesForUser } from '@/lib/shared/casl/getRules'
+import { ERROR_CODES } from '@/lib/shared/errors'
 import { resolveOrgIdBySlug } from '@/lib/shared/resolvers'
 import { NextIntlClientProvider } from 'next-intl'
+import { notFound } from 'next/navigation'
 import { showOrganizationAction } from '../actions'
 
 export default async function RootLayout({
@@ -18,8 +20,17 @@ export default async function RootLayout({
 	const { orgSlug } = await params
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
-	const orgData = await showOrganizationAction(orgId)
+	const organization = await showOrganizationAction(orgId)
 	const rules = await getRulesForUser(orgId)
+
+	if (!organization.success) {
+		if (organization.error.code === ERROR_CODES.NOT_FOUND) {
+			return notFound()
+		}
+		throw new Error(organization.error.message)
+	}
+
+	const orgData = organization.data
 
 	return (
 		<NextIntlClientProvider>

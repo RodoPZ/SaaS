@@ -112,6 +112,7 @@ export async function updateUserRepo(userId: UserId, updateData: PersonUpdate): 
 		.from('persons')
 		.update(updateData)
 		.eq('party_id', userRow.party_id)
+		.select('*')
 		.maybeSingle()
 
 	if (personError) throw personError

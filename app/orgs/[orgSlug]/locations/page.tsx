@@ -17,6 +17,12 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 	const locations = await listLocationsAction(orgId)
 	const userIsSuperAdmin = await isSuperAdmin()
 
+	if (locations.error) {
+		throw new Error(locations.error.message)
+	}
+
+	const locationData = locations.data
+
 	return (
 		<div className="space-y-4">
 			<div className="flex items-center justify-between">
@@ -33,7 +39,7 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 					</Button>
 				</Can>
 			</div>
-			{locations.length === 0 ? (
+			{locationData.length === 0 ? (
 				<EmptyState
 					title="No locations found"
 					subtitle={
@@ -41,7 +47,7 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 					}
 				/>
 			) : (
-				<LocationsTable locations={locations} />
+				<LocationsTable locations={locationData} />
 			)}
 		</div>
 	)

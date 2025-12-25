@@ -1,8 +1,8 @@
 'use server'
 
 import { createClient } from '@/lib/shared/supabase/server'
-import { buildAbilityFromRules } from './ability' // your CASL builder
-import { getRulesForUser } from './getRules' // queries DB
+import { buildAbilityFromRules } from './ability'
+import { getRulesForUser } from './getRules'
 
 export async function getAbilityFor(locationId?: string) {
 	const rules = await getRulesForUser(locationId)
@@ -11,17 +11,18 @@ export async function getAbilityFor(locationId?: string) {
 
 export async function isSuperAdmin(): Promise<boolean> {
 	const supabase = await createClient()
-	const { data: auth, error: authErr } = await supabase.auth.getUser()
-	if (authErr) throw new Error()
-	const currentUser = auth?.user
-	if (!currentUser) return false
 
-	const { data: me, error: meErr } = await supabase
+	const { data: authData, error: authError } = await supabase.auth.getUser()
+	if (authError) throw authError
+	if (!authData?.user) return false
+
+	const { data: userRow, error: userError } = await supabase
 		.from('users')
 		.select('is_super_admin')
-		.eq('id', currentUser.id)
-		.single()
-	if (meErr) throw new Error()
+		.eq('id', authData.user.id)
+		.maybeSingle()
 
-	return me?.is_super_admin || false
+	if (userError) throw userError
+
+	return Boolean(userRow?.is_super_admin)
 }

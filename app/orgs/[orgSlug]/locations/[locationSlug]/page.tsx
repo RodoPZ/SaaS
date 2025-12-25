@@ -2,8 +2,10 @@ import { LocationCardActions } from '@/components/locations/location-card-action
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
+import { ERROR_CODES } from '@/lib/shared/errors'
 import { resolveLocationIdBySlug } from '@/lib/shared/resolvers'
 import { ForbiddenError } from '@casl/ability'
+import { notFound } from 'next/navigation'
 import { showLocationAction } from '../actions'
 
 export default async function LocationPage({ params }: { params: Promise<{ orgSlug: string; locationSlug: string }> }) {
@@ -19,13 +21,22 @@ export default async function LocationPage({ params }: { params: Promise<{ orgSl
 	// Fetch the location data
 	const location = await showLocationAction(locationId)
 
+	if (location.error) {
+		if (location.error.code === ERROR_CODES.NOT_FOUND) {
+			return notFound()
+		}
+		throw new Error(location.error.message)
+	}
+
+	const locationData = location.data
+
 	return (
 		<Card>
 			<CardHeader>
 				<div className="flex items-start justify-between">
 					<div>
 						<CardTitle>
-							<h2 className="scroll-m-20 text-3xl font-semibold tracking-tight first:mt-0">{location.name}</h2>
+							<h2 className="scroll-m-20 text-3xl font-semibold tracking-tight first:mt-0">{locationData.name}</h2>
 						</CardTitle>
 						<CardDescription>
 							<p className="text-lg">Location details and information.</p>
@@ -46,14 +57,14 @@ export default async function LocationPage({ params }: { params: Promise<{ orgSl
 					<Separator
 						orientation="vertical"
 						className="mr-2 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-0.5"
-					/>{' '}
+					/>
 				</div>
 				{/* Values column - explicit positioning */}
-				<div className="col-start-3 row-start-1 text-left capitalize">{location.kind.toLowerCase()}</div>
-				<div className="col-start-3 row-start-2 text-left">{location.code || '-'}</div>
-				<div className="col-start-3 row-start-3 text-left">{location.timezone || 'Not set'}</div>
-				<div className="col-start-3 row-start-4 text-left">{location.is_public ? 'Yes' : 'No'}</div>
-				<div className="col-start-3 row-start-5 text-left">{location.id}</div>
+				<div className="col-start-3 row-start-1 text-left capitalize">{locationData.kind.toLowerCase()}</div>
+				<div className="col-start-3 row-start-2 text-left">{locationData.code || '-'}</div>
+				<div className="col-start-3 row-start-3 text-left">{locationData.timezone || 'Not set'}</div>
+				<div className="col-start-3 row-start-4 text-left">{locationData.is_public ? 'Yes' : 'No'}</div>
+				<div className="col-start-3 row-start-5 text-left">{locationData.id}</div>
 			</CardContent>
 			<CardFooter className="flex justify-center"></CardFooter>
 		</Card>

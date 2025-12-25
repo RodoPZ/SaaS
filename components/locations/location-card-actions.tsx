@@ -28,19 +28,15 @@ export function LocationCardActions({ locationId }: LocationCardActionsProps) {
 	const [isDialogOpen, setIsDialogOpen] = useState(false)
 
 	const handleDelete = async () => {
-		try {
-			setIsDeleting(true)
-			await deleteLocationAction(locationId)
-			toast.success('Location deleted successfully')
-			// Navigate back to locations list
-			router.push(pathname.replace(/\/[^/]+$/, ''))
-		} catch (error) {
-			toast.error('Failed to delete location')
-			console.error('Delete location error:', error)
-		} finally {
-			setIsDeleting(false)
-			setIsDialogOpen(false)
+		setIsDeleting(true)
+		const result = await deleteLocationAction(locationId)
+		if (result.error) {
+			return toast.error(result.error.message)
 		}
+		router.push(pathname.replace(/\/[^/]+$/, ''))
+		setIsDeleting(false)
+		setIsDialogOpen(false)
+		toast.success('Location deleted successfully')
 	}
 
 	return (

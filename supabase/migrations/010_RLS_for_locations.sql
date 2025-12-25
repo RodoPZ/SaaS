@@ -117,6 +117,18 @@ using (
   public.is_super_admin_in_org(auth.uid(), locations.organization_party_id)
 );
 
+drop policy if exists "party.delete.location_superadmin_only" on public.party;
+create policy "party.delete.location_superadmin_only"
+on public.party
+for delete
+using (
+  party.kind = 'LOCATION'::"PartyKind"
+  and public.is_super_admin_in_org(
+    auth.uid(),
+    (select l.organization_party_id from public.locations l where l.party_id = party.id)
+  )
+);
+
 -- ============================================================
 -- Minimal grants (RLS still applies)
 -- ============================================================

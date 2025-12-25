@@ -145,7 +145,7 @@ async function setup() {
 
 		// Step 5: Regenerate TypeScript types
 		console.log('\nStep 5: Regenerating TypeScript database types...')
-		await runCommand('sh', ['-c', 'npx supabase gen types typescript --local > lib/types/database.ts'])
+		await runCommand('sh', ['-c', 'npx supabase gen types typescript --local > lib/shared/types/database.ts'])
 
 		runCommand('pnpm', ['dev'])
 	} catch (error) {

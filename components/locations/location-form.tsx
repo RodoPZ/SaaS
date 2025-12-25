@@ -19,7 +19,7 @@ import {
 	UpdateLocationOutput,
 } from '@/lib/locations/locations.dtos'
 import { ActionResponse } from '@/lib/shared/actions/response'
-import { handleFormResponse } from '@/lib/shared/client-utils'
+import { toast } from 'sonner'
 
 const formSchema = z.object({
 	name: z.string().min(1, {
@@ -82,8 +82,10 @@ export function LocationForm({ orgId, orgSlug, location, createLocation, updateL
 				}))
 
 		if (!result) return
-
-		handleFormResponse(result, () => router.push(`/orgs/${orgSlug}/locations/${result.data?.slug}`))
+		if (result.error) {
+			return toast.error(result.error.message)
+		}
+		router.push(`/orgs/${orgSlug}/locations/${result.data?.slug}`)
 	}
 
 	return (

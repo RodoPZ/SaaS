@@ -24,7 +24,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { ListLocationsByOrgIdOutput, LocationOut } from '@/lib/locations/locations.dtos'
 import {
 	CreateRoleInput,
-	CreateRoleInputSchema,
 	CreateRoleOutput,
 	ListPermissionsOutput,
 	PermissionOut,
@@ -32,7 +31,6 @@ import {
 import { ListRolesOutput, RoleOut } from '@/lib/roles/roles.dtos'
 import { ActionResponse } from '@/lib/shared/actions/response'
 import { Can } from '@/lib/shared/casl/Can'
-import { handleFormResponse, toToastError } from '@/lib/shared/client-utils'
 import { NotFoundError } from '@/lib/shared/errors'
 import { Edit, Trash2 } from 'lucide-react'
 import Link from 'next/link'
@@ -66,7 +64,7 @@ export function PermissionsUI({
 	userId: string
 	userIsSuperAdmin: boolean
 	createRole: (input: CreateRoleInput) => Promise<ActionResponse<CreateRoleOutput>>
-	deleteUserLocationAssignment: (userLocationAssignmentId: string) => Promise<ActionResponse<null>>
+	deleteUserLocationAssignment: (input: unknown) => Promise<ActionResponse<void>>
 }) {
 	const search = useSearchParams()
 	const locationSlug = search.get('location')
@@ -121,7 +119,7 @@ function LocationsList({
 	locations: ListLocationsByOrgIdOutput
 	userRoles: ListRolesOutput
 	userIsSuperAdmin: boolean
-	deleteUserLocationAssignment: (userLocationAssignmentId: string) => Promise<ActionResponse<null>>
+	deleteUserLocationAssignment: (input: unknown) => Promise<ActionResponse<void>>
 }) {
 	const router = useRouter()
 	const pathname = usePathname()
@@ -135,13 +133,6 @@ function LocationsList({
 		setClearDialogOpen(true)
 	}
 
-	const onClearPermissionsSuccess = () => {
-		setClearDialogOpen(false)
-		toast.success(`Permissions cleared for ${locationToClear?.name}`)
-		setLocationToClear(null)
-		router.refresh()
-	}
-
 	const clearPermissions = async () => {
 		if (!locationToClear) return
 
@@ -153,13 +144,15 @@ function LocationsList({
 			(rl) => rl.locationId === locationToClear.id
 		)?.userLocationAssignmentId
 
-		if (!assignmentId) {
-			toast.error('Could not find assignment for this location')
-			return
-		}
+		if (!assignmentId) return toast.error('Could not find assignment for this location')
 
 		const response = await deleteUserLocationAssignment(assignmentId)
-		handleFormResponse(response, onClearPermissionsSuccess)
+		if (response.error) return toast.error(response.error.message)
+
+		setClearDialogOpen(false)
+		toast.success(`Permissions cleared for ${locationToClear?.name}`)
+		setLocationToClear(null)
+		router.refresh()
 	}
 
 	return (
@@ -440,11 +433,10 @@ function LocationPermissions({
 				roleId: selectedRole?.id,
 			}
 
-			const validationResult = CreateRoleInputSchema.safeParse(input)
-			if (!validationResult.success) return toToastError(validationResult.error)
+			const result = await createRoleAction(input)
+			if (result.error) return toast.error(result.error.message)
 
-			const result = await createRoleAction(validationResult.data)
-			handleFormResponse(result, () => router.push(pathname))
+			router.push(pathname)
 		}
 	}
 
@@ -461,12 +453,7 @@ function LocationPermissions({
 			permissionIds,
 		}
 
-		const validationResult = CreateRoleInputSchema.safeParse(input)
-		if (!validationResult.success) {
-			return toToastError(validationResult.error)
-		}
-
-		const result = await createRoleAction(validationResult.data)
+		const result = await createRoleAction(input)
 		if (result.error) {
 			const error = result.error
 			switch (error.code) {
@@ -478,10 +465,10 @@ function LocationPermissions({
 					return toast.error(`A role with these permissions already exists: ${role?.name || role?.slug || roleId}`)
 				}
 				default:
-					return toToastError(result)
+					return toast.error(error.message)
 			}
 		}
-		handleFormResponse(result, () => router.push(pathname))
+		router.push(pathname)
 	}
 
 	const onCancelCustomRole = () => {

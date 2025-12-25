@@ -4,7 +4,7 @@ import { ZodError } from 'zod'
 
 import { BadRequestError, ForbiddenError, NotFoundError, ParameterMissingError, ValidationError } from '../errors'
 
-import type { ErrorCode } from '../errors'
+import { ERROR_CODES, type ErrorCode } from '../errors'
 
 export type ActionStatus = 200 | 400 | 403 | 404 | 500
 
@@ -21,7 +21,7 @@ type ErrorResponse = {
 	data: null
 	error: {
 		message: string
-		code: ErrorCode | 'FORBIDDEN' | 'INTERNAL_SERVER_ERROR'
+		code: ErrorCode | 'FORBIDDEN'
 		name: string
 	}
 	success: false
@@ -37,6 +37,12 @@ export function response(
 export function response<T, TMeta = unknown>(data: T): SuccessResponse<T, TMeta>
 
 export function response<T>(data: T | null = null, error: unknown = null) {
+	// Handle single argument calls that should be errors
+	if (arguments.length === 1 && data instanceof Error) {
+		error = data
+		data = null
+	}
+
 	if (error) {
 		// ✅ Zod validation errors (input parsing, etc.)
 		if (error instanceof ZodError) {
@@ -49,7 +55,7 @@ export function response<T>(data: T | null = null, error: unknown = null) {
 				data: null,
 				error: {
 					message,
-					code: 'VALIDATION_ERROR',
+					code: ERROR_CODES.VALIDATION_FAILED,
 					name: 'ZodError',
 				},
 				success: false,
@@ -63,7 +69,7 @@ export function response<T>(data: T | null = null, error: unknown = null) {
 				data: null,
 				error: {
 					message: 'Forbidden',
-					code: 'FORBIDDEN',
+					code: ERROR_CODES.FORBIDDEN,
 					name: 'ForbiddenError',
 				},
 				success: false,
@@ -86,7 +92,7 @@ export function response<T>(data: T | null = null, error: unknown = null) {
 			}
 		}
 
-		// ✅ Fallback
+		// ✅ Fallback for generic Error or unknown errors
 		return {
 			status: 500,
 			data: null,

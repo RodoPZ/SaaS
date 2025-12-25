@@ -1,6 +1,8 @@
 import { showUserAction, updateUserAction } from '@/app/orgs/[orgSlug]/users/actions'
+import { EditUserForm } from '@/components/users/edit-user-form'
+import { ERROR_CODES } from '@/lib/shared/errors'
 import { resolveUserIdBySlug } from '@/lib/shared/resolvers'
-import { EditUserForm } from './edit-user-form'
+import { notFound } from 'next/navigation'
 
 export default async function EditUserPage({ params }: { params: Promise<{ orgSlug: string; userSlug: string }> }) {
 	const resolvedParams = await params
@@ -10,5 +12,12 @@ export default async function EditUserPage({ params }: { params: Promise<{ orgSl
 	const userId = await resolveUserIdBySlug(userSlug)
 	const user = await showUserAction(userId)
 
-	return <EditUserForm user={user} orgSlug={orgSlug} userSlug={userSlug} updateUser={updateUserAction} />
+	if (user.error) {
+		if (user.error.code === ERROR_CODES.NOT_FOUND) {
+			return notFound()
+		}
+		throw new Error(user.error.message)
+	}
+
+	return <EditUserForm user={user.data} orgSlug={orgSlug} userSlug={userSlug} updateUser={updateUserAction} />
 }

@@ -11,8 +11,8 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { ActionResponse } from '@/lib/shared/actions/response'
-import { handleFormResponse } from '@/lib/shared/client-utils'
 import { UpdateUserInput, UserOut } from '@/lib/users/users.dtos'
+import { toast } from 'sonner'
 
 const formSchema = z.object({
 	firstName: z.string().min(1, {
@@ -59,11 +59,13 @@ export function EditUserForm({ user, orgSlug, userSlug, updateUser }: EditUserFo
 			birthdate: values.birthdate,
 		}
 
-		const result = await updateUserAction({
+		const result = await updateUser({
 			userId: user.id,
 			...userData,
 		})
-		handleFormResponse(result, () => router.push(`/orgs/${orgSlug}/users/${userSlug}`))
+
+		if (result.error) return toast.error(result.error.message)
+		router.push(`/orgs/${orgSlug}/users/${userSlug}`)
 	}
 
 	return (
@@ -136,10 +138,10 @@ export function EditUserForm({ user, orgSlug, userSlug, updateUser }: EditUserFo
 							render={({ field }) => (
 								<FormItem>
 									<FormLabel>Gender</FormLabel>
-									<Select onValueChange={field.onChange} value={field.value || ''}>
+									<Select onValueChange={field.onChange} defaultValue={field.value}>
 										<FormControl>
 											<SelectTrigger>
-												<SelectValue placeholder="Select gender (optional)" />
+												<SelectValue placeholder="Select gender" />
 											</SelectTrigger>
 										</FormControl>
 										<SelectContent>

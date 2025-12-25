@@ -82,6 +82,7 @@ export async function createLocationRepo(
 	if (rpcError) throw rpcError
 
 	if (!result || result.length === 0) return null
+
 	return result[0]
 }
 
@@ -134,6 +135,5 @@ export async function deleteLocationRepo(locationId: LocationId): Promise<{ dele
 		.select('id') // return deleted rows so we can know if it deleted anything
 
 	if (deleteError) throw deleteError
-
 	return { deleted: (deletedRows?.length ?? 0) > 0 }
 }
