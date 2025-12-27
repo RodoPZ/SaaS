@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -13,10 +14,14 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { CreateCategoryInput, CreateCategoryOutput } from '@/lib/categories/categories.dtos'
+import {
+	CategoryOut,
+	CreateCategoryOutput,
+	ListCategoriesByOrgIdOutput,
+	UpsertCategoryInput,
+} from '@/lib/categories/categories.dtos'
 import { ActionResponse } from '@/lib/shared/actions/response'
 import { ChevronDown } from 'lucide-react'
-import { useState } from 'react'
 import { toast } from 'sonner'
 
 const formSchema = z.object({
@@ -24,7 +29,7 @@ const formSchema = z.object({
 		message: 'Category name is required.',
 	}),
 	active: z.boolean(),
-	parentCategory: z.string().optional(),
+	parentCategoryId: z.string().optional(),
 	description: z.string().optional(),
 	sortOrder: z.number().min(0),
 })
@@ -34,17 +39,12 @@ type CategoryFormData = z.infer<typeof formSchema>
 interface CategoryFormProps {
 	orgId: string
 	orgSlug: string
-	createCategory: (categoryData: CreateCategoryInput) => Promise<ActionResponse<CreateCategoryOutput>>
-	category?: {
-		name?: string
-		active?: boolean
-		parentCategory?: string
-		description?: string
-		sortOrder?: number
-	} // For future edit mode
+	upsertCategory: (categoryData: UpsertCategoryInput) => Promise<ActionResponse<CreateCategoryOutput>>
+	categories: ActionResponse<ListCategoriesByOrgIdOutput>
+	category?: CategoryOut
 }
 
-export function CategoryForm({ orgId, orgSlug, createCategory, category }: CategoryFormProps) {
+export function CategoryForm({ orgId, orgSlug, upsertCategory, categories, category }: CategoryFormProps) {
 	const router = useRouter()
 	const isNewRecord = !category
 	const [isAdvancedOpen, setIsAdvancedOpen] = useState(false)
@@ -52,28 +52,34 @@ export function CategoryForm({ orgId, orgSlug, createCategory, category }: Categ
 	const form = useForm<CategoryFormData>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
-			name: category?.name || '',
-			active: category?.active ?? true,
-			parentCategory: category?.parentCategory || '',
-			description: category?.description || '',
+			name: category?.name || undefined,
+			active: category?.isActive ?? true,
+			parentCategoryId: category?.parentId || undefined,
+			description: category?.description || undefined,
 			sortOrder: category?.sortOrder || 0,
 		},
 	})
 
-	// Mock parent categories for demo
-	const mockParentCategories: Array<{ id: string; name: string }> = []
+	useEffect(() => {
+		if (categories.error) {
+			toast.error(categories.error.message)
+		}
+	}, [categories])
+
+	const parentCategories = categories.data ?? []
 
 	async function handleSubmit(values: CategoryFormData) {
-		const categoryData: CreateCategoryInput = {
+		const categoryData: UpsertCategoryInput = {
 			orgId,
 			name: values.name,
-			parentId: values.parentCategory || undefined,
+			parentId: values.parentCategoryId || undefined,
 			description: values.description,
 			isActive: values.active,
 			sortOrder: values.sortOrder,
+			categoryId: category?.id,
 		}
 
-		const result = await createCategory(categoryData)
+		const result = await upsertCategory(categoryData)
 
 		if (result.error) {
 			return toast.error(result.error.message)
@@ -111,30 +117,32 @@ export function CategoryForm({ orgId, orgSlug, createCategory, category }: Categ
 
 						<FormField
 							control={form.control}
-							name="parentCategory"
+							name="parentCategoryId"
 							render={({ field }) => (
 								<FormItem>
 									<FormLabel>Parent Category (Optional)</FormLabel>
-									<Select
-										onValueChange={field.onChange}
-										value={field.value}
-										disabled={mockParentCategories.length === 0}
-									>
+									<Select onValueChange={field.onChange} value={field.value} disabled={parentCategories.length === 0}>
 										<FormControl>
 											<SelectTrigger>
-												<SelectValue placeholder="Select a parent category" />
+												<SelectValue
+													placeholder={
+														parentCategories.length === 0 ? 'No categories available' : 'Select a parent category'
+													}
+												/>
 											</SelectTrigger>
 										</FormControl>
 										<SelectContent>
-											{mockParentCategories.map((parentCat) => (
+											{parentCategories.map((parentCat) => (
 												<SelectItem key={parentCat.id} value={parentCat.id}>
 													{parentCat.name}
 												</SelectItem>
 											))}
 										</SelectContent>
 									</Select>
-									{mockParentCategories.length === 0 && (
-										<p className="text-xs text-muted-foreground">You don&apos;t have any categories yet</p>
+									{parentCategories.length === 0 && (
+										<p className="text-xs text-muted-foreground">
+											{categories.error ? 'Error loading categories' : "You don't have any categories yet"}
+										</p>
 									)}
 									<FormMessage />
 								</FormItem>

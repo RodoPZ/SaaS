@@ -86,6 +86,11 @@ const data: Record<string, MenuItem> = {
 						url: 'products/config/base-products',
 						icon: Package,
 					},
+					{
+						title: 'Categories',
+						url: 'products/config/categories',
+						icon: Package,
+					},
 				],
 			},
 		],

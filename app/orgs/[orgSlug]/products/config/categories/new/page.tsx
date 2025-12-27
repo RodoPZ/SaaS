@@ -1,6 +1,6 @@
 import { CategoryForm } from '@/components/products/category-form'
 import { resolveOrgIdBySlug } from '@/lib/shared/resolvers'
-import { createCategoryAction } from '../actions'
+import { listCategoriesAction, upsertCategoryAction } from '../actions'
 
 export default async function AddCategoryPage({ params }: { params: { orgSlug: string } }) {
 	const { orgSlug } = params
@@ -8,9 +8,12 @@ export default async function AddCategoryPage({ params }: { params: { orgSlug: s
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
 
+	// Fetch parent categories
+	const categories = await listCategoriesAction(orgId)
+
 	return (
 		<div className="space-y-4">
-			<CategoryForm orgId={orgId} orgSlug={orgSlug} createCategory={createCategoryAction} />
+			<CategoryForm orgId={orgId} orgSlug={orgSlug} upsertCategory={upsertCategoryAction} categories={categories} />
 		</div>
 	)
 }

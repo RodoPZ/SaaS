@@ -7,20 +7,21 @@ export type CategoryId = z.infer<typeof CategoryIdSchema>
 
 // Input DTOs
 
-export const CreateCategoryInputSchema = z.object({
+export const UpsertCategoryInputSchema = z.object({
 	orgId: OrganizationIdSchema,
 	name: z.string().min(1, 'Category name is required'),
 	parentId: CategoryIdSchema.optional(),
 	description: z.string().optional(),
 	isActive: z.boolean().default(true),
 	sortOrder: z.number().min(0).default(0),
+	categoryId: CategoryIdSchema.optional(),
 })
 
-export type CreateCategoryInput = z.infer<typeof CreateCategoryInputSchema>
+export type UpsertCategoryInput = z.infer<typeof UpsertCategoryInputSchema>
 
 // Output DTOs
 
-export const CreateCategoryOutputSchema = z.object({
+export const CategoryOutSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
 	slug: z.string(),
@@ -30,4 +31,10 @@ export const CreateCategoryOutputSchema = z.object({
 	sortOrder: z.number(),
 })
 
+export const ListCategoriesByOrgIdOutputSchema = z.array(CategoryOutSchema)
+
+export const CreateCategoryOutputSchema = CategoryOutSchema
+
+export type CategoryOut = z.infer<typeof CategoryOutSchema>
 export type CreateCategoryOutput = z.infer<typeof CreateCategoryOutputSchema>
+export type ListCategoriesByOrgIdOutput = z.infer<typeof ListCategoriesByOrgIdOutputSchema>
