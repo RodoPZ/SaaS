@@ -154,7 +154,8 @@ CREATE TABLE "product_categories" (
   "sort_order" int DEFAULT 0,
   "created_at" timestamp DEFAULT now(),
   "updated_at" timestamp DEFAULT now(),
-  CONSTRAINT product_categories_org_slug_unique UNIQUE ("organization_party_id","slug")
+  CONSTRAINT product_categories_org_slug_unique UNIQUE ("organization_party_id","slug"),
+  CONSTRAINT product_categories_org_name_unique UNIQUE ("organization_party_id","name")
 );
 
 CREATE TABLE "product_category_map" (

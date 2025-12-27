@@ -1194,6 +1194,17 @@ export type Database = {
         Returns: string
       }
       _slugify_name: { Args: { name: string }; Returns: string }
+      create_category: {
+        Args: {
+          p_description?: string
+          p_is_active?: boolean
+          p_name: string
+          p_org_party_id: string
+          p_parent_id?: string
+          p_sort_order?: number
+        }
+        Returns: Json
+      }
       create_location: {
         Args: {
           p_code?: string
