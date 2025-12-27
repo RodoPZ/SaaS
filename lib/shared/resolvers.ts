@@ -44,3 +44,20 @@ export async function resolveUserIdBySlug(userSlug: string): Promise<string> {
 
 	return data.id
 }
+
+export async function resolveCategoryIdBySlug(orgId: string, categorySlug: string): Promise<string> {
+	const supabase = await createClient()
+
+	const { data, error } = await supabase
+		.from('product_categories')
+		.select('id')
+		.eq('organization_party_id', orgId)
+		.eq('slug', categorySlug)
+		.limit(1)
+		.maybeSingle()
+
+	if (error) throw error
+	if (!data?.id) notFound()
+
+	return data.id
+}

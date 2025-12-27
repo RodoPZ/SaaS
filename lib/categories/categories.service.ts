@@ -1,12 +1,13 @@
 // lib/categories/categories.service.ts
-import { listCategoriesRawRepo, upsertCategoryRawRepo } from '@/lib/categories/categories.dal'
+import { getCategoryByIdRawRepo, listCategoriesRawRepo, upsertCategoryRawRepo } from '@/lib/categories/categories.dal'
 import {
 	CreateCategoryOutputSchema,
+	GetCategoryBySlugOutputSchema,
 	ListCategoriesByOrgIdOutputSchema,
 	UpsertCategoryInput,
 } from '@/lib/categories/categories.dtos'
 import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
-import { BadRequestError, ERROR_CODES } from '@/lib/shared/errors'
+import { BadRequestError, ERROR_CODES, NotFoundError } from '@/lib/shared/errors'
 import { ForbiddenError } from '@casl/ability'
 import type { PostgrestError } from '@supabase/supabase-js'
 import { OrganizationId } from '../organizations/organizations.dtos'
@@ -30,6 +31,29 @@ export async function listCategoriesService(orgId: OrganizationId) {
 
 	// Validate output against DTO to guarantee shape
 	return ListCategoriesByOrgIdOutputSchema.parse(mappedCategories)
+}
+
+export async function getCategoryByIdService(orgId: OrganizationId, categoryId: string) {
+	const ability = await getAbilityFor(orgId)
+	ForbiddenError.from(ability).throwUnlessCan('read', 'category')
+
+	const rawCategory = await getCategoryByIdRawRepo(orgId, categoryId)
+
+	if (!rawCategory) throw new NotFoundError()
+
+	// Transform raw database structure to business objects
+	const mappedCategory = {
+		id: rawCategory.id,
+		name: rawCategory.name,
+		slug: rawCategory.slug,
+		parentId: rawCategory.parent_id,
+		description: rawCategory.description,
+		isActive: rawCategory.is_active,
+		sortOrder: rawCategory.sort_order,
+	}
+
+	// Validate output against DTO to guarantee shape
+	return GetCategoryBySlugOutputSchema.parse(mappedCategory)
 }
 
 export async function upsertCategoryService(input: UpsertCategoryInput) {

@@ -3,10 +3,16 @@
 
 import {
 	CreateCategoryOutput,
+	GetCategoryByIdInputSchema,
+	GetCategoryBySlugOutput,
 	ListCategoriesByOrgIdOutput,
 	UpsertCategoryInputSchema,
 } from '@/lib/categories/categories.dtos'
-import { listCategoriesService, upsertCategoryService } from '@/lib/categories/categories.service'
+import {
+	getCategoryByIdService,
+	listCategoriesService,
+	upsertCategoryService,
+} from '@/lib/categories/categories.service'
 import { OrganizationIdSchema } from '@/lib/organizations/organizations.dtos'
 import { runAction } from '@/lib/shared/actions/actionWrapper'
 
@@ -15,6 +21,14 @@ export async function listCategoriesAction(orgId: unknown) {
 		OrganizationIdSchema,
 		orgId,
 		(parsedOrgId) => listCategoriesService(parsedOrgId)
+	)
+}
+
+export async function getCategoryByIdAction(input: unknown) {
+	return runAction<GetCategoryBySlugOutput, typeof GetCategoryByIdInputSchema>(
+		GetCategoryByIdInputSchema,
+		input,
+		(parsedInput) => getCategoryByIdService(parsedInput.orgId, parsedInput.categoryId)
 	)
 }
 

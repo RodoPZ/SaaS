@@ -34,7 +34,14 @@ export const CategoryOutSchema = z.object({
 export const ListCategoriesByOrgIdOutputSchema = z.array(CategoryOutSchema)
 
 export const CreateCategoryOutputSchema = CategoryOutSchema
+export const GetCategoryBySlugOutputSchema = CategoryOutSchema
+export const GetCategoryByIdInputSchema = z.object({
+	orgId: OrganizationIdSchema,
+	categoryId: CategoryIdSchema,
+})
 
 export type CategoryOut = z.infer<typeof CategoryOutSchema>
 export type CreateCategoryOutput = z.infer<typeof CreateCategoryOutputSchema>
+export type GetCategoryBySlugOutput = z.infer<typeof GetCategoryBySlugOutputSchema>
+export type GetCategoryByIdInput = z.infer<typeof GetCategoryByIdInputSchema>
 export type ListCategoriesByOrgIdOutput = z.infer<typeof ListCategoriesByOrgIdOutputSchema>

@@ -48,3 +48,17 @@ export async function upsertCategoryRawRepo(input: UpsertCategoryRawRepoInput): 
 
 	return category as unknown as CategoryRow
 }
+
+export async function getCategoryByIdRawRepo(orgId: OrganizationId, categoryId: string): Promise<CategoryRow | null> {
+	const supabase = await createClient()
+
+	const { data: category, error: categoryError } = await supabase
+		.from('product_categories')
+		.select('*')
+		.eq('organization_party_id', orgId)
+		.eq('id', categoryId)
+		.single()
+
+	if (categoryError) throw categoryError
+	return category ?? null
+}

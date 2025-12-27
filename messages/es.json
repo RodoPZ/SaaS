@@ -6,5 +6,15 @@
 		"read": "Leer",
 		"write": "Escribir",
 		"assigned": "Asignado"
+	},
+	"BreadCrumbs": {
+		"orgs": "Organizaciones",
+		"users": "Usuarios",
+		"products": "Productos",
+		"config": "Configuración",
+		"categories": "Categorías",
+		"locations": "Ubicaciones",
+		"new": "Nuevo",
+		"edit": "Editar"
 	}
 }
