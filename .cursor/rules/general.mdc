@@ -40,6 +40,8 @@ Please:
 • Server Actions: always check auth at the boundary with @supabase/ssr (supabase.auth.getUser()). Parse inputs with DTOs; return DTO-validated outputs.
 • Service layer: do CASL checks (ability.can('action', 'Subject')) and business invariants. Orchestrate multiple repositories and transactions if needed.
 • DAL: only Supabase/SQL calls. No CASL/business logic. Return plain data. Scope queries by organization_party_id or membership where appropriate.
+• DAL: return null for not-found cases; services are responsible for converting not-found into domain errors (e.g., NotFoundError).
+• Keep behavior consistent with other similar files/modules (match patterns already used in the codebase).
 • RLS: provide minimal working policies (select/insert/update/delete) aligned with my membership/role model.
 • CASL: show ability builders derived from org roles + permission slugs (e.g., org.roles.manage, location.orders.write).
 • Migrations: include create extension if not exists pgcrypto; if using gen_random_uuid(). Use on delete cascade where appropriate (e.g., public.users → auth.users). Add helpful indexes (unique composites, lookup columns, effective_at for prices, etc.).
@@ -217,8 +219,10 @@ Backend auth check: Do not check if user is logged, the middleware already does 
 
 DO NOT USE COMMAND "cd"
 
-ALWAYS order services and dals as list, show, create, update, delete
+ALWAYS order actions, services and dals as list, show, create, update, delete
 
-in DAL, for update and create, always use order id, then data 
+in DAL, for update and create, always use order id, then data
 
 for list, show dal services, if the prop is only an id, do not use a dto
+
+ALWAYS use corresponding types for known props like productId (ProductId), orgId (OrganizationId), etc. instead of plain strings

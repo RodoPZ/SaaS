@@ -397,6 +397,129 @@ export type Database = {
           },
         ]
       }
+      inventory_levels: {
+        Row: {
+          location_id: string
+          on_hand: number
+          updated_at: string
+          variant_id: string
+        }
+        Insert: {
+          location_id: string
+          on_hand?: number
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          location_id?: string
+          on_hand?: number
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_levels_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["party_id"]
+          },
+          {
+            foreignKeyName: "inventory_levels_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      location_price_overrides: {
+        Row: {
+          amount_cents: number
+          created_at: string | null
+          currency: string
+          effective_at: string | null
+          id: string
+          location_id: string
+          updated_at: string | null
+          variant_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string | null
+          currency?: string
+          effective_at?: string | null
+          id?: string
+          location_id: string
+          updated_at?: string | null
+          variant_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string | null
+          currency?: string
+          effective_at?: string | null
+          id?: string
+          location_id?: string
+          updated_at?: string | null
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_price_overrides_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["party_id"]
+          },
+          {
+            foreignKeyName: "location_price_overrides_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      location_variant_catalog: {
+        Row: {
+          created_at: string | null
+          is_active: boolean
+          location_id: string
+          updated_at: string | null
+          variant_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          is_active?: boolean
+          location_id: string
+          updated_at?: string | null
+          variant_id: string
+        }
+        Update: {
+          created_at?: string | null
+          is_active?: boolean
+          location_id?: string
+          updated_at?: string | null
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_variant_catalog_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["party_id"]
+          },
+          {
+            foreignKeyName: "location_variant_catalog_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       locations: {
         Row: {
           code: string | null
@@ -773,7 +896,7 @@ export type Database = {
           currency: string
           effective_at: string | null
           id: string
-          location_id: string
+          organization_party_id: string
           tax_included: boolean
           updated_at: string | null
           variant_id: string
@@ -784,7 +907,7 @@ export type Database = {
           currency?: string
           effective_at?: string | null
           id?: string
-          location_id: string
+          organization_party_id: string
           tax_included?: boolean
           updated_at?: string | null
           variant_id: string
@@ -795,17 +918,17 @@ export type Database = {
           currency?: string
           effective_at?: string | null
           id?: string
-          location_id?: string
+          organization_party_id?: string
           tax_included?: boolean
           updated_at?: string | null
           variant_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "product_variant_prices_location_id_fkey"
-            columns: ["location_id"]
+            foreignKeyName: "product_variant_prices_organization_party_id_fkey"
+            columns: ["organization_party_id"]
             isOneToOne: false
-            referencedRelation: "locations"
+            referencedRelation: "organizations"
             referencedColumns: ["party_id"]
           },
           {
@@ -874,9 +997,9 @@ export type Database = {
           description: string | null
           id: string
           is_active: boolean
-          location_id: string
           metadata: Json | null
           name: string
+          organization_party_id: string
           slug: string
           tags: Json | null
           updated_at: string | null
@@ -887,9 +1010,9 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean
-          location_id: string
           metadata?: Json | null
           name: string
+          organization_party_id: string
           slug: string
           tags?: Json | null
           updated_at?: string | null
@@ -900,19 +1023,19 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean
-          location_id?: string
           metadata?: Json | null
           name?: string
+          organization_party_id?: string
           slug?: string
           tags?: Json | null
           updated_at?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "products_location_id_fkey"
-            columns: ["location_id"]
+            foreignKeyName: "products_organization_party_id_fkey"
+            columns: ["organization_party_id"]
             isOneToOne: false
-            referencedRelation: "locations"
+            referencedRelation: "organizations"
             referencedColumns: ["party_id"]
           },
         ]
@@ -1234,6 +1357,22 @@ export type Database = {
           trade_name: string
         }[]
       }
+      create_product_with_variant: {
+        Args: {
+          p_attributes?: Json
+          p_barcode?: string
+          p_base_price?: number
+          p_brand?: string
+          p_description?: string
+          p_is_active?: boolean
+          p_location_overrides?: Json
+          p_name: string
+          p_org_party_id: string
+          p_sku: string
+          p_tags?: string[]
+        }
+        Returns: Json
+      }
       create_role: {
         Args: {
           p_allow_duplicate?: boolean
@@ -1262,6 +1401,19 @@ export type Database = {
           trade_name: string
         }[]
       }
+      create_variant_for_product: {
+        Args: {
+          p_attributes?: Json
+          p_barcode?: string
+          p_base_price?: number
+          p_include_product_slug?: boolean
+          p_is_active?: boolean
+          p_location_overrides?: Json
+          p_product_id: string
+          p_sku: string
+        }
+        Returns: Json
+      }
       has_location_permission: {
         Args: { p_location: string; p_perm_slug: string; p_user: string }
         Returns: boolean
@@ -1273,6 +1425,30 @@ export type Database = {
       is_super_admin_of_user: {
         Args: { p_admin: string; p_target: string }
         Returns: boolean
+      }
+      update_product_base: {
+        Args: {
+          p_brand?: string
+          p_description?: string
+          p_is_active?: boolean
+          p_name?: string
+          p_product_id: string
+          p_tags?: string[]
+        }
+        Returns: Json
+      }
+      update_variant_for_product: {
+        Args: {
+          p_attributes?: Json
+          p_barcode?: string
+          p_base_price?: number
+          p_include_product_slug?: boolean
+          p_is_active?: boolean
+          p_location_overrides?: Json
+          p_sku?: string
+          p_variant_id: string
+        }
+        Returns: Json
       }
       upsert_category: {
         Args: {

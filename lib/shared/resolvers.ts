@@ -61,3 +61,20 @@ export async function resolveCategoryIdBySlug(orgId: string, categorySlug: strin
 
 	return data.id
 }
+
+export async function resolveProductIdBySlug(orgId: string, productSlug: string): Promise<string> {
+	const supabase = await createClient()
+
+	const { data, error } = await supabase
+		.from('products')
+		.select('id')
+		.eq('organization_party_id', orgId)
+		.eq('slug', productSlug)
+		.limit(1)
+		.maybeSingle()
+
+	if (error) throw error
+	if (!data?.id) notFound()
+
+	return data.id
+}
