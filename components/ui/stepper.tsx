@@ -109,6 +109,7 @@ interface StepNavigationProps {
 	onNext?: () => void
 	onSubmit?: () => void
 	isSubmitting?: boolean
+	hidePrevious?: boolean
 	nextLabel?: string
 	previousLabel?: string
 	submitLabel?: string
@@ -122,6 +123,7 @@ function StepNavigation({
 	onNext,
 	onSubmit,
 	isSubmitting = false,
+	hidePrevious = false,
 	nextLabel = 'Next',
 	previousLabel = 'Previous',
 	submitLabel = 'Submit',
@@ -136,8 +138,10 @@ function StepNavigation({
 				type="button"
 				variant="outline"
 				onClick={onPrevious}
-				disabled={isFirstStep || isSubmitting}
-				className="flex items-center gap-2"
+				disabled={isFirstStep || isSubmitting || hidePrevious}
+				className={cn('flex items-center gap-2', hidePrevious && 'invisible pointer-events-none')}
+				tabIndex={hidePrevious ? -1 : 0}
+				aria-hidden={hidePrevious}
 			>
 				<ChevronLeft className="h-4 w-4" />
 				{previousLabel}

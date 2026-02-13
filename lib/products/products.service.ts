@@ -24,8 +24,9 @@ import {
 	UpdateVariantInput,
 } from '@/lib/products/products.dtos'
 import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
-import { NotFoundError } from '@/lib/shared/errors'
+import { BadRequestError, ERROR_CODES, NotFoundError } from '@/lib/shared/errors'
 import { ForbiddenError } from '@casl/ability'
+import type { PostgrestError } from '@supabase/supabase-js'
 
 export async function listProductsService(input: ListProductsInput) {
 	const ability = await getAbilityFor(input.orgId)
@@ -158,23 +159,36 @@ export async function createVariantService(input: CreateVariantInput) {
 	const ability = await getAbilityFor(input.orgId)
 	ForbiddenError.from(ability).throwUnlessCan('write', 'product')
 
-	// Create the variant
-	const variant = await createVariantRawRepo({
-		orgId: input.orgId,
-		productId: input.productId,
-		sku: input.sku,
-		barcode: input.barcode,
-		attributes: input.attributes,
-		isActive: input.isActive,
-		basePrice: input.basePrice,
-		locationOverrides: input.locationOverrides,
-		params: input.params,
-	})
+	try {
+		// Create the variant
+		const variant = await createVariantRawRepo({
+			orgId: input.orgId,
+			productId: input.productId,
+			sku: input.sku,
+			barcode: input.barcode,
+			attributes: input.attributes,
+			isActive: input.isActive,
+			basePrice: input.basePrice,
+			locationOverrides: input.locationOverrides,
+			params: input.params,
+		})
 
-	if (!variant) throw new NotFoundError()
+		if (!variant) throw new NotFoundError()
 
-	// Transform to business object and validate
-	return ProductVariantSchema.parse(variant)
+		// Transform to business object and validate
+		return ProductVariantSchema.parse(variant)
+	} catch (error) {
+		// Inline mapping — used in this service flow
+		if (typeof error === 'object' && error !== null && 'code' in error) {
+			const rpcError = error as PostgrestError
+
+			if (rpcError.code === '23505') {
+				throw new BadRequestError('SKU already exists for this product', ERROR_CODES.DUPLICATED_RESOURCE)
+			}
+		}
+
+		throw error instanceof Error ? error : new Error('Internal server error')
+	}
 }
 
 export async function updateBaseProductService(input: UpdateBaseProductInput) {
@@ -220,21 +234,34 @@ export async function updateVariantService(input: UpdateVariantInput) {
 	const ability = await getAbilityFor(input.orgId)
 	ForbiddenError.from(ability).throwUnlessCan('write', 'product')
 
-	// Update the variant
-	const rawVariant = await updateVariantRawRepo({
-		orgId: input.orgId,
-		variantId: input.variantId,
-		sku: input.sku,
-		barcode: input.barcode,
-		attributes: input.attributes,
-		isActive: input.isActive,
-		basePrice: input.basePrice,
-		locationOverrides: input.locationOverrides,
-		params: input.params,
-	})
+	try {
+		// Update the variant
+		const rawVariant = await updateVariantRawRepo({
+			orgId: input.orgId,
+			variantId: input.variantId,
+			sku: input.sku,
+			barcode: input.barcode,
+			attributes: input.attributes,
+			isActive: input.isActive,
+			basePrice: input.basePrice,
+			locationOverrides: input.locationOverrides,
+			params: input.params,
+		})
 
-	if (!rawVariant) throw new NotFoundError()
+		if (!rawVariant) throw new NotFoundError()
 
-	// Transform to business object and validate
-	return ProductVariantSchema.parse(rawVariant)
+		// Transform to business object and validate
+		return ProductVariantSchema.parse(rawVariant)
+	} catch (error) {
+		// Inline mapping — used in this service flow
+		if (typeof error === 'object' && error !== null && 'code' in error) {
+			const rpcError = error as PostgrestError
+
+			if (rpcError.code === '23505') {
+				throw new BadRequestError('SKU already exists for this product', ERROR_CODES.DUPLICATED_RESOURCE)
+			}
+		}
+
+		throw error instanceof Error ? error : new Error('Internal server error')
+	}
 }

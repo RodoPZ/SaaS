@@ -119,6 +119,7 @@ export function ProductForm({
 	const [colorValue, setColorValue] = useState('')
 	const [sizeValue, setSizeValue] = useState('')
 	const [selectedLocationId, setSelectedLocationId] = useState('')
+	const [skuWasManuallyEdited, setSkuWasManuallyEdited] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 
 	const locationsData = locations.data ?? []
@@ -127,8 +128,15 @@ export function ProductForm({
 	const isEditing = (!!updateBaseProduct && !!product) || (!!updateVariant && !!variant)
 	const isEditingVariant = !!updateVariant && !!variant
 	const isAddingVariant = !!createVariant && !variant && !!product
+	const isEditingProductOnly = !!updateBaseProduct && !!product && !isEditingVariant
+	const isVariantOnlyFlow = isEditingVariant || isAddingVariant
+	const isCreatingProduct = !!createProduct && !isEditing && !isAddingVariant
+	const shouldAutoGenerateSku = isCreatingProduct || isAddingVariant
 
 	const [currentStep, setCurrentStep] = useState(isAddingVariant || isEditingVariant ? 1 : 0)
+	const visibleStepOffset = isVariantOnlyFlow ? 1 : 0
+	const visibleSteps = isVariantOnlyFlow ? steps.slice(visibleStepOffset) : isEditingProductOnly ? steps.slice(0, 1) : steps
+	const currentVisibleStep = currentStep - visibleStepOffset
 
 	const form = useForm<ProductFormData>({
 		resolver: zodResolver(formSchema),
@@ -157,13 +165,15 @@ export function ProductForm({
 	const handleNext = async () => {
 		// Validate current step before proceeding
 		const isValid = await validateCurrentStep()
-		if (isValid && currentStep < steps.length - 1) {
+		const maxStep = isEditingProductOnly ? 0 : steps.length - 1
+		if (isValid && currentStep < maxStep) {
 			setCurrentStep(currentStep + 1)
 		}
 	}
 
 	const handlePrevious = () => {
-		if (currentStep > 0) {
+		const minStep = isVariantOnlyFlow ? 1 : 0
+		if (currentStep > minStep) {
 			setCurrentStep(currentStep - 1)
 		}
 	}
@@ -267,18 +277,18 @@ export function ProductForm({
 		setSizeValue(sizeAttr?.value || '')
 	}, [form.watch('attributes')])
 
-	// Auto-generate SKU when relevant fields change (only for new products)
+	// Auto-generate SKU for create-product and add-variant until user edits SKU manually.
 	const watchedName = useWatch({ control: form.control, name: 'name' })
 	const watchedBrand = useWatch({ control: form.control, name: 'brand' })
 	const watchedAttributes = useWatch({ control: form.control, name: 'attributes' })
 
 	useEffect(() => {
-		if (isEditing) return
+		if (!shouldAutoGenerateSku || skuWasManuallyEdited) return
 		const generatedSku = generateSku(watchedName, watchedBrand, watchedAttributes || [])
 		if (generatedSku) {
-			form.setValue('sku', generatedSku)
+			form.setValue('sku', generatedSku, { shouldDirty: false })
 		}
-	}, [watchedName, watchedBrand, watchedAttributes])
+	}, [watchedName, watchedBrand, watchedAttributes, shouldAutoGenerateSku, skuWasManuallyEdited, form])
 
 	const onSubmit = async (data: ProductFormData) => {
 		const finalAttributes = data.attributes || []
@@ -448,7 +458,7 @@ export function ProductForm({
 			<CardContent>
 				<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
 					{/* Stepper */}
-					<Stepper steps={steps} currentStep={currentStep} />
+					<Stepper steps={visibleSteps} currentStep={currentVisibleStep} />
 
 					{/* Step Content */}
 					<StepContent>
@@ -710,16 +720,24 @@ export function ProductForm({
 									</div>
 
 									<div className="grid grid-cols-2 gap-4 items-start">
-										<Controller
-											control={form.control}
-											name="sku"
-											render={({ field, fieldState }) => (
-												<Field data-invalid={!!fieldState.error}>
-													<FieldLabel>SKU{!isEditing ? ' *' : ''}</FieldLabel>
-													<Input placeholder="Enter SKU" {...field} aria-invalid={!!fieldState.error} />
-													<FieldDescription>
-														Unique product identifier. Auto-generated from name-brand-color-size format, but can be
-														edited manually.
+											<Controller
+												control={form.control}
+												name="sku"
+												render={({ field, fieldState }) => (
+													<Field data-invalid={!!fieldState.error}>
+														<FieldLabel>SKU{!isEditing ? ' *' : ''}</FieldLabel>
+														<Input
+															placeholder="Enter SKU"
+															{...field}
+															aria-invalid={!!fieldState.error}
+															onChange={(e) => {
+																setSkuWasManuallyEdited(true)
+																field.onChange(e)
+															}}
+														/>
+														<FieldDescription>
+															Unique product identifier. Auto-generated from name-brand-color-size format, but can be
+															edited manually.
 													</FieldDescription>
 													<FieldError errors={[fieldState.error]} />
 												</Field>
@@ -925,12 +943,13 @@ export function ProductForm({
 
 					{/* Step Navigation */}
 					<StepNavigation
-						currentStep={currentStep}
-						totalSteps={steps.length}
+						currentStep={currentVisibleStep}
+						totalSteps={visibleSteps.length}
 						onPrevious={handlePrevious}
 						onNext={handleNext}
 						onSubmit={form.handleSubmit(onSubmit)}
 						isSubmitting={isSubmitting}
+						hidePrevious={(isVariantOnlyFlow && currentStep === 1) || isEditingProductOnly}
 						submitLabel={submitLabel}
 					/>
 				</form>
