@@ -16,7 +16,7 @@ import {
 	useSidebar,
 } from '@/components/ui/sidebar'
 import { OrganizationOut } from '@/lib/organizations/organizations.dtos'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, usePathname, useRouter } from 'next/navigation'
 import { NavProjects } from './nav-projects'
 
 // Menu item type
@@ -96,14 +96,19 @@ export function AppSidebar({
 	organization,
 	...props
 }: React.ComponentProps<typeof Sidebar> & { organization: OrganizationOut }) {
-	// TODO: I'm using state to show active item.
-	// IRL you should use the url/router.
-
-	const [activeItem, setActiveItem] = React.useState(data.users)
 	const { setOpen } = useSidebar()
 	const router = useRouter()
 	const params = useParams()
+	const pathname = usePathname()
 	const orgSlug = params.orgSlug as string
+	const activeItem = React.useMemo(() => {
+		const segments = pathname.split('/').filter(Boolean)
+		const topSection = segments[2]
+
+		if (topSection === 'locations') return data.locations
+		if (topSection === 'products') return data.products
+		return data.users
+	}, [pathname])
 
 	return (
 		<Sidebar collapsible="icon" className="overflow-hidden *:data-[sidebar=sidebar]:flex-row" {...props}>
@@ -137,7 +142,6 @@ export function AppSidebar({
 												hidden: false,
 											}}
 											onClick={() => {
-												setActiveItem(item)
 												router.push(`/orgs/${orgSlug}/${item.url}`)
 												setOpen(true)
 											}}

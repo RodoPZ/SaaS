@@ -2,6 +2,7 @@
 
 import { type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 import {
 	SidebarGroup,
@@ -30,6 +31,27 @@ export function NavProjects({
 	}[]
 	title: string
 }) {
+	const pathname = usePathname()
+	const normalizePath = (path: string) => path.replace(/\/+$/, '')
+	const currentPath = normalizePath(pathname)
+
+	const isPathActive = (targetPath: string) => {
+		const normalizedTarget = normalizePath(targetPath)
+		return currentPath === normalizedTarget || currentPath.startsWith(`${normalizedTarget}/`)
+	}
+
+	const allNestedUrls = subMenuItems.flatMap((item) => item.items?.map((subItem) => subItem.url) ?? [])
+
+	const hasLongerActiveMatch = (targetPath: string) => {
+		const normalizedTarget = normalizePath(targetPath)
+		const longerCandidates = [
+			...subMenuItems.map((item) => item.url),
+			...allNestedUrls,
+		].filter((candidate) => normalizePath(candidate).length > normalizedTarget.length)
+
+		return longerCandidates.some((candidate) => isPathActive(candidate))
+	}
+
 	return (
 		<SidebarGroup className="group-data-[collapsible=icon]:hidden">
 			<SidebarGroupLabel>{title}</SidebarGroupLabel>
@@ -38,14 +60,16 @@ export function NavProjects({
 					<SidebarMenuItem key={item.title}>
 						{item.items ? (
 							<>
-								<SidebarMenuButton>
+								<SidebarMenuButton
+									isActive={isPathActive(item.url) || item.items.some((subItem) => isPathActive(subItem.url))}
+								>
 									<item.icon />
 									<span>{item.title}</span>
 								</SidebarMenuButton>
 								<SidebarMenuSub>
 									{item.items.map((subItem) => (
 										<SidebarMenuSubItem key={subItem.title}>
-											<SidebarMenuSubButton asChild>
+											<SidebarMenuSubButton asChild isActive={isPathActive(subItem.url)}>
 												<Link href={subItem.url}>
 													<subItem.icon />
 													<span>{subItem.title}</span>
@@ -56,7 +80,7 @@ export function NavProjects({
 								</SidebarMenuSub>
 							</>
 						) : (
-							<SidebarMenuButton asChild>
+							<SidebarMenuButton asChild isActive={isPathActive(item.url) && !hasLongerActiveMatch(item.url)}>
 								<Link href={item.url}>
 									<item.icon />
 									<span>{item.title}</span>
