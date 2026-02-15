@@ -3,13 +3,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
@@ -42,9 +41,19 @@ interface CategoryFormProps {
 	upsertCategory: (categoryData: UpsertCategoryInput) => Promise<ActionResponse<CreateCategoryOutput>>
 	categories: ActionResponse<ListCategoriesByOrgIdOutput>
 	category?: CategoryOut
+	onSuccess?: () => void
+	onCancel?: () => void
 }
 
-export function CategoryForm({ orgId, orgSlug, upsertCategory, categories, category }: CategoryFormProps) {
+export function CategoryForm({
+	orgId,
+	orgSlug,
+	upsertCategory,
+	categories,
+	category,
+	onSuccess,
+	onCancel,
+}: CategoryFormProps) {
 	const router = useRouter()
 	const isNewRecord = !category
 	const [isAdvancedOpen, setIsAdvancedOpen] = useState(false)
@@ -52,10 +61,10 @@ export function CategoryForm({ orgId, orgSlug, upsertCategory, categories, categ
 	const form = useForm<CategoryFormData>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
-			name: category?.name || undefined,
+			name: category?.name ?? '',
 			active: category?.isActive ?? true,
-			parentCategoryId: category?.parentId || undefined,
-			description: category?.description || undefined,
+			parentCategoryId: category?.parentId ?? '',
+			description: category?.description ?? '',
 			sortOrder: category?.sortOrder || 0,
 		},
 	})
@@ -66,14 +75,14 @@ export function CategoryForm({ orgId, orgSlug, upsertCategory, categories, categ
 		}
 	}, [categories])
 
-	const parentCategories = categories.data ?? []
+	const parentCategories = (categories.data ?? []).filter((parentCategory) => parentCategory.id !== category?.id)
 
 	async function handleSubmit(values: CategoryFormData) {
 		const categoryData: UpsertCategoryInput = {
 			orgId,
 			name: values.name,
 			parentId: values.parentCategoryId || undefined,
-			description: values.description,
+			description: values.description?.trim() ? values.description : undefined,
 			isActive: values.active,
 			sortOrder: values.sortOrder,
 			categoryId: category?.id,
@@ -85,147 +94,149 @@ export function CategoryForm({ orgId, orgSlug, upsertCategory, categories, categ
 			return toast.error(result.error.message)
 		}
 
+		if (onSuccess) {
+			onSuccess()
+			return
+		}
+
 		router.push(`/orgs/${orgSlug}/products/config/categories`)
 	}
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>{isNewRecord ? 'Add New Category' : 'Edit Category'}</CardTitle>
-				<CardDescription>
-					{isNewRecord
-						? 'Create a new category for your products. Fill in the details below.'
-						: 'Update the category details below.'}
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<Form {...form}>
-					<form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-						<FormField
-							control={form.control}
-							name="name"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Category Name</FormLabel>
-									<FormControl>
-										<Input placeholder="e.g. Electronics, Clothing" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+		<form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+			<div className="grid grid-cols-12 gap-4">
+				<Controller
+					control={form.control}
+					name="name"
+					render={({ field, fieldState }) => (
+						<Field className="col-span-12 md:col-span-6" data-invalid={!!fieldState.error}>
+							<FieldLabel>Category Name</FieldLabel>
+							<Input placeholder="e.g. Electronics, Clothing" {...field} value={field.value ?? ''} />
+							<FieldError errors={[fieldState.error]} />
+						</Field>
+					)}
+				/>
 
-						<FormField
-							control={form.control}
-							name="parentCategoryId"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Parent Category (Optional)</FormLabel>
-									<Select onValueChange={field.onChange} value={field.value} disabled={parentCategories.length === 0}>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue
-													placeholder={
-														parentCategories.length === 0 ? 'No categories available' : 'Select a parent category'
-													}
-												/>
-											</SelectTrigger>
-										</FormControl>
-										<SelectContent>
-											{parentCategories.map((parentCat) => (
-												<SelectItem key={parentCat.id} value={parentCat.id}>
-													{parentCat.name}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									{parentCategories.length === 0 && (
-										<p className="text-xs text-muted-foreground">
-											{categories.error ? 'Error loading categories' : "You don't have any categories yet"}
-										</p>
-									)}
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<FormField
-							control={form.control}
-							name="description"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Description (Optional)</FormLabel>
-									<FormControl>
-										<Textarea placeholder="Describe this category..." className="min-h-[100px]" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<FormField
-							control={form.control}
-							name="active"
-							render={({ field }) => (
-								<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-									<div className="space-y-0.5">
-										<FormLabel className="text-base">Active</FormLabel>
-										<div className="text-sm text-muted-foreground">
-											Whether this category is active and available for use.
-										</div>
-									</div>
-									<FormControl>
-										<Switch checked={field.value} onCheckedChange={field.onChange} />
-									</FormControl>
-								</FormItem>
-							)}
-						/>
-
-						<Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
-							<CollapsibleTrigger asChild>
-								<Button variant="ghost" className="flex w-full items-center justify-between p-0">
-									<span className="text-sm font-medium">Advanced Settings</span>
-									<ChevronDown
-										className={`h-4 w-4 transition-transform duration-200 ${isAdvancedOpen ? 'rotate-180' : ''}`}
+				<Controller
+					control={form.control}
+					name="parentCategoryId"
+					render={({ field, fieldState }) => (
+						<Field className="col-span-12 md:col-span-6" data-invalid={!!fieldState.error}>
+							<FieldLabel>Parent Category (Optional)</FieldLabel>
+							<Select onValueChange={field.onChange} value={field.value ?? ''} disabled={parentCategories.length === 0}>
+								<SelectTrigger aria-invalid={!!fieldState.error}>
+									<SelectValue
+										placeholder={parentCategories.length === 0 ? 'No categories available' : 'Select a parent category'}
 									/>
-								</Button>
-							</CollapsibleTrigger>
-							<CollapsibleContent className="space-y-4 pt-4">
-								<FormField
-									control={form.control}
-									name="sortOrder"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Sort Order</FormLabel>
-											<FormControl>
-												<Input
-													type="number"
-													min="0"
-													placeholder="0"
-													{...field}
-													onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-												/>
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-							</CollapsibleContent>
-						</Collapsible>
+								</SelectTrigger>
+								<SelectContent>
+									{parentCategories.map((parentCat) => (
+										<SelectItem key={parentCat.id} value={parentCat.id}>
+											{parentCat.name}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+							{parentCategories.length === 0 && (
+								<FieldDescription className="text-xs">
+									{categories.error ? 'Error loading categories' : 'No categories have been created.'}
+								</FieldDescription>
+							)}
+							<FieldError errors={[fieldState.error]} />
+						</Field>
+					)}
+				/>
+			</div>
 
-						<div className="flex justify-end space-x-4">
-							<Button type="button" variant="outline" onClick={() => router.back()}>
-								Cancel
-							</Button>
-							<Button type="submit" disabled={form.formState.isSubmitting}>
-								{form.formState.isSubmitting
-									? `${isNewRecord ? 'Creating...' : 'Updating...'}`
-									: `${isNewRecord ? 'Create' : 'Update'} Category`}
-							</Button>
+			<Controller
+				control={form.control}
+				name="description"
+				render={({ field, fieldState }) => (
+					<Field data-invalid={!!fieldState.error}>
+						<FieldLabel>Description (Optional)</FieldLabel>
+						<Textarea
+							placeholder="Describe this category..."
+							className="min-h-[100px]"
+							{...field}
+							value={field.value ?? ''}
+						/>
+						<FieldError errors={[fieldState.error]} />
+					</Field>
+				)}
+			/>
+
+			<Controller
+				control={form.control}
+				name="active"
+				render={({ field, fieldState }) => (
+					<Field
+						orientation="horizontal"
+						className="items-center justify-between rounded-lg border p-4"
+						data-invalid={!!fieldState.error}
+					>
+						<div className="space-y-0.5">
+							<FieldLabel className="text-base">Active</FieldLabel>
+							<FieldDescription className="text-sm">
+								Whether this category is active and available for use.
+							</FieldDescription>
 						</div>
-					</form>
-				</Form>
-			</CardContent>
-		</Card>
+						<Switch checked={field.value} onCheckedChange={field.onChange} aria-invalid={!!fieldState.error} />
+						<FieldError errors={[fieldState.error]} />
+					</Field>
+				)}
+			/>
+
+			<Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
+				<CollapsibleTrigger asChild>
+					<Button variant="ghost" className="flex w-full items-center justify-between p-0">
+						<span className="text-sm font-medium">Advanced Settings</span>
+						<ChevronDown
+							className={`h-4 w-4 transition-transform duration-200 ${isAdvancedOpen ? 'rotate-180' : ''}`}
+						/>
+					</Button>
+				</CollapsibleTrigger>
+				<CollapsibleContent className="space-y-4 pt-4">
+					<Controller
+						control={form.control}
+						name="sortOrder"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={!!fieldState.error}>
+								<FieldLabel>Sort Order</FieldLabel>
+								<Input
+									type="number"
+									min="0"
+									placeholder="0"
+									{...field}
+									onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+								/>
+								<FieldDescription>This number is used for sorting categories.</FieldDescription>
+								<FieldError errors={[fieldState.error]} />
+							</Field>
+						)}
+					/>
+				</CollapsibleContent>
+			</Collapsible>
+
+			<div className="flex justify-end space-x-4">
+				<Button
+					type="button"
+					variant="outline"
+					onClick={() => {
+						if (onCancel) {
+							onCancel()
+							return
+						}
+						router.back()
+					}}
+				>
+					Cancel
+				</Button>
+				<Button type="submit" disabled={form.formState.isSubmitting}>
+					{form.formState.isSubmitting
+						? `${isNewRecord ? 'Creating...' : 'Updating...'}`
+						: `${isNewRecord ? 'Create' : 'Update'} Category`}
+				</Button>
+			</div>
+		</form>
 	)
 }

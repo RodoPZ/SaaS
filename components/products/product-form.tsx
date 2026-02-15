@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { StepContent, StepNavigation, Stepper, type Step } from '@/components/ui/stepper'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { ListCategoriesByOrgIdOutput } from '@/lib/categories/categories.dtos'
 import { LocationOut } from '@/lib/locations/locations.dtos'
 import {
 	CreateProductOutput,
@@ -35,6 +36,7 @@ const formSchema = z.object({
 	isActive: z.boolean(),
 	description: z.string().optional(),
 	brand: z.string().optional(),
+	categoryId: z.string().optional(),
 	tags: z.array(z.string()).optional(),
 
 	// Variant fields
@@ -95,6 +97,7 @@ export function ProductForm({
 	orgSlug,
 	orgId,
 	locations,
+	categories,
 	createProduct,
 	updateBaseProduct,
 	updateVariant,
@@ -107,6 +110,7 @@ export function ProductForm({
 	variant?: GetVariantOutput
 	product?: GetProductOutput
 	locations: ActionResponse<LocationOut[]>
+	categories: ActionResponse<ListCategoriesByOrgIdOutput>
 	createProduct?: (productData: unknown) => Promise<ActionResponse<CreateProductOutput>>
 	updateBaseProduct?: (productData: unknown) => Promise<ActionResponse<UpdateBaseProductOutput>>
 	updateVariant?: (variantData: unknown) => Promise<ActionResponse<GetVariantOutput>>
@@ -123,6 +127,7 @@ export function ProductForm({
 	const [isSubmitting, setIsSubmitting] = useState(false)
 
 	const locationsData = locations.data ?? []
+	const categoriesData = categories?.data ?? []
 
 	// Editing state across product/variant flows
 	const isEditing = (!!updateBaseProduct && !!product) || (!!updateVariant && !!variant)
@@ -135,7 +140,11 @@ export function ProductForm({
 
 	const [currentStep, setCurrentStep] = useState(isAddingVariant || isEditingVariant ? 1 : 0)
 	const visibleStepOffset = isVariantOnlyFlow ? 1 : 0
-	const visibleSteps = isVariantOnlyFlow ? steps.slice(visibleStepOffset) : isEditingProductOnly ? steps.slice(0, 1) : steps
+	const visibleSteps = isVariantOnlyFlow
+		? steps.slice(visibleStepOffset)
+		: isEditingProductOnly
+			? steps.slice(0, 1)
+			: steps
 	const currentVisibleStep = currentStep - visibleStepOffset
 
 	const form = useForm<ProductFormData>({
@@ -145,6 +154,7 @@ export function ProductForm({
 			isActive: variant?.is_active || product?.is_active || variant?.product?.is_active || true,
 			description: product?.description || variant?.product?.description || '',
 			brand: product?.brand || variant?.product?.brand || '',
+			categoryId: '',
 			tags: product?.tags || variant?.product?.tags || [],
 			sku: variant?.sku || '',
 			barcode: variant?.barcode || '',
@@ -245,8 +255,8 @@ export function ProductForm({
 	}
 
 	useEffect(() => {
-		if (locations.error) {
-			toast.error(locations.error.message)
+		if (locations.error || categories.error) {
+			toast.error(locations.error?.message || categories.error?.message)
 		}
 	}, [locations])
 
@@ -334,6 +344,7 @@ export function ProductForm({
 				productId: product.id,
 				name: data.name,
 				brand: data.brand,
+				categoryId: data.categoryId || undefined,
 				description: data.description,
 				isActive: data.isActive,
 				tags: data.tags,
@@ -344,6 +355,7 @@ export function ProductForm({
 				orgId,
 				name: data.name,
 				brand: data.brand,
+				categoryId: data.categoryId || undefined,
 				description: data.description,
 				isActive: data.isActive,
 				tags: data.tags,
@@ -466,14 +478,26 @@ export function ProductForm({
 						{steps[currentStep]?.id === 'product-info' && (
 							<div className="space-y-6">
 								<div className="grid gap-6">
-									<div className="grid grid-cols-2 gap-4">
+									<Controller
+										control={form.control}
+										name="name"
+										render={({ field, fieldState }) => (
+											<Field data-invalid={!!fieldState.error}>
+												<FieldLabel>Name *</FieldLabel>
+												<Input placeholder="Enter product name" {...field} disabled={isEditingVariant} />
+												<FieldError errors={[fieldState.error]} />
+											</Field>
+										)}
+									/>
+
+									<div className="grid grid-cols-12 gap-4">
 										<Controller
 											control={form.control}
-											name="name"
+											name="brand"
 											render={({ field, fieldState }) => (
-												<Field data-invalid={!!fieldState.error}>
-													<FieldLabel>Name *</FieldLabel>
-													<Input placeholder="Enter product name" {...field} disabled={isEditingVariant} />
+												<Field className="col-span-12 md:col-span-6" data-invalid={!!fieldState.error}>
+													<FieldLabel>Brand</FieldLabel>
+													<Input placeholder="Enter brand name" {...field} disabled={isEditingVariant} />
 													<FieldError errors={[fieldState.error]} />
 												</Field>
 											)}
@@ -481,11 +505,33 @@ export function ProductForm({
 
 										<Controller
 											control={form.control}
-											name="brand"
+											name="categoryId"
 											render={({ field, fieldState }) => (
-												<Field data-invalid={!!fieldState.error}>
-													<FieldLabel>Brand</FieldLabel>
-													<Input placeholder="Enter brand name" {...field} disabled={isEditingVariant} />
+												<Field className="col-span-12 md:col-span-6" data-invalid={!!fieldState.error}>
+													<FieldLabel>Category</FieldLabel>
+													<Select
+														onValueChange={field.onChange}
+														value={field.value ?? ''}
+														disabled={isEditingVariant || categoriesData.length === 0}
+													>
+														<SelectTrigger aria-invalid={!!fieldState.error}>
+															<SelectValue
+																placeholder={
+																	categoriesData.length === 0 ? 'No categories have been created.' : 'Select a category'
+																}
+															/>
+														</SelectTrigger>
+														<SelectContent>
+															{categoriesData.map((category) => (
+																<SelectItem key={category.id} value={category.id}>
+																	{category.name}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
+													{categoriesData.length === 0 && (
+														<FieldDescription>No categories have been created.</FieldDescription>
+													)}
 													<FieldError errors={[fieldState.error]} />
 												</Field>
 											)}
@@ -720,24 +766,24 @@ export function ProductForm({
 									</div>
 
 									<div className="grid grid-cols-2 gap-4 items-start">
-											<Controller
-												control={form.control}
-												name="sku"
-												render={({ field, fieldState }) => (
-													<Field data-invalid={!!fieldState.error}>
-														<FieldLabel>SKU{!isEditing ? ' *' : ''}</FieldLabel>
-														<Input
-															placeholder="Enter SKU"
-															{...field}
-															aria-invalid={!!fieldState.error}
-															onChange={(e) => {
-																setSkuWasManuallyEdited(true)
-																field.onChange(e)
-															}}
-														/>
-														<FieldDescription>
-															Unique product identifier. Auto-generated from name-brand-color-size format, but can be
-															edited manually.
+										<Controller
+											control={form.control}
+											name="sku"
+											render={({ field, fieldState }) => (
+												<Field data-invalid={!!fieldState.error}>
+													<FieldLabel>SKU{!isEditing ? ' *' : ''}</FieldLabel>
+													<Input
+														placeholder="Enter SKU"
+														{...field}
+														aria-invalid={!!fieldState.error}
+														onChange={(e) => {
+															setSkuWasManuallyEdited(true)
+															field.onChange(e)
+														}}
+													/>
+													<FieldDescription>
+														Unique product identifier. Auto-generated from name-brand-color-size format, but can be
+														edited manually.
 													</FieldDescription>
 													<FieldError errors={[fieldState.error]} />
 												</Field>

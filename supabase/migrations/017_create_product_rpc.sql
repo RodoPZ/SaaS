@@ -326,9 +326,11 @@ $$;
 
 -- Create RPC function to update base product data
 create or replace function public.update_product_base(
+  p_org_party_id uuid,
   p_product_id uuid,
   p_name text default null,
   p_brand text default null,
+  p_category_id uuid default null,
   p_description text default null,
   p_is_active boolean default null,
   p_tags text[] default null
@@ -348,7 +350,25 @@ begin
       is_active = coalesce(p_is_active, is_active),
       tags = coalesce(to_jsonb(p_tags), tags),
       updated_at = now()
-  where id = p_product_id;
+  where id = p_product_id
+    and organization_party_id = p_org_party_id;
+
+  if p_category_id is not null then
+    delete from public.product_category_map
+    where product_id = p_product_id;
+
+    insert into public.product_category_map (
+      product_id,
+      category_id,
+      created_at
+    )
+    values (
+      p_product_id,
+      p_category_id,
+      now()
+    )
+    on conflict (product_id, category_id) do nothing;
+  end if;
 
   select jsonb_build_object(
     'id', p.id,
@@ -359,11 +379,13 @@ begin
     'description', p.description,
     'is_active', p.is_active,
     'tags', p.tags,
+    'metadata', p.metadata,
     'created_at', p.created_at,
     'updated_at', p.updated_at
   ) into v_product_data
   from public.products p
-  where p.id = p_product_id;
+  where p.id = p_product_id
+    and p.organization_party_id = p_org_party_id;
 
   return v_product_data;
 end;
@@ -375,6 +397,7 @@ create or replace function public.create_product_with_variant(
   p_name text,
   p_sku text,
   p_brand text default null,
+  p_category_id uuid default null,
   p_description text default null,
   p_is_active boolean default true,
   p_tags text[] default null,
@@ -418,6 +441,21 @@ begin
     now()
   )
   returning id into v_product_id;
+
+  -- 1.1 Create product-category relation when category is provided
+  if p_category_id is not null then
+    insert into public.product_category_map (
+      product_id,
+      category_id,
+      created_at
+    )
+    values (
+      v_product_id,
+      p_category_id,
+      now()
+    )
+    on conflict (product_id, category_id) do nothing;
+  end if;
 
   -- 2. Create base variant via shared RPC
   perform public.create_variant_for_product(

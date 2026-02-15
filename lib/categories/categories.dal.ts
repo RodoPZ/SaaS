@@ -46,7 +46,7 @@ export async function upsertCategoryRawRepo(input: UpsertCategoryRawRepoInput): 
 	if (categoryError) throw categoryError
 	if (!category) throw new Error('RPC returned null')
 
-	return category as unknown as CategoryRow
+	return category
 }
 
 export async function getCategoryByIdRawRepo(orgId: OrganizationId, categoryId: string): Promise<CategoryRow | null> {
@@ -57,7 +57,7 @@ export async function getCategoryByIdRawRepo(orgId: OrganizationId, categoryId: 
 		.select('*')
 		.eq('organization_party_id', orgId)
 		.eq('id', categoryId)
-		.single()
+		.maybeSingle()
 
 	if (categoryError) throw categoryError
 	return category ?? null

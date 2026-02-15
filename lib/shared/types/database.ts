@@ -1363,6 +1363,7 @@ export type Database = {
           p_barcode?: string
           p_base_price?: number
           p_brand?: string
+          p_category_id?: string
           p_description?: string
           p_is_active?: boolean
           p_location_overrides?: Json
@@ -1428,10 +1429,12 @@ export type Database = {
       }
       update_product_base: {
         Args: {
+          p_category_id?: string
           p_brand?: string
           p_description?: string
           p_is_active?: boolean
           p_name?: string
+          p_org_party_id: string
           p_product_id: string
           p_tags?: string[]
         }
@@ -1609,4 +1612,3 @@ export const Constants = {
     },
   },
 } as const
-

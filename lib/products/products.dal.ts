@@ -151,6 +151,7 @@ export async function createProductRawRepo(input: {
 	orgId: OrganizationId
 	name: string
 	brand?: string
+	categoryId?: string
 	description?: string
 	isActive?: boolean
 	tags?: string[]
@@ -167,6 +168,7 @@ export async function createProductRawRepo(input: {
 		p_org_party_id: input.orgId,
 		p_name: input.name,
 		p_brand: input.brand,
+		p_category_id: input.categoryId,
 		p_description: input.description,
 		p_is_active: input.isActive ?? true,
 		p_tags: input.tags,
@@ -229,26 +231,23 @@ export async function updateBaseProductRawRepo(input: {
 	productId: ProductId
 	name?: string
 	brand?: string
+	categoryId?: string
 	description?: string
 	isActive?: boolean
 	tags?: string[]
 }): Promise<ProductRow | null> {
 	const supabase = await createClient()
 
-	const { data: product, error } = await supabase
-		.from('products')
-		.update({
-			name: input.name,
-			brand: input.brand,
-			description: input.description,
-			is_active: input.isActive,
-			tags: input.tags,
-			updated_at: new Date().toISOString(),
-		})
-		.eq('id', input.productId)
-		.eq('organization_party_id', input.orgId)
-		.select()
-		.maybeSingle()
+	const { data: product, error } = await supabase.rpc('update_product_base', {
+		p_org_party_id: input.orgId,
+		p_product_id: input.productId,
+		p_name: input.name,
+		p_brand: input.brand,
+		p_category_id: input.categoryId,
+		p_description: input.description,
+		p_is_active: input.isActive,
+		p_tags: input.tags,
+	})
 
 	if (error) throw error
 
