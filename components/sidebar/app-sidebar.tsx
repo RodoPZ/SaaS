@@ -1,12 +1,13 @@
 'use client'
 
-import { Building, Command, Package, Settings, Users, type LucideIcon } from 'lucide-react'
+import { Building, Command, LogOut, Package, Settings, Users, type LucideIcon } from 'lucide-react'
 import * as React from 'react'
 
 import { NavOrg } from '@/components/sidebar/nav-org'
 import {
 	Sidebar,
 	SidebarContent,
+	SidebarFooter,
 	SidebarGroup,
 	SidebarGroupContent,
 	SidebarHeader,
@@ -16,6 +17,7 @@ import {
 	useSidebar,
 } from '@/components/ui/sidebar'
 import { OrganizationOut } from '@/lib/organizations/organizations.dtos'
+import { createClient } from '@/lib/shared/supabase/client'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { NavProjects } from './nav-projects'
 
@@ -98,6 +100,7 @@ export function AppSidebar({
 }: React.ComponentProps<typeof Sidebar> & { organization: OrganizationOut }) {
 	const { setOpen } = useSidebar()
 	const router = useRouter()
+	const [isLoggingOut, setIsLoggingOut] = React.useState(false)
 	const params = useParams()
 	const pathname = usePathname()
 	const orgSlug = params.orgSlug as string
@@ -109,6 +112,16 @@ export function AppSidebar({
 		if (topSection === 'products') return data.products
 		return data.users
 	}, [pathname])
+
+	const handleLogout = async () => {
+		if (isLoggingOut) return
+		setIsLoggingOut(true)
+
+		const supabase = createClient()
+		await supabase.auth.signOut()
+		router.replace('/auth/login')
+		router.refresh()
+	}
 
 	return (
 		<Sidebar collapsible="icon" className="overflow-hidden *:data-[sidebar=sidebar]:flex-row" {...props}>
@@ -157,6 +170,21 @@ export function AppSidebar({
 						</SidebarGroupContent>
 					</SidebarGroup>
 				</SidebarContent>
+				<SidebarFooter>
+					<SidebarMenu>
+						<SidebarMenuItem>
+							<SidebarMenuButton
+								tooltip={{ children: 'Log out', hidden: false }}
+								onClick={handleLogout}
+								disabled={isLoggingOut}
+								className="px-2.5 md:px-2"
+							>
+								<LogOut />
+								<span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					</SidebarMenu>
+				</SidebarFooter>
 			</Sidebar>
 
 			<Sidebar collapsible="none" className="hidden flex-1 md:flex">
