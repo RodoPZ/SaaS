@@ -2,12 +2,12 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
@@ -116,73 +116,75 @@ export function LocationForm({ orgId, orgSlug, location, createLocation, updateL
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<Form {...form}>
-					<form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-						<FormField
-							control={form.control}
-							name="name"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Location Name</FormLabel>
-									<FormControl>
-										<Input placeholder="e.g. Main Store, Warehouse A" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+				<form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+					<Controller
+						control={form.control}
+						name="name"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid}>
+								<FieldLabel htmlFor={field.name}>Location Name</FieldLabel>
+								<Input
+									{...field}
+									id={field.name}
+									aria-invalid={fieldState.invalid}
+									placeholder="e.g. Main Store, Warehouse A"
+								/>
+								{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+							</Field>
+						)}
+					/>
 
-						<FormField
-							control={form.control}
-							name="kind"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Location Type</FormLabel>
-									<Select onValueChange={field.onChange} value={field.value}>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue placeholder="Select a location type" />
-											</SelectTrigger>
-										</FormControl>
-										<SelectContent>
-											{LOCATION_KINDS.map((kind) => (
-												<SelectItem key={kind} value={kind}>
-													{kind.charAt(0) + kind.slice(1).toLowerCase()}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+					<Controller
+						control={form.control}
+						name="kind"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid}>
+								<FieldLabel htmlFor={field.name}>Location Type</FieldLabel>
+								<Select name={field.name} value={field.value} onValueChange={field.onChange}>
+									<SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
+										<SelectValue placeholder="Select a location type" />
+									</SelectTrigger>
+									<SelectContent>
+										{LOCATION_KINDS.map((kind) => (
+											<SelectItem key={kind} value={kind}>
+												{kind.charAt(0) + kind.slice(1).toLowerCase()}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+							</Field>
+						)}
+					/>
 
-						<FormField
-							control={form.control}
-							name="code"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Location Code (Optional)</FormLabel>
-									<FormControl>
-										<Input placeholder="e.g. LOC001, STORE-01" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+					<Controller
+						control={form.control}
+						name="code"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid}>
+								<FieldLabel htmlFor={field.name}>Location Code (Optional)</FieldLabel>
+								<Input
+									{...field}
+									id={field.name}
+									aria-invalid={fieldState.invalid}
+									placeholder="e.g. LOC001, STORE-01"
+								/>
+								{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+							</Field>
+						)}
+					/>
 
-						<div className="flex justify-end space-x-4">
-							<Button type="button" variant="outline" onClick={() => router.back()}>
-								Cancel
-							</Button>
-							<Button type="submit" disabled={form.formState.isSubmitting}>
-								{form.formState.isSubmitting
-									? `${isNewRecord ? 'Creating...' : 'Updating...'}`
-									: `${isNewRecord ? 'Create' : 'Update'} Location`}
-							</Button>
-						</div>
-					</form>
-				</Form>
+					<div className="flex justify-end space-x-4">
+						<Button type="button" variant="outline" onClick={() => router.back()}>
+							Cancel
+						</Button>
+						<Button type="submit" disabled={form.formState.isSubmitting}>
+							{form.formState.isSubmitting
+								? `${isNewRecord ? 'Creating...' : 'Updating...'}`
+								: `${isNewRecord ? 'Create' : 'Update'} Location`}
+						</Button>
+					</div>
+				</form>
 			</CardContent>
 		</Card>
 	)
