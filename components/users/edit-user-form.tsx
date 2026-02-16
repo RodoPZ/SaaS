@@ -2,11 +2,11 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -40,11 +40,11 @@ export function EditUserForm({ user, orgSlug, userSlug, updateUser }: EditUserFo
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
-			firstName: user.firstName,
-			middleName: user.middleName,
-			lastName: user.lastName,
-			gender: user.gender,
-			birthdate: user.birthdate,
+			firstName: user.firstName ?? '',
+			middleName: user.middleName ?? '',
+			lastName: user.lastName ?? '',
+			gender: user.gender ?? '',
+			birthdate: user.birthdate ?? '',
 		},
 	})
 
@@ -76,74 +76,78 @@ export function EditUserForm({ user, orgSlug, userSlug, updateUser }: EditUserFo
 					<p className="text-muted-foreground">Modify user information and permissions.</p>
 				</div>
 
-				<Form {...form}>
-					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+				<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 						<div className="grid grid-cols-3 gap-4">
-							<FormField
+							<Controller
 								control={form.control}
 								name="firstName"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>First Name</FormLabel>
-										<FormControl>
-											<Input placeholder="Enter first name" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
+								render={({ field, fieldState }) => (
+									<Field data-invalid={fieldState.invalid}>
+										<FieldLabel htmlFor={field.name}>First Name</FieldLabel>
+										<Input
+											{...field}
+											id={field.name}
+											aria-invalid={fieldState.invalid}
+											placeholder="Enter first name"
+										/>
+										{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+									</Field>
 								)}
 							/>
-							<FormField
+							<Controller
 								control={form.control}
 								name="middleName"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Middle Name</FormLabel>
-										<FormControl>
-											<Input placeholder="Enter middle name (optional)" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
+								render={({ field, fieldState }) => (
+									<Field data-invalid={fieldState.invalid}>
+										<FieldLabel htmlFor={field.name}>Middle Name</FieldLabel>
+										<Input
+											{...field}
+											id={field.name}
+											aria-invalid={fieldState.invalid}
+											placeholder="Enter middle name (optional)"
+										/>
+										{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+									</Field>
 								)}
 							/>
-							<FormField
+							<Controller
 								control={form.control}
 								name="lastName"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Last Name</FormLabel>
-										<FormControl>
-											<Input placeholder="Enter last name" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
+								render={({ field, fieldState }) => (
+									<Field data-invalid={fieldState.invalid}>
+										<FieldLabel htmlFor={field.name}>Last Name</FieldLabel>
+										<Input
+											{...field}
+											id={field.name}
+											aria-invalid={fieldState.invalid}
+											placeholder="Enter last name"
+										/>
+										{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+									</Field>
 								)}
 							/>
 						</div>
-						<FormField
+						<Controller
 							control={form.control}
 							name="birthdate"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Birthdate</FormLabel>
-									<FormControl>
-										<Input type="date" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
+							render={({ field, fieldState }) => (
+								<Field data-invalid={fieldState.invalid}>
+									<FieldLabel htmlFor={field.name}>Birthdate</FieldLabel>
+									<Input {...field} id={field.name} aria-invalid={fieldState.invalid} type="date" />
+									{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+								</Field>
 							)}
 						/>
-						<FormField
+						<Controller
 							control={form.control}
 							name="gender"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Gender</FormLabel>
-									<Select onValueChange={field.onChange} defaultValue={field.value}>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue placeholder="Select gender" />
-											</SelectTrigger>
-										</FormControl>
+							render={({ field, fieldState }) => (
+								<Field data-invalid={fieldState.invalid}>
+									<FieldLabel htmlFor={field.name}>Gender</FieldLabel>
+									<Select name={field.name} value={field.value ?? ''} onValueChange={field.onChange}>
+										<SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
+											<SelectValue placeholder="Select gender" />
+										</SelectTrigger>
 										<SelectContent>
 											<SelectItem value="male">Male</SelectItem>
 											<SelectItem value="female">Female</SelectItem>
@@ -151,8 +155,8 @@ export function EditUserForm({ user, orgSlug, userSlug, updateUser }: EditUserFo
 											<SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
 										</SelectContent>
 									</Select>
-									<FormMessage />
-								</FormItem>
+									{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+								</Field>
 							)}
 						/>
 						<Separator />
@@ -166,7 +170,6 @@ export function EditUserForm({ user, orgSlug, userSlug, updateUser }: EditUserFo
 							</Button>
 						</div>
 					</form>
-				</Form>
 			</div>
 		</div>
 	)
