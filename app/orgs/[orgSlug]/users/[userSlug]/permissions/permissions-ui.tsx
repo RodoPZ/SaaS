@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -146,11 +146,27 @@ function LocationsList({
 
 		if (!assignmentId) return toast.error('Could not find assignment for this location')
 
-		const response = await deleteUserLocationAssignment(assignmentId)
-		if (response.error) return toast.error(response.error.message)
+		const promise = (async () => {
+			const response = await deleteUserLocationAssignment(assignmentId)
+			if (response.error) {
+				const error = new Error(response.error.message)
+				error.name = `Error ${response.status}`
+				throw error
+			}
+			return response.data
+		})()
 
+		toast.promise(promise, {
+			loading: 'Clearing permissions...',
+			success: () => `Permissions cleared for ${locationToClear?.name}`,
+			error: (err) => ({
+				message: err.name,
+				description: err.message,
+			}),
+		})
+
+		await promise
 		setClearDialogOpen(false)
-		toast.success(`Permissions cleared for ${locationToClear?.name}`)
 		setLocationToClear(null)
 		router.refresh()
 	}
@@ -433,9 +449,26 @@ function LocationPermissions({
 				roleId: selectedRole?.id,
 			}
 
-			const result = await createRoleAction(input)
-			if (result.error) return toast.error(result.error.message)
+			const promise = (async () => {
+				const result = await createRoleAction(input)
+				if (result.error) {
+					const error = new Error(result.error.message)
+					error.name = `Error ${result.status}`
+					throw error
+				}
+				return result.data
+			})()
 
+			toast.promise(promise, {
+				loading: 'Saving role...',
+				success: () => 'Role saved successfully',
+				error: (err) => ({
+					message: err.name,
+					description: err.message,
+				}),
+			})
+
+			await promise
 			router.push(pathname)
 		}
 	}
@@ -453,21 +486,41 @@ function LocationPermissions({
 			permissionIds,
 		}
 
-		const result = await createRoleAction(input)
-		if (result.error) {
-			const error = result.error
-			switch (error.code) {
-				case 'DUPLICATED_RESOURCE':
-					return toast.error('A role with this name already exists, please choose a different name')
-				case 'DUPLICATED_PERMISSIONS': {
-					const roleId = error.message
-					const role = allAvailableRoles.find((role: RoleOut) => role.id === roleId)
-					return toast.error(`A role with these permissions already exists: ${role?.name || role?.slug || roleId}`)
+		const promise = (async () => {
+			const result = await createRoleAction(input)
+			if (result.error) {
+				const error = new Error(result.error.message)
+				error.name = `Error ${result.status}`
+
+				switch (result.error.code) {
+					case 'DUPLICATED_RESOURCE':
+						error.message = 'A role with this name already exists, please choose a different name'
+						break
+					case 'DUPLICATED_PERMISSIONS': {
+						const roleId = result.error.message
+						const role = allAvailableRoles.find((role: RoleOut) => role.id === roleId)
+						error.message = `A role with these permissions already exists: ${role?.name || role?.slug || roleId}`
+						break
+					}
+					default:
+						break
 				}
-				default:
-					return toast.error(error.message)
+
+				throw error
 			}
-		}
+			return result.data
+		})()
+
+		toast.promise(promise, {
+			loading: 'Creating custom role...',
+			success: (data) => `Custom role ${data?.name} created successfully`,
+			error: (err) => ({
+				message: err.name,
+				description: err.message,
+			}),
+		})
+
+		await promise
 		router.push(pathname)
 	}
 
@@ -609,31 +662,32 @@ function LocationPermissions({
 							you sure you want to proceed?
 						</DialogDescription>
 					</DialogHeader>
-					<Form {...customRoleForm}>
-						<form onSubmit={customRoleForm.handleSubmit(onSaveCustomRole)} className="space-y-4">
-							<FormField
-								control={customRoleForm.control}
-								name="name"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Role Name</FormLabel>
-										<FormControl>
-											<Input placeholder="Enter a name for the custom role" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-							<DialogFooter>
-								<Button type="button" variant="outline" onClick={onCancelCustomRole}>
-									Cancel
-								</Button>
-								<Button type="submit" disabled={customRoleForm.formState.isSubmitting}>
-									{customRoleForm.formState.isSubmitting ? 'Creating...' : 'Create Custom Role'}
-								</Button>
-							</DialogFooter>
-						</form>
-					</Form>
+					<form onSubmit={customRoleForm.handleSubmit(onSaveCustomRole)} className="space-y-4">
+						<Controller
+							control={customRoleForm.control}
+							name="name"
+							render={({ field, fieldState }) => (
+								<Field data-invalid={fieldState.invalid}>
+									<FieldLabel htmlFor={field.name}>Role Name</FieldLabel>
+									<Input
+										{...field}
+										id={field.name}
+										aria-invalid={fieldState.invalid}
+										placeholder="Enter a name for the custom role"
+									/>
+									{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+								</Field>
+							)}
+						/>
+						<DialogFooter>
+							<Button type="button" variant="outline" onClick={onCancelCustomRole}>
+								Cancel
+							</Button>
+							<Button type="submit" disabled={customRoleForm.formState.isSubmitting}>
+								{customRoleForm.formState.isSubmitting ? 'Creating...' : 'Create Custom Role'}
+							</Button>
+						</DialogFooter>
+					</form>
 				</DialogContent>
 			</Dialog>
 		</div>
