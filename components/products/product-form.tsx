@@ -25,7 +25,7 @@ import {
 } from '@/lib/products/products.dtos'
 import { ActionResponse } from '@/lib/shared/actions/response'
 import { Plus, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 const formSchema = z.object({
@@ -277,6 +277,23 @@ export function ProductForm({
 			.replace(/[^a-z0-9-]/g, '')
 	}
 
+	const filterCustomOverrides = (
+		overrides: ProductFormData['locationOverrides'],
+		basePrice: ProductFormData['basePrice']
+	) => {
+		const normalizedBasePrice = basePrice ?? 0
+		const entries = Object.entries(overrides ?? {})
+			.filter(([, value]) => value.price !== normalizedBasePrice)
+			.map(([locationId, value]) => [
+				locationId,
+				{
+					...value,
+					useBasePrice: false,
+				},
+			])
+		return entries.length > 0 ? Object.fromEntries(entries) : undefined
+	}
+
 	// Update color/size input values when attributes change
 	useEffect(() => {
 		const attributes = form.getValues('attributes') || []
@@ -291,6 +308,8 @@ export function ProductForm({
 	const watchedName = useWatch({ control: form.control, name: 'name' })
 	const watchedBrand = useWatch({ control: form.control, name: 'brand' })
 	const watchedAttributes = useWatch({ control: form.control, name: 'attributes' })
+	const watchedBasePrice = useWatch({ control: form.control, name: 'basePrice' })
+	const previousBasePriceRef = useRef<number | undefined>(watchedBasePrice)
 
 	useEffect(() => {
 		if (!shouldAutoGenerateSku || skuWasManuallyEdited) return
@@ -299,6 +318,40 @@ export function ProductForm({
 			form.setValue('sku', generatedSku, { shouldDirty: false })
 		}
 	}, [watchedName, watchedBrand, watchedAttributes, shouldAutoGenerateSku, skuWasManuallyEdited, form])
+
+	useEffect(() => {
+		const nextBasePrice = watchedBasePrice ?? 0
+		const previousBasePrice = previousBasePriceRef.current ?? 0
+
+		if (nextBasePrice === previousBasePrice) return
+
+		const currentOverrides = form.getValues('locationOverrides') || {}
+		let hasUpdates = false
+
+		const nextOverrides = Object.fromEntries(
+			Object.entries(currentOverrides).map(([locationId, value]) => {
+				const currentPrice = value.price ?? 0
+				if (currentPrice === previousBasePrice) {
+					hasUpdates = true
+					return [
+						locationId,
+						{
+							...value,
+							price: nextBasePrice,
+							useBasePrice: true,
+						},
+					]
+				}
+				return [locationId, value]
+			})
+		)
+
+		if (hasUpdates) {
+			form.setValue('locationOverrides', nextOverrides)
+		}
+
+		previousBasePriceRef.current = watchedBasePrice
+	}, [watchedBasePrice, form])
 
 	const onSubmit = async (data: ProductFormData) => {
 		const finalAttributes = data.attributes || []
@@ -321,7 +374,7 @@ export function ProductForm({
 				attributes: finalAttributes,
 				isActive: data.isActive,
 				basePrice: data.basePrice,
-				locationOverrides: data.locationOverrides,
+				locationOverrides: filterCustomOverrides(data.locationOverrides, data.basePrice),
 				params: { includeFields: { productSlug: true } },
 			})
 		} else if (isAddingVariant && product && !!createVariant) {
@@ -334,7 +387,7 @@ export function ProductForm({
 				attributes: finalAttributes,
 				isActive: data.isActive,
 				basePrice: data.basePrice,
-				locationOverrides: data.locationOverrides,
+				locationOverrides: filterCustomOverrides(data.locationOverrides, data.basePrice),
 				params: { includeFields: { productSlug: true } },
 			})
 		} else if (product && !!updateBaseProduct) {
@@ -363,7 +416,7 @@ export function ProductForm({
 				barcode: data.barcode,
 				attributes: finalAttributes,
 				basePrice: data.basePrice,
-				locationOverrides: data.locationOverrides,
+				locationOverrides: filterCustomOverrides(data.locationOverrides, data.basePrice),
 			})
 		}
 
@@ -851,7 +904,7 @@ export function ProductForm({
 													locationId &&
 													!Object.keys(form.getValues('locationOverrides') || {}).includes(locationId)
 												) {
-													// Initialize location override with useBasePrice: true
+													// Initialize location override with base price
 													const currentOverrides = form.getValues('locationOverrides') || {}
 													form.setValue('locationOverrides', {
 														...currentOverrides,
@@ -928,53 +981,29 @@ export function ProductForm({
 															</div>
 
 															<div className="space-y-3">
-																<Field orientation="horizontal">
-																	<FieldLabel className="text-sm">Use base price</FieldLabel>
-																	<Switch
-																		checked={locationOverride.useBasePrice}
-																		onCheckedChange={(checked) => {
+																<Field>
+																	<FieldLabel className="text-sm">Location Price (USD)</FieldLabel>
+																	<Input
+																		type="number"
+																		step="0.01"
+																		min="0"
+																		value={locationOverride.price}
+																		onChange={(e) => {
+																			const price = parseFloat(e.target.value) || 0
+																			const basePrice = form.getValues('basePrice') || 0
 																			const currentOverrides = form.getValues('locationOverrides') || {}
 																			form.setValue('locationOverrides', {
 																				...currentOverrides,
 																				[locationId]: {
 																					...locationOverride,
-																					useBasePrice: checked,
-																					price: checked ? form.getValues('basePrice') || 0 : locationOverride.price,
+																					price,
+																					useBasePrice: price === basePrice,
 																				},
 																			})
 																		}}
+																		placeholder="0.00"
 																	/>
 																</Field>
-
-																{!locationOverride.useBasePrice && (
-																	<Field>
-																		<FieldLabel className="text-sm">Custom Price (USD)</FieldLabel>
-																		<Input
-																			type="number"
-																			step="0.01"
-																			min="0"
-																			value={locationOverride.price}
-																			onChange={(e) => {
-																				const price = parseFloat(e.target.value) || 0
-																				const currentOverrides = form.getValues('locationOverrides') || {}
-																				form.setValue('locationOverrides', {
-																					...currentOverrides,
-																					[locationId]: {
-																						...locationOverride,
-																						price,
-																					},
-																				})
-																			}}
-																			placeholder="0.00"
-																		/>
-																	</Field>
-																)}
-
-																{locationOverride.useBasePrice && (
-																	<div className="text-sm text-muted-foreground">
-																		Price: {form.watch('basePrice')?.toFixed(2) || '0.00'} USD (base price)
-																	</div>
-																)}
 															</div>
 														</div>
 													)
