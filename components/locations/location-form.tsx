@@ -69,23 +69,40 @@ export function LocationForm({ orgId, orgSlug, location, createLocation, updateL
 			...(values.code && { code: values.code }),
 		}
 
-		const result = isNewRecord
-			? createLocation &&
-				(await createLocation({
-					orgId,
-					...locationData,
-				}))
-			: updateLocation &&
-				(await updateLocation({
-					locationId: location.id,
-					...locationData,
-				}))
+		const promise = (async () => {
+			let result: ActionResponse<CreateLocationOutput | UpdateLocationOutput> | undefined
 
-		if (!result) return
-		if (result.error) {
-			return toast.error(result.error.message)
-		}
-		router.push(`/orgs/${orgSlug}/locations/${result.data?.slug}`)
+			if (isNewRecord) {
+				if (!createLocation) throw new Error('Create action not available')
+				result = await createLocation({ orgId, ...locationData })
+			} else {
+				if (!updateLocation || !location) throw new Error('Update action not available')
+				result = await updateLocation({ locationId: location.id, ...locationData })
+			}
+
+			if (!result) throw new Error('No response')
+			if (result.error) {
+				const error = new Error(result.error.message)
+				error.name = `Error ${result.status}`
+				throw error
+			}
+
+			return result.data
+		})()
+
+		toast.promise(promise, {
+			loading: isNewRecord ? 'Creating location...' : 'Updating location...',
+			success: (data) => `Location ${data?.name} saved successfully`,
+			error: (err) => {
+				return {
+					message: err.name,
+					description: err.message,
+				}
+			},
+		})
+
+		const data = await promise
+		router.push(`/orgs/${orgSlug}/locations/${data?.slug}`)
 	}
 
 	return (
