@@ -110,7 +110,7 @@ export function ProductForm({
 	variant?: GetVariantOutput
 	product?: GetProductOutput
 	locations: ActionResponse<LocationOut[]>
-	categories: ActionResponse<ListCategoriesByOrgIdOutput>
+	categories?: ActionResponse<ListCategoriesByOrgIdOutput>
 	createProduct?: (productData: unknown) => Promise<ActionResponse<CreateProductOutput>>
 	updateBaseProduct?: (productData: unknown) => Promise<ActionResponse<UpdateBaseProductOutput>>
 	updateVariant?: (variantData: unknown) => Promise<ActionResponse<GetVariantOutput>>
@@ -255,8 +255,8 @@ export function ProductForm({
 	}
 
 	useEffect(() => {
-		if (locations.error || categories.error) {
-			toast.error(locations.error?.message || categories.error?.message)
+		if (locations.error || categories?.error) {
+			toast.error(locations.error?.message || categories?.error?.message)
 		}
 	}, [locations])
 
