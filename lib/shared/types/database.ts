@@ -1317,6 +1317,10 @@ export type Database = {
         Returns: string
       }
       _slugify_name: { Args: { name: string }; Returns: string }
+      can_read_user_in_shared_location: {
+        Args: { p_org: string; p_target: string; p_viewer: string }
+        Returns: boolean
+      }
       create_location: {
         Args: {
           p_code?: string
@@ -1429,8 +1433,8 @@ export type Database = {
       }
       update_product_base: {
         Args: {
-          p_category_id?: string
           p_brand?: string
+          p_category_id?: string
           p_description?: string
           p_is_active?: boolean
           p_name?: string
@@ -1612,3 +1616,4 @@ export const Constants = {
     },
   },
 } as const
+

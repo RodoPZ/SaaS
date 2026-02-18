@@ -17,7 +17,9 @@ import {
 } from '@/lib/locations/locations.dtos'
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
+import { BadRequestError, ERROR_CODES } from '@/lib/shared/errors'
 import { ForbiddenError } from '@casl/ability'
+import type { PostgrestError } from '@supabase/supabase-js'
 import { NotFoundError } from '../shared/errors'
 
 export async function listLocationsService(orgId: OrganizationId) {
@@ -64,28 +66,41 @@ export async function createLocationService(input: CreateLocationInput) {
 	const ability = await getAbilityFor(input.orgId)
 	ForbiddenError.from(ability).throwUnlessCan('write', 'location')
 
-	const locationData = await createLocationRepo(input.orgId, {
-		name: input.name,
-		kind: input.kind,
-		timezone: input.timezone,
-		code: input.code,
-	})
+	try {
+		const locationData = await createLocationRepo(input.orgId, {
+			name: input.name,
+			kind: input.kind,
+			timezone: input.timezone,
+			code: input.code,
+		})
 
-	if (!locationData) throw new NotFoundError()
+		if (!locationData) throw new NotFoundError()
 
-	// Map to output format
-	const mapped = {
-		id: locationData.location_party_id,
-		name: locationData.name,
-		slug: locationData.slug,
-		kind: locationData.kind,
-		code: locationData.code,
-		timezone: locationData.timezone,
-		is_public: locationData.is_public,
+		// Map to output format
+		const mapped = {
+			id: locationData.location_party_id,
+			name: locationData.name,
+			slug: locationData.slug,
+			kind: locationData.kind,
+			code: locationData.code,
+			timezone: locationData.timezone,
+			is_public: locationData.is_public,
+		}
+
+		// Validate output against DTO to guarantee shape
+		return CreateLocationOutputSchema.parse(mapped)
+	} catch (error) {
+		// Inline mapping — same pattern as roles/categories services
+		if (typeof error === 'object' && error !== null && 'code' in error) {
+			const rpcError = error as PostgrestError
+
+			if (rpcError.code === '23505') {
+				throw new BadRequestError('Location with same code already exists', ERROR_CODES.DUPLICATED_RESOURCE)
+			}
+		}
+
+		throw error instanceof Error ? error : new Error('Internal server error')
 	}
-
-	// Validate output against DTO to guarantee shape
-	return CreateLocationOutputSchema.parse(mapped)
 }
 
 export async function updateLocationService(input: UpdateLocationInput) {
