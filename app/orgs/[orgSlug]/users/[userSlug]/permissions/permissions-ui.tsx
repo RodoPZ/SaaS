@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -32,7 +33,7 @@ import { ListRolesOutput, RoleOut } from '@/lib/roles/roles.dtos'
 import { ActionResponse } from '@/lib/shared/actions/response'
 import { Can } from '@/lib/shared/casl/Can'
 import { NotFoundError } from '@/lib/shared/errors'
-import { Edit, Trash2 } from 'lucide-react'
+import { Edit, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -226,7 +227,14 @@ function LocationsList({
 											<TableCell>
 												{userRoleForLocation
 													? userRoleForLocation.name || userRoleForLocation.slug
-													: 'No role assigned'}
+													: (
+														<Badge
+															variant="outline"
+															className="border-red-200 bg-red-50 text-red-700 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-300"
+														>
+															No role assigned
+														</Badge>
+													)}
 											</TableCell>
 											<TableCell className="text-center">
 												<Can I="write" this={{ __type: 'location', locationId: loc.id }} passThrough>
@@ -237,22 +245,35 @@ function LocationsList({
 																	<TooltipTrigger asChild>
 																		<span className="inline-block">
 																			<Button
-																				variant="ghost"
+																				variant={userRoleForLocation ? 'ghost' : 'outline'}
 																				size="sm"
 																				onClick={() =>
 																					allowed ? router.push(`${pathname}?location=${loc.slug}`) : undefined
 																				}
-																				className="h-8 w-8 p-0"
+																				className={
+																					userRoleForLocation ? 'h-8 w-8 p-0' : 'h-8 px-3 gap-1'
+																				}
 																				disabled={!allowed}
 																			>
-																				<Edit className="h-4 w-4" />
-																				<span className="sr-only">Edit permissions for {loc.name}</span>
+																				{userRoleForLocation ? (
+																					<>
+																						<Edit className="h-4 w-4" />
+																						<span className="sr-only">Edit permissions for {loc.name}</span>
+																					</>
+																				) : (
+																					<>
+																						<Plus className="h-4 w-4" />
+																						<span>Add role</span>
+																					</>
+																				)}
 																			</Button>
 																		</span>
 																	</TooltipTrigger>
 																	<TooltipContent>
 																		{allowed
-																			? 'Edit permissions for this location'
+																			? userRoleForLocation
+																				? 'Edit permissions for this location'
+																				: 'Add a role for this location'
 																			: "You don't have permission to edit this location"}
 																	</TooltipContent>
 																</Tooltip>
