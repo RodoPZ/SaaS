@@ -76,7 +76,7 @@ export async function updateSession(request: NextRequest) {
 			const slug = org?.party?.slug
 			if (slug) {
 				const url = request.nextUrl.clone()
-				url.pathname = `/orgs/${slug}`
+				url.pathname = `/orgs/${slug}/dashboard`
 				return NextResponse.redirect(url)
 			}
 		}
