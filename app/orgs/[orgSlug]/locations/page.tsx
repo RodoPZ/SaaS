@@ -1,8 +1,10 @@
 import { LocationsTable } from '@/components/locations/table'
+import { NoPermissions } from '@/components/shared/no-permissions'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Can } from '@/lib/shared/casl/Can'
-import { isSuperAdmin } from '@/lib/shared/casl/buildAbility.server'
+import { getAbilityFor, isSuperAdmin } from '@/lib/shared/casl/buildAbility.server'
+import { canAccessLocations } from '@/lib/shared/casl/canAccessLocations'
 import { resolveOrgIdBySlug } from '@/lib/shared/resolvers'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
@@ -13,6 +15,15 @@ export default async function LocationsPage({ params }: { params: { orgSlug: str
 
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
+
+	const ability = await getAbilityFor(orgId)
+	const hasLocationPermission = canAccessLocations(ability, {
+		action: 'read',
+		subject: 'location',
+	})
+	if (!hasLocationPermission) {
+		return <NoPermissions title="Locations" />
+	}
 
 	const locations = await listLocationsAction(orgId)
 	const userIsSuperAdmin = await isSuperAdmin()

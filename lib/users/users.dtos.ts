@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { OrganizationIdSchema } from '../organizations/organizations.dtos'
 
 // Input DTOs
 
@@ -7,6 +8,7 @@ export type UserId = z.infer<typeof UserIdSchema>
 
 export const UpdateUserInputSchema = z.object({
 	userId: UserIdSchema,
+	orgId: OrganizationIdSchema,
 	firstName: z.string().min(1, 'First name is required'),
 	middleName: z.string().optional(),
 	lastName: z.string().min(1, 'Last name is required'),

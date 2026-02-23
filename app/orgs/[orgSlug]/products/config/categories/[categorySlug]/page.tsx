@@ -13,13 +13,12 @@ export default async function CategoryShowPage({
 }: {
 	params: Promise<{ orgSlug: string; categorySlug: string }>
 }) {
-	const ability = await getAbilityFor()
-	ForbiddenError.from(ability).throwUnlessCan('read', 'category')
-
 	const { orgSlug, categorySlug } = await params
 
 	// Resolve org slug to org ID on server side
 	const orgId = await resolveOrgIdBySlug(orgSlug)
+	const ability = await getAbilityFor(orgId)
+	ForbiddenError.from(ability).throwUnlessCan('read', 'category')
 
 	// Resolve category slug to category ID on server side
 	const categoryId = await resolveCategoryIdBySlug(orgId, categorySlug)

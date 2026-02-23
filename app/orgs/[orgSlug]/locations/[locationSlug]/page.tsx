@@ -2,29 +2,23 @@ import { LocationCardActions } from '@/components/locations/location-card-action
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
-import { ERROR_CODES } from '@/lib/shared/errors'
-import { resolveLocationIdBySlug } from '@/lib/shared/resolvers'
+import { resolveLocationIdBySlug, resolveOrgIdBySlug } from '@/lib/shared/resolvers'
 import { ForbiddenError } from '@casl/ability'
-import { notFound } from 'next/navigation'
 import { showLocationAction } from '../actions'
 
 export default async function LocationPage({ params }: { params: Promise<{ orgSlug: string; locationSlug: string }> }) {
-	const ability = await getAbilityFor()
-
-	const { locationSlug } = await params
+	const { orgSlug, locationSlug } = await params
 
 	// Resolve location slug to location ID on server side
-	const locationId = await resolveLocationIdBySlug(locationSlug)
+	const [orgId, locationId] = await Promise.all([resolveOrgIdBySlug(orgSlug), resolveLocationIdBySlug(locationSlug)])
 
-	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
+	const ability = await getAbilityFor(orgId, locationId)
+	ForbiddenError.from(ability).throwUnlessCan('read', { __type: 'location', locationId })
 
 	// Fetch the location data
-	const location = await showLocationAction(locationId)
+	const location = await showLocationAction({ orgId, locationId })
 
 	if (location.error) {
-		if (location.error.code === ERROR_CODES.NOT_FOUND) {
-			return notFound()
-		}
 		throw new Error(location.error.message)
 	}
 
@@ -42,7 +36,7 @@ export default async function LocationPage({ params }: { params: Promise<{ orgSl
 							<p className="text-lg">Location details and information.</p>
 						</CardDescription>
 					</div>
-					<LocationCardActions locationId={locationId} />
+					<LocationCardActions orgId={orgId} locationId={locationId} />
 				</div>
 			</CardHeader>
 			<CardContent className="grid grid-cols-[100px_auto_1fr] grid-rows-5 gap-2 items-center min-h-16">

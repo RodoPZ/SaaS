@@ -1321,6 +1321,18 @@ export type Database = {
         Args: { p_org: string; p_target: string; p_viewer: string }
         Returns: boolean
       }
+      can_select_user_target: {
+        Args: { p_target: string; p_viewer: string }
+        Returns: boolean
+      }
+      can_update_user_target: {
+        Args: { p_target: string; p_viewer: string }
+        Returns: boolean
+      }
+      can_write_user_in_shared_location: {
+        Args: { p_org: string; p_target: string; p_viewer: string }
+        Returns: boolean
+      }
       create_location: {
         Args: {
           p_code?: string

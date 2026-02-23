@@ -1,6 +1,8 @@
 'use client'
 
 import { deleteLocationAction } from '@/app/orgs/[orgSlug]/locations/actions'
+import { LocationId } from '@/lib/locations/locations.dtos'
+import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 import { Trash2 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -18,10 +20,11 @@ import {
 } from '../ui/dialog'
 
 interface LocationCardActionsProps {
-	locationId: string
+	orgId: OrganizationId
+	locationId: LocationId
 }
 
-export function LocationCardActions({ locationId }: LocationCardActionsProps) {
+export function LocationCardActions({ orgId, locationId }: LocationCardActionsProps) {
 	const router = useRouter()
 	const pathname = usePathname()
 	const [isDeleting, setIsDeleting] = useState(false)
@@ -29,7 +32,7 @@ export function LocationCardActions({ locationId }: LocationCardActionsProps) {
 
 	const handleDelete = async () => {
 		setIsDeleting(true)
-		const result = await deleteLocationAction(locationId)
+		const result = await deleteLocationAction({ orgId, locationId })
 		if (result.error) {
 			return toast.error(result.error.message)
 		}

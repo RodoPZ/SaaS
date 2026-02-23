@@ -55,7 +55,7 @@ async function updatePersonRecord(userId) {
 		.update({
 			first_name: 'John',
 			last_name: 'Doe',
-			gender: 'MALE',
+			gender: 'male',
 			birthdate: '1990-01-15',
 			avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=john-doe',
 		})
@@ -69,12 +69,12 @@ async function updatePersonRecord(userId) {
 	console.log('✅ Updated super admin persons record with fake data')
 	console.log('   First Name: John')
 	console.log('   Last Name: Doe')
-	console.log('   Gender: MALE')
+	console.log('   Gender: male')
 	console.log('   Birthdate: 1990-01-15')
 	console.log('   Avatar URL: https://api.dicebear.com/7.x/avataaars/svg?seed=john-doe')
 }
 
-async function updatePersonRecordRegularUser(userId) {
+async function updatePersonRecordRegularUser(userId, profile) {
 	// Get the party_id from the users table
 	const { data: userData, error: userError } = await supabase.from('users').select('party_id').eq('id', userId).single()
 
@@ -90,15 +90,15 @@ async function updatePersonRecordRegularUser(userId) {
 
 	// Note: Regular user is NOT set as super admin
 
-	// Update the persons record with different fake data
+	// Update the persons record with fake data
 	const { error: updateError } = await supabase
 		.from('persons')
 		.update({
-			first_name: 'Jane',
-			last_name: 'Smith',
-			gender: 'FEMALE',
-			birthdate: '1992-03-20',
-			avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=jane-smith',
+			first_name: profile.firstName,
+			last_name: profile.lastName,
+			gender: profile.gender?.toLowerCase(),
+			birthdate: profile.birthdate,
+			avatar_url: profile.avatarUrl,
 		})
 		.eq('party_id', userData.party_id)
 
@@ -107,12 +107,12 @@ async function updatePersonRecordRegularUser(userId) {
 		throw updateError
 	}
 
-	console.log('✅ Updated regular user persons record with fake data')
-	console.log('   First Name: Jane')
-	console.log('   Last Name: Smith')
-	console.log('   Gender: FEMALE')
-	console.log('   Birthdate: 1992-03-20')
-	console.log('   Avatar URL: https://api.dicebear.com/7.x/avataaars/svg?seed=jane-smith')
+	console.log(`✅ Updated regular user persons record with fake data (${profile.firstName} ${profile.lastName})`)
+	console.log(`   First Name: ${profile.firstName}`)
+	console.log(`   Last Name: ${profile.lastName}`)
+	console.log(`   Gender: ${profile.gender}`)
+	console.log(`   Birthdate: ${profile.birthdate}`)
+	console.log(`   Avatar URL: ${profile.avatarUrl}`)
 }
 
 async function ensureUser({ email, password, metadata }) {
@@ -161,15 +161,36 @@ async function ensureUser({ email, password, metadata }) {
 		metadata: { display_name: 'Regular User' },
 	})
 
+	// Create second regular user
+	const secondRegularUser = await ensureUser({
+		email: 'user2@example.com',
+		password: 'user2-password-123',
+		metadata: { display_name: 'Regular User Two' },
+	})
+
 	// Update the regular user persons record with different fake data (but don't set as super admin)
-	await updatePersonRecordRegularUser(regularUser.id)
+	await updatePersonRecordRegularUser(regularUser.id, {
+		firstName: 'Jane',
+		lastName: 'Smith',
+		gender: 'female',
+		birthdate: '1992-03-20',
+		avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=jane-smith',
+	})
+	await updatePersonRecordRegularUser(secondRegularUser.id, {
+		firstName: 'Alex',
+		lastName: 'Taylor',
+		gender: 'male',
+		birthdate: '1994-06-10',
+		avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=alex-taylor',
+	})
 
 	console.log('✅ Seed complete')
 	console.log(`Super Admin User ID: ${superAdminUser.id}`)
 	console.log(`Regular User ID: ${regularUser.id}`)
+	console.log(`Second Regular User ID: ${secondRegularUser.id}`)
 
 	// Output the user IDs to stdout for the setup script to capture
-	process.stdout.write(`user_ids:[${superAdminUser.id},${regularUser.id}]\n`)
+	process.stdout.write(`user_ids:[${superAdminUser.id},${regularUser.id},${secondRegularUser.id}]\n`)
 })().catch((err) => {
 	console.error('Seed failed:', err)
 	process.exit(1)

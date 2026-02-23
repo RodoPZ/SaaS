@@ -9,9 +9,10 @@ import {
 import {
 	CreateLocationInput,
 	CreateLocationOutputSchema,
+	DeleteLocationInput,
 	ListLocationsByOrgIdOutputSchema,
-	LocationId,
 	LocationOutSchema,
+	ShowLocationInput,
 	UpdateLocationInput,
 	UpdateLocationOutputSchema,
 } from '@/lib/locations/locations.dtos'
@@ -40,11 +41,11 @@ export async function listLocationsService(orgId: OrganizationId) {
 	return ListLocationsByOrgIdOutputSchema.parse(mappedLocations)
 }
 
-export async function showLocationService(locationId: LocationId) {
-	const ability = await getAbilityFor(locationId)
-	ForbiddenError.from(ability).throwUnlessCan('read', 'location', locationId)
+export async function showLocationService(input: ShowLocationInput) {
+	const ability = await getAbilityFor(input.orgId, input.locationId)
+	ForbiddenError.from(ability).throwUnlessCan('read', { __type: 'location', locationId: input.locationId })
 
-	const rawLocation = await showLocationRepo(locationId)
+	const rawLocation = await showLocationRepo(input.locationId)
 	if (!rawLocation) throw new NotFoundError()
 
 	// Transform raw database structure to business objects
@@ -104,8 +105,8 @@ export async function createLocationService(input: CreateLocationInput) {
 }
 
 export async function updateLocationService(input: UpdateLocationInput) {
-	const ability = await getAbilityFor(input.locationId)
-	ForbiddenError.from(ability).throwUnlessCan('write', 'location', input.locationId)
+	const ability = await getAbilityFor(input.orgId, input.locationId)
+	ForbiddenError.from(ability).throwUnlessCan('write', { __type: 'location', locationId: input.locationId })
 
 	// Get raw location data from repository
 	const rawLocation = await updateLocationRepo(input.locationId, {
@@ -131,10 +132,10 @@ export async function updateLocationService(input: UpdateLocationInput) {
 	return UpdateLocationOutputSchema.parse(mappedLocation)
 }
 
-export async function deleteLocationService(locationId: LocationId): Promise<void> {
-	const ability = await getAbilityFor(locationId)
-	ForbiddenError.from(ability).throwUnlessCan('write', 'location')
+export async function deleteLocationService(input: DeleteLocationInput): Promise<void> {
+	const ability = await getAbilityFor(input.orgId, input.locationId)
+	ForbiddenError.from(ability).throwUnlessCan('write', { __type: 'location', locationId: input.locationId })
 
-	const { deleted } = await deleteLocationRepo(locationId)
+	const { deleted } = await deleteLocationRepo(input.locationId)
 	if (!deleted) throw new NotFoundError()
 }

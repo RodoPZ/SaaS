@@ -1,5 +1,8 @@
 import { ProductsTable } from '@/components/products/products-table'
+import { NoPermissions } from '@/components/shared/no-permissions'
 import { Button } from '@/components/ui/button'
+import { getAbilityFor } from '@/lib/shared/casl/buildAbility.server'
+import { canAccessLocations } from '@/lib/shared/casl/canAccessLocations'
 import { resolveOrgIdBySlug } from '@/lib/shared/resolvers'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
@@ -8,6 +11,15 @@ import { listProductsAction } from './actions'
 export default async function ProductsPage({ params }: { params: Promise<{ orgSlug: string }> }) {
 	const { orgSlug } = await params
 	const orgId = await resolveOrgIdBySlug(orgSlug)
+
+	const ability = await getAbilityFor(orgId)
+	const hasProductPermission = canAccessLocations(ability, {
+		action: 'read',
+		subject: 'product',
+	})
+	if (!hasProductPermission) {
+		return <NoPermissions title="Products" />
+	}
 	const products = await listProductsAction({ orgId, params: { includeFields: { variants: true } } })
 
 	if (products.error) {

@@ -8,6 +8,9 @@ alter table public.users force row level security;
 alter table public.party enable row level security;
 alter table public.party force row level security;
 
+alter table public.persons enable row level security;
+alter table public.persons force row level security;
+
 alter table public.user_organization_memberships enable row level security;
 alter table public.user_organization_memberships force row level security;
 
@@ -56,7 +59,106 @@ as $$
 $$;
 
 drop function if exists public.can_read_user_in_shared_location(uuid, uuid);
+revoke execute on function public.can_read_user_in_shared_location(uuid, uuid, uuid) from public;
 grant execute on function public.can_read_user_in_shared_location(uuid, uuid, uuid) to authenticated;
+
+-- ============================================================
+-- Helper: personalized write access for users in shared locations
+-- - viewer and target share an org
+-- - target has permissions at a location in that org
+-- - viewer has user.write at that same location
+-- - personalized users cannot update super admins
+-- ============================================================
+create or replace function public.can_write_user_in_shared_location(
+  p_viewer uuid,
+  p_target uuid,
+  p_org uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.user_organization_memberships m_viewer
+    join public.user_organization_memberships m_target
+      on m_target.organization_party_id = m_viewer.organization_party_id
+    join public.user_location_assignments ula_target
+      on ula_target.membership_id = m_target.id
+    where m_viewer.user_id = p_viewer
+      and m_target.user_id = p_target
+      and m_viewer.organization_party_id = p_org
+      and m_target.organization_party_id = p_org
+      and exists (
+        select 1
+        from public.role_permissions rp_target
+        where rp_target.role_id = ula_target.role_id
+      )
+      and public.has_location_permission(p_viewer, ula_target.location_id, 'user.write')
+      and exists (
+        select 1
+        from public.users u_target
+        where u_target.id = p_target
+          and coalesce(u_target.is_super_admin, false) = false
+      )
+  );
+$$;
+
+drop function if exists public.can_write_user_in_shared_location(uuid, uuid);
+revoke execute on function public.can_write_user_in_shared_location(uuid, uuid, uuid) from public;
+grant execute on function public.can_write_user_in_shared_location(uuid, uuid, uuid) to authenticated;
+
+-- ============================================================
+-- Helpers: keep users/persons predicates aligned
+-- ============================================================
+create or replace function public.can_select_user_target(
+  p_viewer uuid,
+  p_target uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select
+    p_target = p_viewer
+    or public.is_super_admin_of_user(p_viewer, p_target)
+    or exists (
+      select 1
+      from public.user_organization_memberships m_target
+      where m_target.user_id = p_target
+        and public.can_read_user_in_shared_location(p_viewer, p_target, m_target.organization_party_id)
+    );
+$$;
+
+create or replace function public.can_update_user_target(
+  p_viewer uuid,
+  p_target uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select
+    p_target = p_viewer
+    or public.is_super_admin_of_user(p_viewer, p_target)
+    or exists (
+      select 1
+      from public.user_organization_memberships m_target
+      where m_target.user_id = p_target
+        and public.can_write_user_in_shared_location(p_viewer, p_target, m_target.organization_party_id)
+    );
+$$;
+
+revoke execute on function public.can_select_user_target(uuid, uuid) from public;
+revoke execute on function public.can_update_user_target(uuid, uuid) from public;
+grant execute on function public.can_select_user_target(uuid, uuid) to authenticated;
+grant execute on function public.can_update_user_target(uuid, uuid) to authenticated;
 
 
 -- ============================================================
@@ -70,14 +172,7 @@ create policy "users.select.self_or_superadmin_shared_org"
 on public.users
 for select
 using (
-  users.id = auth.uid()
-  or public.is_super_admin_of_user(auth.uid(), users.id)
-  or exists (
-    select 1
-    from public.user_organization_memberships m_target
-    where m_target.user_id = users.id
-      and public.can_read_user_in_shared_location(auth.uid(), users.id, m_target.organization_party_id)
-  )
+  public.can_select_user_target(auth.uid(), users.id)
 );
 
 -- Read PARTIES of kind PERSON:
@@ -138,27 +233,63 @@ using (
 );
 
 -- ============================================================
+-- PERSONS: SELECT
+-- - self
+-- - super admin in shared org
+-- - personalized read via shared-location user.read access
+-- ============================================================
+drop policy if exists "persons.select.self_or_superadmin_shared_org" on public.persons;
+create policy "persons.select.self_or_superadmin_shared_org"
+on public.persons
+for select
+using (
+  exists (
+    select 1
+    from public.users u_target
+    where u_target.party_id = persons.party_id
+      and public.can_select_user_target(auth.uid(), u_target.id)
+  )
+);
+
+-- ============================================================
 -- USERS: UPDATE
--- - personalized user: can update own row
--- - super admin: can update any user who shares at least one org
--- (same predicate for USING and WITH CHECK so post-update remains valid)
+-- - disabled for authenticated users (table is read-only via grants)
 -- ============================================================
 drop policy if exists "users.update.self_or_superadmin_shared_org" on public.users;
-create policy "users.update.self_or_superadmin_shared_org"
-on public.users
+
+-- ============================================================
+-- PERSONS: UPDATE (actual profile fields live here)
+-- - self
+-- - super admin in shared org
+-- - personalized write via shared-location user.write access
+-- ============================================================
+drop policy if exists "persons.update.self_or_superadmin_shared_org" on public.persons;
+create policy "persons.update.self_or_superadmin_shared_org"
+on public.persons
 for update
 using (
-  users.id = auth.uid()
-  or public.is_super_admin_of_user(auth.uid(), users.id)
+  exists (
+    select 1
+    from public.users u_target
+    where u_target.party_id = persons.party_id
+      and public.can_update_user_target(auth.uid(), u_target.id)
+  )
 )
 with check (
-  users.id = auth.uid()
-  or public.is_super_admin_of_user(auth.uid(), users.id)
+  exists (
+    select 1
+    from public.users u_target
+    where u_target.party_id = persons.party_id
+      and public.can_update_user_target(auth.uid(), u_target.id)
+  )
 );
 
 -- ============================================================
 -- Tight privileges (RLS still applies)
 -- ============================================================
 revoke all on public.users from authenticated;
-grant select, update on public.users to authenticated;
+grant select on public.users to authenticated;
+revoke all on public.persons from authenticated;
+grant select, update on public.persons to authenticated;
 grant select, insert, update, delete on public.users to service_role;
+grant select, insert, update, delete on public.persons to service_role;

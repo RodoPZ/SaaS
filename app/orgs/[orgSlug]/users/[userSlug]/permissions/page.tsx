@@ -1,8 +1,6 @@
 import { listLocationsAction } from '@/app/orgs/[orgSlug]/locations/actions'
 import { isSuperAdmin } from '@/lib/shared/casl/buildAbility.server'
-import { ERROR_CODES } from '@/lib/shared/errors'
 import { resolveOrgIdBySlug, resolveUserIdBySlug } from '@/lib/shared/resolvers'
-import { notFound } from 'next/navigation'
 import { createRoleAction, deleteUserLocationAssignmentAction, listPermissionsAction, listRolesAction } from './actions'
 import { PermissionsUI } from './permissions-ui'
 
@@ -22,14 +20,6 @@ export default async function Page({ params }: { params: Promise<{ orgSlug: stri
 	])
 
 	if (locations.error || userRoles.error || roles.error || permissions.error) {
-		if (
-			locations.error?.code === ERROR_CODES.NOT_FOUND ||
-			userRoles.error?.code === ERROR_CODES.NOT_FOUND ||
-			roles.error?.code === ERROR_CODES.NOT_FOUND ||
-			permissions.error?.code === ERROR_CODES.NOT_FOUND
-		) {
-			return notFound()
-		}
 		throw new Error(
 			locations.error?.message || userRoles.error?.message || roles.error?.message || permissions.error?.message
 		)

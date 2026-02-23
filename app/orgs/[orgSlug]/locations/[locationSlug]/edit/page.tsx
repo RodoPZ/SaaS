@@ -16,10 +16,10 @@ export default async function EditLocationPage({
 
 	const [orgId, locationId] = await Promise.all([resolveOrgIdBySlug(orgSlug), resolveLocationIdBySlug(locationSlug)])
 
-	const ability = await getAbilityFor()
-	ForbiddenError.from(ability).throwUnlessCan('write', 'location', locationId)
+	const ability = await getAbilityFor(orgId, locationId)
+	ForbiddenError.from(ability).throwUnlessCan('write', { __type: 'location', locationId })
 
-	const location = await showLocationAction(locationId)
+	const location = await showLocationAction({ orgId, locationId })
 
 	if (location.error) {
 		if (location.error.code === ERROR_CODES.NOT_FOUND) {

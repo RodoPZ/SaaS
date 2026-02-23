@@ -2,8 +2,7 @@
 
 import { AbilityBuilder, createMongoAbility } from '@casl/ability'
 import { ReactNode, createContext, useContext, useMemo } from 'react'
-import { AppAbility, buildAbilityFromRules } from './ability'
-import { Rule } from './types'
+import { AppAbility, Rule, buildAbilityFromRules } from './ability'
 
 // Create a default "empty" ability that denies everything
 const defaultAbility = new AbilityBuilder(createMongoAbility).build({

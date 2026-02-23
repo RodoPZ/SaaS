@@ -1,12 +1,15 @@
 import { AbilityBuilder, createMongoAbility, MongoAbility } from '@casl/ability'
-import type { Rule } from './types'
 
 export type AppAction = 'read' | 'write' | 'manage'
-export type AppSubject = 'user' | 'location' | 'all'
+export type AppSubject = 'user' | 'location' | 'product' | 'category' | 'all'
+
+export type Rule = {
+	action: AppAction
+	subject: AppSubject
+	conditions?: Record<string, unknown>
+}
 
 export type AppAbility = MongoAbility
-
-export type { Rule }
 
 export function buildAbilityFromRules(rules: Rule[]): AppAbility {
 	const { can, build } = new AbilityBuilder(createMongoAbility)

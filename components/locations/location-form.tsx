@@ -18,6 +18,7 @@ import {
 	UpdateLocationInput,
 	UpdateLocationOutput,
 } from '@/lib/locations/locations.dtos'
+import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 import { ActionResponse } from '@/lib/shared/actions/response'
 import { toast } from 'sonner'
 
@@ -32,7 +33,7 @@ const formSchema = z.object({
 type LocationFormData = z.infer<typeof formSchema>
 
 interface LocationFormProps {
-	orgId: string
+	orgId: OrganizationId
 	orgSlug: string
 	location?: LocationOut // If provided, it's edit mode; if not, it's create mode
 	createLocation?: (locationData: CreateLocationInput) => Promise<ActionResponse<CreateLocationOutput>>
@@ -77,7 +78,7 @@ export function LocationForm({ orgId, orgSlug, location, createLocation, updateL
 				result = await createLocation({ orgId, ...locationData })
 			} else {
 				if (!updateLocation || !location) throw new Error('Update action not available')
-				result = await updateLocation({ locationId: location.id, ...locationData })
+				result = await updateLocation({ orgId, locationId: location.id, ...locationData })
 			}
 
 			if (!result) throw new Error('No response')

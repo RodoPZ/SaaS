@@ -17,6 +17,7 @@ export const CreateLocationInputSchema = z.object({
 })
 
 export const UpdateLocationInputSchema = z.object({
+	orgId: OrganizationIdSchema,
 	locationId: LocationIdSchema,
 	name: z.string().min(1),
 	kind: z.enum(LOCATION_KINDS),
@@ -24,8 +25,20 @@ export const UpdateLocationInputSchema = z.object({
 	code: z.string().optional(),
 })
 
+export const ShowLocationInputSchema = z.object({
+	orgId: OrganizationIdSchema,
+	locationId: LocationIdSchema,
+})
+
+export const DeleteLocationInputSchema = z.object({
+	orgId: OrganizationIdSchema,
+	locationId: LocationIdSchema,
+})
+
 export type CreateLocationInput = z.infer<typeof CreateLocationInputSchema>
 export type UpdateLocationInput = z.infer<typeof UpdateLocationInputSchema>
+export type ShowLocationInput = z.infer<typeof ShowLocationInputSchema>
+export type DeleteLocationInput = z.infer<typeof DeleteLocationInputSchema>
 
 // Output DTOs
 

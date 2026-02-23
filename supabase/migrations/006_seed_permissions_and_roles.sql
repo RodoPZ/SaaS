@@ -5,7 +5,11 @@ VALUES
 	(gen_random_uuid(), 'user.read',     'users',     'read',  'LOCATION'),
 	(gen_random_uuid(), 'user.write',    'users',     'write', 'LOCATION'),
 	(gen_random_uuid(), 'location.read', 'locations', 'read',  'LOCATION'),
-	(gen_random_uuid(), 'location.write','locations', 'write', 'LOCATION')
+	(gen_random_uuid(), 'location.write','locations', 'write', 'LOCATION'),
+	(gen_random_uuid(), 'product.read', 'products', 'read',  'LOCATION'),
+	(gen_random_uuid(), 'product.write', 'products', 'write', 'LOCATION'),
+	(gen_random_uuid(), 'category.read', 'categories', 'read',  'LOCATION'),
+	(gen_random_uuid(), 'category.write', 'categories', 'write', 'LOCATION')
 ON CONFLICT (slug) DO NOTHING;
 
 insert into roles (organization_party_id, slug, name, is_system, created_at, updated_at)

@@ -4,8 +4,8 @@ import { createClient } from '@/lib/shared/supabase/server'
 import { buildAbilityFromRules } from './ability'
 import { getRulesForUser } from './getRules'
 
-export async function getAbilityFor(locationId?: string) {
-	const rules = await getRulesForUser(locationId)
+export async function getAbilityFor(orgId: string, locationId?: string) {
+	const rules = await getRulesForUser(orgId, locationId)
 	return buildAbilityFromRules(rules)
 }
 

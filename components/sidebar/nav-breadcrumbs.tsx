@@ -6,19 +6,21 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbS
 
 export function Breadcrumbs() {
 	const pathname = usePathname()
-	const segments = pathname.split('/').filter(Boolean)
+	const allSegments = pathname.split('/').filter(Boolean)
+	const visibleSegments = allSegments.slice(2)
 	const t = useTranslations('BreadCrumbs')
 
 	return (
 		<Breadcrumb>
 			<BreadcrumbList>
-				{segments.map((segment, index) => {
-					const isLast = index === segments.length - 1
+				{visibleSegments.map((segment, index) => {
+					const isLast = index === visibleSegments.length - 1
+					const fullPathIndex = index + 2
 					return (
-						<Fragment key={segment}>
+						<Fragment key={`${segment}-${index}`}>
 							<BreadcrumbSeparator className="hidden md:block" />
-							<BreadcrumbItem key={segment}>
-								<BreadcrumbLink href={`/${segments.slice(0, index + 1).join('/')}`}>
+							<BreadcrumbItem key={`${segment}-${index}`}>
+								<BreadcrumbLink href={`/${allSegments.slice(0, fullPathIndex + 1).join('/')}`}>
 									<span className={isLast ? 'font-bold' : ''}>{t.has(segment) ? t(segment) : segment}</span>
 								</BreadcrumbLink>
 							</BreadcrumbItem>

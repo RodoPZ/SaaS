@@ -4,9 +4,10 @@
 import {
 	CreateLocationInputSchema,
 	CreateLocationOutput,
+	DeleteLocationInputSchema,
 	ListLocationsByOrgIdOutput,
-	LocationIdSchema,
 	LocationOut,
+	ShowLocationInputSchema,
 	UpdateLocationInputSchema,
 	UpdateLocationOutput,
 } from '@/lib/locations/locations.dtos'
@@ -28,9 +29,9 @@ export async function listLocationsAction(orgId: unknown) {
 	)
 }
 
-export async function showLocationAction(locationId: unknown) {
-	return runAction<LocationOut, typeof LocationIdSchema>(LocationIdSchema, locationId, (parsedLocationId) =>
-		showLocationService(parsedLocationId)
+export async function showLocationAction(input: unknown) {
+	return runAction<LocationOut, typeof ShowLocationInputSchema>(ShowLocationInputSchema, input, (parsedInput) =>
+		showLocationService(parsedInput)
 	)
 }
 
@@ -50,8 +51,8 @@ export async function updateLocationAction(locationData: unknown) {
 	)
 }
 
-export async function deleteLocationAction(locationId: unknown) {
-	return runAction<void, typeof LocationIdSchema>(LocationIdSchema, locationId, (parsedLocationId) =>
-		deleteLocationService(parsedLocationId)
+export async function deleteLocationAction(input: unknown) {
+	return runAction<void, typeof DeleteLocationInputSchema>(DeleteLocationInputSchema, input, (parsedInput) =>
+		deleteLocationService(parsedInput)
 	)
 }

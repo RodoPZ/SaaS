@@ -2,6 +2,8 @@
 import { OrganizationId } from '@/lib/organizations/organizations.dtos'
 import { listUsersByOrganizationRepo, showUserByIdRepo, updateUserRepo } from '@/lib/users/users.dal'
 import { ListUsersOutputSchema, UpdateUserInput, UserId, UserOutSchema } from '@/lib/users/users.dtos'
+import { ForbiddenError } from '@casl/ability'
+import { getAbilityFor } from '../shared/casl/buildAbility.server'
 import { NotFoundError } from '../shared/errors'
 
 export async function listUsersService(organizationId: OrganizationId) {
@@ -67,6 +69,9 @@ export async function showUserService(userId: UserId) {
 }
 
 export async function updateUserService(input: UpdateUserInput) {
+	const ability = await getAbilityFor(input.orgId)
+	ForbiddenError.from(ability).throwUnlessCan('write', 'user')
+
 	// 1) Service prepares DB update shape
 	const updateData = {
 		first_name: input.firstName,

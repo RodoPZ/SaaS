@@ -1,8 +1,6 @@
 import { UsersTable } from '@/components/users/table'
-import { ERROR_CODES } from '@/lib/shared/errors'
 import { resolveOrgIdBySlug } from '@/lib/shared/resolvers'
 import { createClient } from '@/lib/shared/supabase/server'
-import { notFound } from 'next/navigation'
 import { listUsersAction } from './actions'
 
 export default async function Page({ params }: { params: { orgSlug: string } }) {
@@ -13,9 +11,6 @@ export default async function Page({ params }: { params: { orgSlug: string } }) 
 
 	const users = await listUsersAction(orgId)
 	if (users.error) {
-		if (users.error.code === ERROR_CODES.NOT_FOUND) {
-			return notFound()
-		}
 		throw new Error(users.error.message)
 	}
 

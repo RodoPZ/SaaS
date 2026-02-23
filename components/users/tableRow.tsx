@@ -1,4 +1,6 @@
 'use client'
+import { useAbility } from '@/lib/shared/casl/AbilityProvider'
+import { canAccessLocations } from '@/lib/shared/casl/canAccessLocations'
 import { UserOut } from '@/lib/users/users.dtos'
 import { Edit, Shield, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -7,6 +9,12 @@ import { TableCell, TableRow } from '../ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 export function UsersTableRow({ user, isCurrentUser = false }: { user: UserOut; isCurrentUser?: boolean }) {
 	const router = useRouter()
+
+	const ability = useAbility()
+	const canWritePermissions = canAccessLocations(ability, {
+		action: 'write',
+		subject: 'user',
+	})
 
 	return (
 		<TableRow
@@ -63,16 +71,22 @@ export function UsersTableRow({ user, isCurrentUser = false }: { user: UserOut; 
 								className="inline-block"
 								onClick={(e) => {
 									e.stopPropagation()
+									if (!canWritePermissions && !isCurrentUser) return
 									router.push(`./users/${user.slug}/edit`)
 								}}
 							>
-								<Button variant="secondary" size="icon" className="size-8 hover:bg-gray-200 cursor-pointer">
+								<Button
+									variant="secondary"
+									size="icon"
+									className="size-8 hover:bg-gray-200 cursor-pointer"
+									disabled={!canWritePermissions && !isCurrentUser}
+								>
 									<Edit className="size-4" />
 								</Button>
 							</div>
 						</TooltipTrigger>
 						<TooltipContent>
-							<p>Edit</p>
+							<p>{canWritePermissions || isCurrentUser ? 'Edit' : "You don't have edit permissions for this user"}</p>
 						</TooltipContent>
 					</div>
 				</Tooltip>
